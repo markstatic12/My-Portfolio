@@ -46,6 +46,7 @@ export default function MatchFlowOverlay({
   motionSetting = 'system',
 }) {
   const [phase, setPhase] = useState('match-found')
+  const [exiting, setExiting] = useState(false)
   const [litCount, setLitCount] = useState(1)
   const [activeIndex, setActiveIndex] = useState(0)
   const [soundBlocked, setSoundBlocked] = useState(false)
@@ -54,6 +55,7 @@ export default function MatchFlowOverlay({
   const skipBtnRef = useRef(null)
   const dialogRef = useRef(null)
   const phaseRef = useRef('match-found')
+  const exitTimerRef = useRef(0)
 
   const prefersReduced =
     typeof window !== 'undefined' &&
@@ -134,8 +136,23 @@ export default function MatchFlowOverlay({
 
     return () => {
       timers.forEach((id) => window.clearTimeout(id))
+      if (exitTimerRef.current) window.clearTimeout(exitTimerRef.current)
     }
   }, [prefersReduced, tryPlayVoice])
+
+  const handleSelectEnter = useCallback(() => {
+    if (exiting) return
+    if (prefersReduced) {
+      onComplete(false)
+      return
+    }
+    phaseRef.current = 'lock-in'
+    setPhase('lock-in')
+    setExiting(true)
+    exitTimerRef.current = window.setTimeout(() => {
+      onComplete(true)
+    }, 520)
+  }, [exiting, onComplete, prefersReduced])
 
   useEffect(() => {
     if (!isOpen) return undefined
@@ -180,13 +197,14 @@ export default function MatchFlowOverlay({
   return (
     <div
       ref={dialogRef}
-      className="match-flow"
+      className={`match-flow${exiting ? ' match-flow--exiting' : ''}`}
       role="dialog"
       aria-modal="true"
       aria-label="Match found and agent select sequence"
       onClick={handleBackdropClick}
     >
       <div className="match-flow__bg" aria-hidden="true" />
+      {exiting && <div className="match-flow__wipe-bar" aria-hidden="true" />}
 
       <audio ref={audioRef} preload="auto" muted={muted}>
         <source src="/audio/match-found.ogg" type="audio/ogg" />
@@ -266,7 +284,7 @@ export default function MatchFlowOverlay({
               }`}
               onClick={(e) => {
                 e.stopPropagation()
-                onComplete(true)
+                handleSelectEnter()
               }}
               aria-label={`Select ${agentProfile.name} and enter dashboard`}
             >

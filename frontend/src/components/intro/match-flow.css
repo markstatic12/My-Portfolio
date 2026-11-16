@@ -10,6 +10,28 @@
   overflow-y: auto;
 }
 
+.match-flow--exiting {
+  pointer-events: none;
+  animation: matchWipeOut 520ms var(--ease-in-out) forwards;
+}
+
+.match-flow__wipe-bar {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  background: linear-gradient(
+    110deg,
+    transparent 38%,
+    rgba(255, 70, 85, 0.35) 48%,
+    rgba(236, 232, 225, 0.7) 50%,
+    rgba(255, 70, 85, 0.25) 52%,
+    transparent 62%
+  );
+  transform: translateX(-100%);
+  animation: wipeSlash 520ms var(--ease-in-out) forwards;
+}
+
 .match-flow__bg {
   position: fixed;
   inset: 0;
@@ -283,7 +305,7 @@
   cursor: pointer;
   overflow: hidden;
   clip-path: polygon(0 0, 100% 0, 100% 92%, 50% 100%, 0 92%);
-  box-shadow: 0 24px 60px rgba(5, 10, 15, 0.72);
+  animation: cardBreathe 3.2s ease-in-out infinite;
   transition:
     transform var(--dur-fast) var(--ease-out),
     border-color var(--dur-fast) var(--ease-out);
@@ -292,6 +314,8 @@
 .match-flow__center-card:hover {
   transform: translateY(-4px);
   border-color: var(--cool);
+  animation-play-state: paused;
+  filter: drop-shadow(0 0 26px rgba(63, 209, 196, 0.45));
 }
 
 .match-flow__center-card:focus-visible {
@@ -443,6 +467,19 @@
   line-height: 1.45;
 }
 
+@keyframes cardBreathe {
+  0%,
+  100% {
+    filter: drop-shadow(0 12px 24px rgba(5, 10, 15, 0.75))
+      drop-shadow(0 0 12px rgba(255, 70, 85, 0.25));
+  }
+
+  50% {
+    filter: drop-shadow(0 18px 34px rgba(5, 10, 15, 0.85))
+      drop-shadow(0 0 28px rgba(255, 70, 85, 0.52));
+  }
+}
+
 @keyframes matchWipeIn {
   from {
     opacity: 0;
@@ -452,6 +489,28 @@
   to {
     opacity: 1;
     clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes matchWipeOut {
+  0% {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+
+  100% {
+    opacity: 0;
+    clip-path: inset(0 0 0 100%);
+  }
+}
+
+@keyframes wipeSlash {
+  0% {
+    transform: translateX(-100%);
+  }
+
+  100% {
+    transform: translateX(100%);
   }
 }
 
@@ -500,7 +559,10 @@
 
 @media (prefers-reduced-motion: reduce) {
   .match-flow__match-found,
-  .match-flow__stage {
+  .match-flow__stage,
+  .match-flow__center-card,
+  .match-flow--exiting,
+  .match-flow__wipe-bar {
     animation: none;
   }
 }
