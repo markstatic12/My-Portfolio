@@ -323,12 +323,50 @@
   animation: creamSweep 460ms var(--ease-out) forwards;
 }
 
+.center-card__portrait-wrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 192px;
+  overflow: hidden;
+  background: var(--bg);
+}
+
 .center-card__portrait {
   display: block;
   width: 100%;
-  height: 192px;
+  height: 100%;
   object-fit: cover;
-  object-position: center top;
+  object-position: center center;
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+.center-card__glass {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    130deg,
+    rgba(236, 232, 225, 0.24) 0%,
+    rgba(63, 209, 196, 0.08) 42%,
+    rgba(15, 25, 35, 0.14) 100%
+  );
+  backdrop-filter: blur(2px) saturate(1.15);
+  -webkit-backdrop-filter: blur(2px) saturate(1.15);
+  box-shadow: inset 0 1px 0 rgba(236, 232, 225, 0.35);
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+.center-card:hover .center-card__portrait,
+.center-card:focus-visible .center-card__portrait {
+  transform: scale(1.03);
+}
+
+.center-card:hover .center-card__glass,
+.center-card:focus-visible .center-card__glass {
+  opacity: 1;
 }
 
 .center-card__meta {
@@ -364,14 +402,27 @@
 
 .center-card__prompt {
   margin: 6px auto 0;
-  padding: 3px 12px;
-  background: var(--signal);
-  color: var(--signal-ink);
+  padding: 4px 14px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  color: var(--text);
   font-family: var(--font-display);
-  font-size: 0.84rem;
+  font-size: 0.86rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
   clip-path: var(--clip-angle-sm);
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+
+.center-card:hover .center-card__prompt,
+.center-card:focus-visible .center-card__prompt {
+  border-color: #22c55e;
+  background: #22c55e;
+  color: #0f1923;
 }
 
 /* Skills Dock */
@@ -681,7 +732,7 @@
     height: 296px;
   }
 
-  .center-card__portrait {
+  .center-card__portrait-wrap {
     height: 150px;
   }
 
@@ -695,7 +746,7 @@
     height: 260px;
   }
 
-  .center-card__portrait {
+  .center-card__portrait-wrap {
     height: 120px;
   }
 }

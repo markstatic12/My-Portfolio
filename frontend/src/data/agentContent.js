@@ -1,7 +1,7 @@
 export const AUTO_LOCK_MS = 0
 
 export const agentProfile = {
-  heading: 'Agent select',
+  heading: 'Profile select',
   handle: 'Avezero',
   name: 'Mark Anton Ledesma Camoro',
   roleLine: 'Frontend developer and UI/UX designer, CIT-U',
@@ -9,7 +9,7 @@ export const agentProfile = {
   mapName: 'CIT-U',
   mapSubtitle: 'Cebu City',
   readyLabel: 'Ready',
-  promptLabel: 'Choose your agent',
+  promptLabel: 'Open profile',
   skipLabel: 'Skip',
 }
 

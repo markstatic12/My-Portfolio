@@ -131,7 +131,7 @@ export default function MatchFlowOverlay({
       className="match-flow"
       role="dialog"
       aria-modal="true"
-      aria-label="Match found and agent select"
+      aria-label="Match found and profile select"
     >
       <TacticalMapBackdrop
         dimmed={phase === 'agent-select'}
@@ -178,7 +178,7 @@ export default function MatchFlowOverlay({
       </div>
 
       <div className="sr-only" aria-live="polite" style={{ position: 'absolute', left: '-9999px' }}>
-        {phase === 'match-found' ? 'Match found, CIT-U' : 'Choose your agent.'}
+        {phase === 'match-found' ? 'Match found, CIT-U' : 'Open profile to enter.'}
       </div>
 
       {phase === 'match-found' ? (

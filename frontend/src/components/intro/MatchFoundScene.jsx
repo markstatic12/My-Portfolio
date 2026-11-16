@@ -13,7 +13,7 @@ export default function MatchFoundScene({ exiting = false }) {
       </div>
       <h2 className="match-flow__match-title">Match Found</h2>
       <p className="match-flow__match-sub">
-        Loading agent select. Press Escape or Skip to enter immediately.
+        Loading profile select. Press Escape or Skip to enter immediately.
       </p>
     </div>
   )

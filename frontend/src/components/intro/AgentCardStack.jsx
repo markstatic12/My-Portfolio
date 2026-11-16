@@ -53,13 +53,16 @@ export default function AgentCardStack({
             aria-label={`Select ${agentProfile.handle}, ${agentProfile.roleLine}`}
           >
             <span className="center-card__sweep" aria-hidden="true" />
-            <img
-              src={agentProfile.portraitUrl}
-              alt={`Portrait of ${agentProfile.name}`}
-              className="center-card__portrait"
-              width={256}
-              height={224}
-            />
+            <div className="center-card__portrait-wrap">
+              <img
+                src={agentProfile.portraitUrl}
+                alt={`Portrait of ${agentProfile.name}`}
+                className="center-card__portrait"
+                width={256}
+                height={224}
+              />
+              <span className="center-card__glass" aria-hidden="true" />
+            </div>
             <div className="center-card__meta">
               <p className="center-card__ready">{agentProfile.readyLabel}</p>
               <p className="center-card__handle">{agentProfile.name}</p>
