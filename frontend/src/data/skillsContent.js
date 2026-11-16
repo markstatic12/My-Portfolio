@@ -1,22 +1,20 @@
 export const skillGroups = [
   {
-    title: 'Frontend Development',
-    description: 'Interfaces, interaction patterns, and polished product surfaces.',
-    skills: ['React', 'TypeScript', 'Next.js', 'Vite', 'Tailwind CSS'],
+    purpose: 'Build',
+    title: 'Build',
+    description: 'Interfaces, interaction patterns, and component architecture.',
+    skills: ['React', 'Vite', 'Framer Motion', 'CSS Tokens', 'TypeScript', 'Next.js', 'Tailwind CSS'],
   },
   {
-    title: 'UI/UX Design',
-    description: 'User-centered flows, visual hierarchy, and interface systems.',
-    skills: ['Figma', 'Wireframing', 'Prototyping', 'Design Systems'],
+    purpose: 'Design',
+    title: 'Design',
+    description: 'User flows, wireframes, prototypes, and visual systems.',
+    skills: ['Figma', 'Wireframing', 'Prototyping', 'Design Systems', 'Lucide React'],
   },
   {
-    title: 'Backend Development',
-    description: 'Practical APIs and full-stack foundations for real applications.',
+    purpose: 'Backend',
+    title: 'Backend',
+    description: 'Practical APIs and relational data foundations.',
     skills: ['Spring Boot', 'Java', 'REST APIs', 'MySQL'],
-  },
-  {
-    title: 'Tools & Workflow',
-    description: 'Reliable tools for building, debugging, and shipping work.',
-    skills: ['Git', 'GitHub', 'VS Code', 'Postman'],
   },
 ]

@@ -19,6 +19,7 @@ function getInitialIntroOpen() {
 function App() {
   const [introOpen, setIntroOpen] = useState(getInitialIntroOpen)
   const [orchestrateHero, setOrchestrateHero] = useState(false)
+  const [activeTool, setActiveTool] = useState(null)
   const shellRef = useRef(null)
   const mainRef = useRef(null)
 
@@ -88,8 +89,8 @@ function App() {
           </section>
           <TechLoopDivider />
           <AboutSection />
-          <SkillsSection />
-          <ProjectsSection />
+          <SkillsSection activeTool={activeTool} onSelectTool={setActiveTool} />
+          <ProjectsSection activeTool={activeTool} onClearTool={() => setActiveTool(null)} />
         </main>
       </div>
     </>
