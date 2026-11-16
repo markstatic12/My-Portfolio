@@ -191,7 +191,14 @@ function App() {
         onReset={handleResetSettings}
         onReplayIntro={handleReplayIntro}
       />
-      <RoundProvider enabled={!introOpen && !isNotFound}>
+      <RoundProvider
+        enabled={
+          !introOpen &&
+          !isNotFound &&
+          settings.scrollExperience === 'round' &&
+          settings.motion === 'system'
+        }
+      >
         <RoundDepthBg />
         <RoundHud />
         <RoundEventFeed />

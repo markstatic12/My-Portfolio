@@ -1,4 +1,4 @@
-import { useRoundPanel } from './roundContext'
+import { useRound, useRoundPanel } from './roundContext'
 
 export default function RoundPanel({
   id,
@@ -8,7 +8,12 @@ export default function RoundPanel({
   as: Tag = 'div',
   children,
 }) {
+  const { enabled } = useRound()
   const { isLocked, panelProps } = useRoundPanel(id, label)
+
+  if (!enabled) {
+    return <Tag className={className || undefined}>{children}</Tag>
+  }
 
   return (
     <Tag

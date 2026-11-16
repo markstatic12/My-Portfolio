@@ -1,6 +1,16 @@
 export const SETTINGS_STORAGE_KEY = 'portfolio-settings'
 
 export const VALID_MOTIONS = new Set(['system', 'reduced', 'off'])
+export const VALID_SCROLL_MODES = new Set(['round', 'standard'])
+
+export function getDefaultScrollExperience() {
+  if (typeof window === 'undefined') return 'round'
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const saveData = Boolean(
+    typeof navigator !== 'undefined' && navigator.connection && navigator.connection.saveData
+  )
+  return reduced || saveData ? 'standard' : 'round'
+}
 
 export const DEFAULT_SETTINGS = {
   crosshairEnabled: true,
@@ -9,9 +19,10 @@ export const DEFAULT_SETTINGS = {
   motion: 'system',
   muted: false,
   volume: 0.55,
+  scrollExperience: 'round',
 }
 
-let memoryFallback = { ...DEFAULT_SETTINGS }
+let memoryFallback = null
 
 function clampNumber(value, min, max, fallback) {
   const num = Number(value)
@@ -20,7 +31,10 @@ function clampNumber(value, min, max, fallback) {
 }
 
 export function sanitizeSettings(raw) {
-  if (!raw || typeof raw !== 'object') return { ...DEFAULT_SETTINGS }
+  const baseScroll = getDefaultScrollExperience()
+  if (!raw || typeof raw !== 'object') {
+    return { ...DEFAULT_SETTINGS, scrollExperience: baseScroll }
+  }
   return {
     crosshairEnabled:
       typeof raw.crosshairEnabled === 'boolean'
@@ -38,6 +52,9 @@ export function sanitizeSettings(raw) {
     motion: VALID_MOTIONS.has(raw.motion) ? raw.motion : DEFAULT_SETTINGS.motion,
     muted: typeof raw.muted === 'boolean' ? raw.muted : DEFAULT_SETTINGS.muted,
     volume: clampNumber(raw.volume, 0, 1, DEFAULT_SETTINGS.volume),
+    scrollExperience: VALID_SCROLL_MODES.has(raw.scrollExperience)
+      ? raw.scrollExperience
+      : baseScroll,
   }
 }
 
@@ -45,10 +62,12 @@ export function loadSettings() {
   if (typeof window === 'undefined') return { ...DEFAULT_SETTINGS }
   try {
     const raw = window.localStorage.getItem(SETTINGS_STORAGE_KEY)
-    if (!raw) return { ...memoryFallback }
+    if (!raw) {
+      return memoryFallback ?? sanitizeSettings(null)
+    }
     return sanitizeSettings(JSON.parse(raw))
   } catch {
-    return { ...memoryFallback }
+    return memoryFallback ?? sanitizeSettings(null)
   }
 }
 

@@ -178,6 +178,32 @@ export default function SettingsPanel({
         </div>
 
         <div className="settings-panel__group">
+          <p className="settings-panel__group-label">Scroll experience</p>
+          <div className="settings-panel__choices" role="group" aria-label="Scroll experience">
+            <button
+              type="button"
+              className="settings-panel__choice"
+              aria-pressed={settings.scrollExperience === 'round'}
+              onClick={() =>
+                updateField({ scrollExperience: 'round' }, 'Scroll experience on.')
+              }
+            >
+              On
+            </button>
+            <button
+              type="button"
+              className="settings-panel__choice"
+              aria-pressed={settings.scrollExperience === 'standard'}
+              onClick={() =>
+                updateField({ scrollExperience: 'standard' }, 'Standard view enabled.')
+              }
+            >
+              Standard view
+            </button>
+          </div>
+        </div>
+
+        <div className="settings-panel__group">
           <p className="settings-panel__group-label">Audio</p>
           <div className="settings-panel__choices" role="group" aria-label="Intro audio mute">
             <button
