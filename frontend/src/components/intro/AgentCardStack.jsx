@@ -62,8 +62,7 @@ export default function AgentCardStack({
             />
             <div className="center-card__meta">
               <p className="center-card__ready">{agentProfile.readyLabel}</p>
-              <p className="center-card__handle">{agentProfile.handle}</p>
-              <p className="center-card__fullname">{agentProfile.name}</p>
+              <p className="center-card__handle">{agentProfile.name}</p>
               <p className="center-card__role">{agentProfile.roleLine}</p>
               <span className="center-card__prompt">
                 {locked ? 'Locked in' : agentProfile.promptLabel}
