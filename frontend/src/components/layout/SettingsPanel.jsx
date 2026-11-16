@@ -81,6 +81,19 @@ export default function SettingsPanel({
 
         <div className="settings-panel__group">
           <p className="settings-panel__group-label">Crosshair cursor</p>
+          <div className="settings-panel__preview" aria-hidden="true">
+            {settings.crosshairEnabled ? (
+              <div className="settings-panel__preview-reticle">
+                <span className="crosshair-cursor__dot" />
+                <span className="crosshair-cursor__arm crosshair-cursor__arm--top" />
+                <span className="crosshair-cursor__arm crosshair-cursor__arm--right" />
+                <span className="crosshair-cursor__arm crosshair-cursor__arm--bottom" />
+                <span className="crosshair-cursor__arm crosshair-cursor__arm--left" />
+              </div>
+            ) : (
+              <span className="settings-panel__preview-off">Crosshair off</span>
+            )}
+          </div>
           <div className="settings-panel__choices" role="group" aria-label="Crosshair cursor toggle">
             <button
               type="button"

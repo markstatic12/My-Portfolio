@@ -76,6 +76,32 @@
   font-weight: 600;
 }
 
+.settings-panel__preview {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 76px;
+  margin-bottom: 10px;
+  border: 1px solid var(--line);
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+.settings-panel__preview-reticle {
+  position: relative;
+  width: 0;
+  height: 0;
+}
+
+.settings-panel__preview-off {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+}
+
 .settings-panel__choices {
   display: flex;
   flex-wrap: wrap;
