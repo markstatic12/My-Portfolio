@@ -1,0 +1,382 @@
+.map-section {
+  position: relative;
+  z-index: 1;
+  padding: clamp(4rem, 7vw, 6.5rem) var(--space-section-x);
+}
+
+.map-section__inner {
+  width: min(100%, var(--container-max));
+  margin: 0 auto;
+}
+
+.map-section__header {
+  max-width: 66ch;
+  margin-bottom: 2.25rem;
+}
+
+.map-section__eyebrow {
+  margin: 0 0 0.65rem;
+  color: var(--cool);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.map-section__title {
+  margin: 0 0 0.85rem;
+  font-family: var(--font-display);
+  font-size: var(--text-h2);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.map-section__lead {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-lead);
+  line-height: 1.55;
+}
+
+/* Interactive Tactical Board */
+.map-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: stretch;
+}
+
+.map-board__canvas {
+  position: relative;
+  min-height: 400px;
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
+  clip-path: var(--clip-angle-lg);
+  overflow: hidden;
+}
+
+.map-board__topbar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(15, 25, 35, 0.86);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.map-board__coord {
+  color: var(--muted);
+}
+
+.map-board__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--cool);
+  font-weight: 600;
+}
+
+.map-board__status-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--cool);
+}
+
+.map-board__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Pins */
+.map-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+}
+
+.map-pin--standby {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  background: rgba(15, 25, 35, 0.72);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.map-pin__marker {
+  width: 6px;
+  height: 6px;
+  background: var(--muted);
+  opacity: 0.7;
+}
+
+.map-pin--episode {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 14px;
+  border: 1px solid var(--line-strong);
+  background: rgba(23, 33, 43, 0.94);
+  clip-path: var(--clip-angle-sm);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.map-pin--episode:hover {
+  border-color: var(--cool);
+  transform: translate(-50%, calc(-50% - 2px));
+}
+
+.map-pin--episode:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.map-pin--active {
+  border-color: var(--signal);
+  background: rgba(28, 40, 52, 0.98);
+  box-shadow: 0 0 0 1px var(--signal);
+}
+
+.map-pin__icon {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  background: rgba(63, 209, 196, 0.14);
+  color: var(--cool);
+}
+
+.map-pin--active .map-pin__icon {
+  background: var(--signal);
+  color: var(--signal-ink);
+}
+
+.map-pin__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.map-pin__ep {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cool);
+}
+
+.map-pin--active .map-pin__ep {
+  color: var(--signal);
+}
+
+.map-pin__name {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+
+/* Sector Briefing Panel */
+.map-briefing {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.5rem;
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
+  clip-path: var(--clip-angle-lg);
+}
+
+.map-briefing__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.map-briefing__sector {
+  color: var(--cool);
+  font-weight: 600;
+}
+
+.map-briefing__ep {
+  color: var(--muted);
+}
+
+.map-briefing__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.85rem;
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.map-briefing__summary {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.98rem;
+  line-height: 1.55;
+}
+
+.map-briefing__meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0.85rem 0;
+  border-top: 1px solid var(--line-subtle);
+  border-bottom: 1px solid var(--line-subtle);
+}
+
+.map-briefing__meta dt {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+
+.map-briefing__meta dd {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--text);
+  font-weight: 500;
+}
+
+.map-briefing__stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.map-briefing__tag {
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  background: var(--panel-elevated);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+.map-briefing__actions {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.map-briefing__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 22px;
+  border: none;
+  background: var(--signal);
+  color: var(--signal-ink);
+  clip-path: var(--clip-angle-sm);
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.map-briefing__cta:hover {
+  background: var(--signal-hover);
+}
+
+.map-briefing__cta:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.map-briefing__switcher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.map-briefing__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.map-briefing__chip--active {
+  border-color: var(--cool);
+  color: var(--cool);
+}
+
+@media (max-width: 960px) {
+  .map-board {
+    grid-template-columns: 1fr;
+  }
+
+  .map-board__canvas {
+    min-height: 320px;
+  }
+}
+
+@media (max-width: 520px) {
+  .map-pin--standby {
+    display: none;
+  }
+
+  .map-pin__name {
+    max-width: 140px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}

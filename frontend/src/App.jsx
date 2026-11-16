@@ -7,6 +7,7 @@ import MatchFlowOverlay from './components/intro/MatchFlowOverlay'
 import CrosshairCursor from './components/layout/CrosshairCursor'
 import Navbar from './components/layout/navbar'
 import SettingsPanel from './components/layout/SettingsPanel'
+import MapSection from './components/map/MapSection'
 import NotFoundState from './components/states/NotFoundState'
 import { playUiClick } from './lib/audio'
 import {
@@ -241,6 +242,7 @@ function App() {
                 reducedMotion={reducedMotion}
                 orchestrate={orchestrateHero}
               />
+              <MapSection reducedMotion={reducedMotion} />
               <ContactSection />
             </>
           )}
