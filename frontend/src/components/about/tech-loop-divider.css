@@ -3,25 +3,9 @@
   z-index: 2;
   width: 100%;
   padding: 0.85rem 0;
-  border-block: 1px solid var(--line-subtle);
-  background-color: var(--surface-divider);
-  background-image: radial-gradient(circle at 50% 50%, var(--glow-violet-mid), transparent 36rem);
-  box-shadow:
-    0 -18px 48px var(--glow-violet-soft),
-    0 18px 54px var(--shadow-divider),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  border-block: 1px solid var(--line);
+  background-color: var(--panel);
   overflow: hidden;
-}
-
-.tech-loop-divider::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(90deg, transparent, rgba(196, 181, 253, 0.18), transparent);
-  opacity: 0.46;
 }
 
 .tech-loop-divider__edge {
@@ -30,8 +14,7 @@
   width: min(92%, var(--container-max));
   height: 1px;
   transform: translateX(-50%);
-  background: linear-gradient(90deg, transparent, rgba(196, 181, 253, 0.5), transparent);
-  box-shadow: 0 0 18px var(--glow-violet-strong);
+  background: linear-gradient(90deg, transparent, var(--line-signal), transparent);
   pointer-events: none;
 }
 
@@ -52,30 +35,28 @@
   height: 36px;
   padding: 0 0.95rem 0 0.68rem;
   border: 1px solid var(--line);
-  border-radius: var(--radius-pill);
-  background: var(--surface-mark);
-  color: var(--text-secondary);
-  font-size: 0.84rem;
-  font-weight: 650;
-  letter-spacing: -0.01em;
-  box-shadow:
-    inset 0 1px 0 var(--inset-highlight),
-    0 0 22px var(--glow-violet-soft);
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  clip-path: var(--clip-angle-sm);
 }
 
 .tech-loop-divider__icon {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   flex: 0 0 auto;
-  filter: drop-shadow(0 0 10px currentColor);
 }
 
 .tech-loop-divider__icon--react {
-  color: #61dafb;
+  color: var(--cool);
 }
 
 .tech-loop-divider__icon--ts {
-  color: #60a5fa;
+  color: var(--text);
 }
 
 .tech-loop-divider__icon--next {
@@ -83,15 +64,15 @@
 }
 
 .tech-loop-divider__icon--tailwind {
-  color: #38bdf8;
+  color: var(--cool);
 }
 
 .tech-loop-divider__icon--spring {
-  color: #86efac;
+  color: var(--text);
 }
 
 .tech-loop-divider__icon--figma {
-  color: #c084fc;
+  color: var(--signal);
 }
 
 .tech-loop-divider .logoloop {
@@ -108,11 +89,6 @@
     min-width: 116px;
     height: 34px;
     padding: 0 0.75rem 0 0.58rem;
-    font-size: 0.78rem;
-  }
-
-  .tech-loop-divider__icon {
-    width: 20px;
-    height: 20px;
+    font-size: 0.84rem;
   }
 }

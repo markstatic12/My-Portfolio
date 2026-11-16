@@ -3,8 +3,7 @@
   isolation: isolate;
   scroll-margin-top: 8rem;
   padding: var(--space-section-y) var(--space-section-x);
-  background-color: var(--site-bg);
-  background-image: radial-gradient(circle at 78% 8%, var(--glow-violet-soft), transparent 28rem);
+  background-color: var(--bg);
   color: var(--text);
   overflow: hidden;
 }
@@ -17,7 +16,7 @@
   background-image:
     linear-gradient(var(--grid-line) 1px, transparent 1px),
     linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-  background-size: 80px 80px;
+  background-size: 64px 64px;
   mask-image: linear-gradient(to bottom, transparent, black 12%, black 82%, transparent);
 }
 
@@ -38,87 +37,75 @@
 }
 
 .about-eyebrow {
-  margin: 0 0 1.1rem;
-  color: var(--lavender-eyebrow);
-  font-size: var(--text-eyebrow);
-  font-weight: 720;
-  letter-spacing: 0.16em;
+  margin: 0 0 0.85rem;
+  color: var(--signal);
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .about-header h2 {
   margin: 0;
-  max-width: 10.5ch;
+  max-width: 12ch;
   color: var(--text);
+  font-family: var(--font-display);
   font-size: var(--text-h2);
-  line-height: 1;
-  letter-spacing: -0.058em;
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
 }
 
 .about-header h2 span {
   display: block;
-  color: var(--text-story-lead);
+  color: var(--muted);
 }
 
 .about-intro {
   max-width: 28rem;
-  margin: 1.35rem 0 0;
-  color: var(--text-dim);
-  font-size: var(--text-intro);
-  line-height: 1.75;
+  margin: 1.25rem 0 0;
+  color: var(--muted);
+  font-size: var(--text-body);
+  line-height: 1.65;
 }
 
 .about-section__content {
-  max-width: 680px;
+  max-width: 65ch;
   min-width: 0;
 }
 
 .about-story {
   display: grid;
-  gap: 1.6rem;
+  gap: 1.4rem;
 }
 
 .about-story p {
   margin: 0;
-  color: var(--text-body);
-  font-size: var(--text-story);
-  line-height: 1.82;
-  letter-spacing: -0.01em;
+  color: var(--text);
+  font-size: 1.05rem;
+  line-height: 1.7;
 }
 
 @media (max-width: 980px) {
   .about-section {
-    padding: 6rem 1.25rem;
+    padding: 5rem 1.25rem;
   }
 
   .about-section__intro-grid {
     grid-template-columns: 1fr;
-    gap: 2.5rem;
-  }
-
-  .about-header,
-  .about-section__content {
-    max-width: 680px;
+    gap: 2.25rem;
   }
 }
 
 @media (max-width: 640px) {
   .about-section {
     scroll-margin-top: 6rem;
-    padding: 5rem 1rem;
+    padding: 4.5rem 1rem;
   }
 
   .about-header h2 {
-    max-width: 11.5ch;
-    font-size: clamp(2.35rem, 12vw, 3.25rem);
-    letter-spacing: -0.048em;
-  }
-
-  .about-story {
-    gap: 1.25rem;
-  }
-
-  .about-story p {
-    font-size: 1rem;
-    line-height: 1.75;
+    font-size: clamp(2rem, 10vw, 2.85rem);
   }
 }

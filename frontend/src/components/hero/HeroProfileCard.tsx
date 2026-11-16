@@ -5,15 +5,13 @@ export default function HeroProfileCard() {
     <div className="hero-profile-card-shell">
       <ProfileCard
         name="Mark Anton Ledesma Camoro"
-        title="Frontend Developer & UI/UX Enthusiast"
+        title="Frontend Developer & UI/UX Designer"
         avatarUrl="/images/me-in-black.jpg"
         showUserInfo={true}
         enableTilt={true}
         enableMobileTilt={false}
-        behindGlowEnabled={true}
-        behindGlowColor="rgba(139, 92, 246, 0.32)"
-        behindGlowSize="40%"
-        innerGradient="linear-gradient(145deg, rgba(139,92,246,0.18) 0%, rgba(18,18,24,0.96) 50%, rgba(0,0,0,0.98) 100%)"
+        behindGlowEnabled={false}
+        innerGradient="linear-gradient(160deg, rgba(255, 70, 85, 0.12) 0%, rgba(23, 33, 43, 0.96) 52%, rgba(15, 25, 35, 0.98) 100%)"
       />
     </div>
   )

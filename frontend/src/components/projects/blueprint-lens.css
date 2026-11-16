@@ -15,13 +15,13 @@
 
 .blueprint-lens__hint {
   margin: 0;
-  color: var(--text-muted);
-  font-size: 0.85rem;
+  color: var(--muted);
+  font-size: 0.86rem;
   transition: opacity var(--dur-fast) var(--ease-out);
 }
 
 .blueprint-lens__hint--seen {
-  opacity: 0.68;
+  opacity: 0.72;
 }
 
 .blueprint-lens__toggle {
@@ -30,26 +30,30 @@
   gap: 8px;
   min-height: 44px;
   padding: 0 16px;
-  border: 1px solid var(--line-accent);
-  border-radius: var(--radius-pill);
-  background: var(--surface-subtle);
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
   color: var(--text);
-  font-size: 0.86rem;
-  font-weight: 640;
+  font-family: var(--font-display);
+  font-size: 0.94rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   cursor: pointer;
+  clip-path: var(--clip-angle-sm);
   transition:
     border-color var(--dur-fast) var(--ease-out),
-    background-color var(--dur-fast) var(--ease-out);
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
 }
 
 .blueprint-lens__toggle:hover {
-  border-color: var(--line-accent-strong);
-  background: var(--surface-subtle-strong);
+  border-color: var(--cool);
 }
 
 .blueprint-lens__toggle[aria-pressed='true'] {
-  border-color: var(--impact);
-  color: var(--lavender);
+  border-color: var(--signal);
+  background: var(--signal);
+  color: var(--signal-ink);
 }
 
 .blueprint-lens__toggle:focus-visible {
@@ -63,8 +67,7 @@
   aspect-ratio: 16 / 10;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
+  background: var(--bg);
   cursor: crosshair;
   touch-action: none;
   user-select: none;
@@ -98,11 +101,11 @@
 
 .blueprint-lens__layer--blueprint {
   z-index: 2;
-  background-color: var(--blueprint);
-  color: var(--blueprint-ink);
+  background-color: var(--recon);
+  color: var(--recon-ink);
   background-image:
-    linear-gradient(var(--blueprint-ink) 1px, transparent 1px),
-    linear-gradient(90deg, var(--blueprint-ink) 1px, transparent 1px);
+    linear-gradient(rgba(15, 25, 35, 0.14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 25, 35, 0.14) 1px, transparent 1px);
   background-size: 32px 32px;
   mask-image: radial-gradient(
     circle var(--lens-r) at var(--mx) var(--my),
@@ -125,7 +128,7 @@
 .blueprint-lens__blueprint-grid-wash {
   position: absolute;
   inset: 0;
-  background: var(--blueprint);
+  background: var(--recon);
   opacity: 0.92;
 }
 
@@ -141,8 +144,7 @@
   position: relative;
   width: 100%;
   height: 100%;
-  border: 1.5px dashed var(--blueprint-ink);
-  border-radius: var(--radius-md);
+  border: 1.5px dashed var(--recon-ink);
   padding: 16px;
   display: grid;
   grid-template-rows: auto 1fr auto;
@@ -151,14 +153,13 @@
 
 .blueprint-lens__wireframe-bar {
   height: 28px;
-  border: 1px dashed var(--blueprint-ink);
-  border-radius: 6px;
+  border: 1px dashed var(--recon-ink);
   display: flex;
   align-items: center;
   padding: 0 10px;
   font-family: var(--font-mono);
   font-size: 0.72rem;
-  color: var(--blueprint-ink);
+  color: var(--recon-ink);
 }
 
 .blueprint-lens__wireframe-body {
@@ -168,12 +169,11 @@
 }
 
 .blueprint-lens__wireframe-pane {
-  border: 1px dashed var(--blueprint-ink);
-  border-radius: 8px;
+  border: 1px dashed var(--recon-ink);
   padding: 10px;
   font-family: var(--font-mono);
   font-size: 0.72rem;
-  color: var(--blueprint-ink);
+  color: var(--recon-ink);
 }
 
 .blueprint-lens__pin {
@@ -181,15 +181,14 @@
   z-index: 3;
   transform: translate(-50%, -50%);
   padding: 6px 10px;
-  border-radius: var(--radius-pill);
-  background: var(--lavender);
-  color: #0e0b1a;
+  background: var(--signal);
+  color: var(--signal-ink);
   font-size: 0.74rem;
   font-weight: 700;
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+  clip-path: var(--clip-angle-sm);
   transition: opacity var(--dur-fast) var(--ease-out);
 }
 
@@ -204,9 +203,9 @@
   z-index: 4;
   width: calc(var(--lens-r) * 2);
   height: calc(var(--lens-r) * 2);
-  border: 2px solid var(--violet);
+  border: 2px solid var(--signal);
   border-radius: 9999px;
-  box-shadow: 0 0 0 6px rgba(124, 77, 255, 0.14);
+  box-shadow: 0 0 0 4px rgba(255, 70, 85, 0.16);
   transform: translate(-50%, -50%);
   pointer-events: none;
   opacity: 0;
@@ -224,7 +223,7 @@
   z-index: 4;
   width: 64px;
   height: 64px;
-  border: 2px solid var(--lavender);
+  border: 2px solid var(--cool);
   border-radius: 9999px;
   transform: translate(-50%, -50%);
   pointer-events: none;
@@ -241,19 +240,19 @@
   min-height: 44px;
   padding: 6px 14px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-pill);
-  background: var(--surface-subtle);
-  color: var(--text-secondary);
-  font-size: 0.82rem;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 0.84rem;
   font-weight: 600;
   cursor: pointer;
+  clip-path: var(--clip-angle-sm);
   transition:
     border-color var(--dur-fast) var(--ease-out),
     color var(--dur-fast) var(--ease-out);
 }
 
 .blueprint-lens__annotation-btn--selected {
-  border-color: var(--impact);
+  border-color: var(--signal);
   color: var(--text);
 }
 
@@ -266,15 +265,14 @@
   margin: 0;
   padding: 12px 14px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  color: var(--text-body);
+  background: var(--bg);
+  color: var(--text);
   font-size: 0.9rem;
   line-height: 1.5;
 }
 
 .blueprint-lens__annotation-detail strong {
-  color: var(--lavender);
+  color: var(--cool);
 }
 
 @keyframes lensPulse {

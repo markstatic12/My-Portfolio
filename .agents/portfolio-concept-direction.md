@@ -1,49 +1,51 @@
 ---
 name: portfolio-concept-direction
-description: Use when building or changing any themed section of the portfolio. Defines the combined Valorant-and-anime concept, which section owns which idea, the palette roles that keep the eye focused, and the budgets that keep it fast and skippable. Takes precedence over palette values in other skills.
+description: Use for all visual and structural work on the portfolio. Defines the full Valorant-inspired game concept, the screen-to-section map, palette and typography, the match flow intro with voice, and the rules that keep it original, accessible, fast, and skippable. Overrides every palette, concept, and theme-toggle instruction in other skills.
 ---
 
-# Portfolio Concept Direction
+# Portfolio Concept Direction (Valorant-inspired game experience)
 
 ## Concept
-A Valorant match told as an anime season, with the owner as the agent. The site must stay a clear, fast portfolio first: role, projects, and contact reachable within seconds. The theme frames the work and never hides it.
+The portfolio is a match flow and a game client for Mark Anton Ledesma Camoro (Avezero), a frontend developer and UI/UX designer. Visitors queue, get a match found moment, pick the agent (me), then explore the client. It must remain a clear, fast portfolio: role, projects, and contact reachable within seconds.
 
-## Section ownership (one star per viewport)
-- Intro: agent select. The owner's portrait on a card, name, role, four ability slots mapped to core skills (Frontend, UI/UX, plus two the owner chooses). A lock-in action enters the site. Always include a visible Skip intro. Remember the choice for the session.
-- Skills: loadout. Selecting a tool filters Projects by that tool. Show the active filter and a clear reset.
-- Projects: episodes. Title card, one-line synopsis, stack, and a next-episode link. The episode page uses the Blueprint Lens from portfolio-signature-interaction.
-- Experience and Goals: match recap. Scoreboard style summary and a round-by-round timeline. Numbered rounds are acceptable here because the content is a true sequence.
-- About: manga panels, at most four panels, short copy.
-- Global: crosshair cursor on pointer devices only. A small settings panel controls accent color, crosshair thickness and gap, and motion level, and updates CSS variables site-wide. Persist the settings and provide a reset.
+## Originality and legal (non-negotiable)
+Never use Riot Games assets: logos, fonts, icons, agent art or names, ability icons, map names, voice lines, or sound effects. Recreate structure and mood with original shapes, icons, copy, and audio. Footer note: "Fan-inspired design. Not affiliated with Riot Games."
 
-## Palette roles (code tokens are the source of truth; reference values below)
-- --bg #06040E, --surface #0E0B1A, --line white at 10 to 14 percent.
-- --violet #7C4DFF for fills and primary actions. --lavender #A78BFA for accent text and active states.
-- --impact #FF5A7A reserved for the single focal moment: crosshair center, lock-in flash, impact frame, active target. Light theme: #D93A5C.
-- --blueprint #F3F0FF, used only inside the lens layer.
-- Distribution: about 88 percent neutrals, 10 percent violet and lavender, 2 percent impact.
-- Small text never uses --violet on --bg. Use --lavender. Body text at least 4.5:1 in both themes.
+## Flow (automatic, no gate)
+The sequence starts the instant the page loads. There is no lobby, no queue button, and no required click.
+1. 0.0 to 1.5 s: Match found flash with an angular wipe and the voice attempt. No strobing.
+2. 1.5 to 5.0 s: Agent select already in progress. The owner's portrait slides in, the name locks, and the four ability slots (Q, E, C, X) light up one after another with original names and icons.
+3. 5.0 to 6.0 s: Automatic Lock in.
+4. 6.0 to 7.0 s: Orchestrated hero entrance.
+Total at most 7 seconds. A visible Skip control, Escape, and any click on the overlay jump to the end state. Clicking or pressing Q, E, C, or X during agent select highlights that slot but never blocks progress. Returning visitors within 7 days get a 1-second entrance only. A Replay control lives in Settings.
+
+Zero-delay rules: the first frame of the overlay is static HTML and CSS in index.html so it shows before the JavaScript bundle loads. Preload the portrait and the voice file. The real page content stays in the DOM beneath the overlay (inert and hidden from assistive tech while it is open), so loading and SEO are unaffected.
+
+## Audio (best effort, never required)
+- The voice is an original recording or licensed text-to-speech, under 100 KB, in two formats. Never Riot audio.
+- Attempt playback at the start. If the browser blocks it, show a small, clearly labeled "Click for sound" chip. Play the voice on the first click, tap, or key press only if the Match found moment is still within the sequence. Never play audio outside the sequence, and never assume scroll is a gesture.
+- Visuals and meaning never depend on audio. "Match found" is always visible as text and announced politely to screen readers.
+- A mute control is available during the sequence and in Settings, remembered in localStorage. Moderate default volume. Handle blocked audio, missing devices, and load failures silently.
+
+## Screen map
+Hero is the Play tab. About is the player card and career. Skills is the Armory (loadout filtering Projects). Projects is Match history: each project is a match recap (result label, role, stack, key decisions) with a Recon scan, the Blueprint Lens re-skinned as a reveal of the structure beneath the UI. Experience is Act progress. Goals is Contracts. Contact is Party invite. Settings holds the crosshair editor, audio, and motion.
+
+## Palette tokens (code is source of truth)
+--bg #0F1923, --panel #17212B, --line cream at 14 percent, --text #ECE8E1, --muted #9BA7B2, --signal #FF4655, --cool #3FD1C4, --recon #ECE8E1.
+Dark only. Remove the light theme and replace the Theme button with Settings.
+Contrast: --signal fills carry dark navy text, never white. Small text is --text or --muted. Red is for action, match found, and the single active target per screen. Distribution: about 85 percent neutrals, 10 percent --text emphasis, 5 percent --signal and --cool combined.
+
+## Typography
+Condensed uppercase display type is part of the identity for headings and short game labels only. Use open-licensed fonts (for example Barlow Condensed for display and Barlow for body), self-hosted woff2 with a fallback stack. Body copy stays sentence case, under 75 characters per line. Limit letter-spacing on display text, and never use tracked-out all-caps for body or long labels.
+
+## Shape and motion
+Angular clip-path corners and thin outlines instead of rounded cards. Wipes, slides, and masks, no strobing or flicker (nothing flashes more than 3 times per second). Motion runs only on the focal element. Use the motion tokens and respect prefers-reduced-motion and the Settings motion control.
 
 ## Focus rules
-- One focal point per viewport, and one concept active per section.
-- Dim non-active siblings to about 50 percent opacity when an item is hovered or selected.
-- Speed lines, halftone, and grain stay at 6 to 10 percent white and sit behind content.
-- Only the focal element animates. Never run more than one looping animation at a time.
+One focal point per viewport. Dim non-active siblings to about 50 percent when one is active. Texture (grid, diagonal lines) stays at 6 to 10 percent opacity behind content.
 
-## Budgets
-- Intro sequence under 6 seconds total, interruptible at any moment, skippable by keyboard.
-- No more than two impact frames on the whole site, each under 400 ms.
-- Total JavaScript for themed interactions under 150 KB compressed. Lazy-load the episode page interactions.
-- Maintain 60 fps on a mid-range phone.
-
-## Responsive and fallbacks
-- Mobile: agent select becomes a vertical or swipeable card stack. No custom cursor. Lens works by press and drag, with a tap toggle.
-- prefers-reduced-motion: no speed lines, no impact frames, no cursor trailing, instant state changes.
-- Keyboard: every ability slot, filter, panel control, and the lens toggle is reachable and operable, with visible focus.
-- Without JavaScript: static hero, project list, and contact remain usable.
-
-## Originality and legal
-Use original artwork, icons, typography, and copy. Do not copy Riot Games assets, Valorant agent names or logos, ability icons, or fonts, and do not use anime characters, screenshots, or studio logos. Take the structure and mood only.
+## Budgets and fallbacks
+Themed JavaScript under 150 KB compressed. 60 fps on a mid-range phone. Touch: no custom cursor, lens by press and drag with tap toggle. Without JavaScript the content and contact details remain readable. Everything operable by keyboard with visible focus.
 
 ## Never
-No emojis. No more than one theme gimmick competing in a viewport. No hiding contact or projects behind the intro. No blocking intro without a skip.
+No emojis. No Riot assets. No audio before a user gesture. No blocking sequence without a skip. No white text on --signal fills. No hiding contact or projects behind the intro.

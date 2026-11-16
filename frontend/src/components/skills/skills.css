@@ -4,7 +4,7 @@
   scroll-margin-top: 8rem;
   padding: var(--space-section-y) var(--space-section-x);
   color: var(--text);
-  background: var(--site-bg);
+  background: var(--bg);
 }
 
 .skills-section__inner {
@@ -17,27 +17,33 @@
 }
 
 .skills-section__label {
-  margin: 0 0 1rem;
-  color: var(--lavender);
-  font-size: 0.9rem;
-  font-weight: 640;
+  margin: 0 0 0.85rem;
+  color: var(--signal);
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .skills-section__header h2 {
   margin: 0;
   max-width: 14ch;
   color: var(--text);
-  font-size: var(--text-h2-skills);
-  line-height: 1.02;
-  letter-spacing: -0.03em;
+  font-family: var(--font-display);
+  font-size: var(--text-h2);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
 }
 
 .skills-section__header > p:last-child {
-  max-width: 44rem;
+  max-width: 65ch;
   margin: 1.25rem 0 0;
-  color: var(--text-sub);
-  font-size: var(--text-intro);
-  line-height: 1.7;
+  color: var(--muted);
+  font-size: var(--text-body);
+  line-height: 1.65;
 }
 
 .skills-loadout-status {
@@ -46,33 +52,36 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-top: 2.25rem;
+  margin-top: 2rem;
   padding: 12px 16px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--surface-raised);
-  color: var(--text-muted);
-  font-size: 0.9rem;
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 0.92rem;
+  clip-path: var(--clip-angle-sm);
 }
 
 .skills-loadout-status strong {
-  color: var(--lavender);
+  color: var(--cool);
 }
 
 .skills-loadout-reset {
   min-height: 44px;
   padding: 0 16px;
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-pill);
-  background: var(--surface-subtle);
+  background: var(--bg);
   color: var(--text);
-  font-size: 0.84rem;
-  font-weight: 620;
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   cursor: pointer;
+  clip-path: var(--clip-angle-sm);
 }
 
 .skills-loadout-reset:hover {
-  border-color: var(--impact);
+  border-color: var(--signal);
 }
 
 .skills-loadout-reset:focus-visible {
@@ -91,32 +100,31 @@
   position: relative;
   min-width: 0;
   padding: 1.5rem;
-  border: 1px solid var(--line-card);
-  border-radius: var(--radius-lg);
-  background: var(--surface-glass);
-  box-shadow:
-    inset 0 1px 0 var(--inset-highlight),
-    0 20px 50px var(--shadow-card);
+  border: 1px solid var(--line);
+  background: var(--panel);
+  clip-path: var(--clip-angle-md);
   transition:
     border-color var(--dur-fast) var(--ease-out),
     opacity var(--dur-fast) var(--ease-out);
 }
 
 .skill-card--active {
-  border-color: var(--line-accent-strong);
+  border-color: var(--signal);
 }
 
 .skill-card h3 {
   margin: 0;
-  color: var(--text-strong);
-  font-size: 1.12rem;
-  font-weight: 720;
-  letter-spacing: -0.02em;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
 }
 
 .skill-card p {
   margin: 0.65rem 0 0;
-  color: var(--text-card-body);
+  color: var(--muted);
   font-size: 0.94rem;
   line-height: 1.6;
 }
@@ -134,25 +142,26 @@
   gap: 8px;
   min-height: 44px;
   padding: 6px 14px;
-  border: 1px solid var(--line-subtle);
-  border-radius: var(--radius-pill);
-  font-size: 0.84rem;
-  font-weight: 580;
+  border: 1px solid var(--line);
+  font-size: 0.86rem;
+  font-weight: 600;
   white-space: nowrap;
+  clip-path: var(--clip-angle-sm);
 }
 
 .loadout-tool--interactive {
-  border-color: var(--line-accent);
-  background: var(--surface-subtle-strong);
+  border-color: var(--line-strong);
+  background: var(--bg);
   color: var(--text);
   cursor: pointer;
   transition:
     border-color var(--dur-fast) var(--ease-out),
-    background-color var(--dur-fast) var(--ease-out);
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
 }
 
 .loadout-tool--interactive:hover {
-  border-color: var(--lavender);
+  border-color: var(--cool);
 }
 
 .loadout-tool--interactive:focus-visible {
@@ -161,20 +170,21 @@
 }
 
 .loadout-tool--selected {
-  border-color: var(--impact);
-  background: var(--violet);
-  color: #ffffff;
+  border-color: var(--signal);
+  background: var(--signal);
+  color: var(--signal-ink);
+  font-weight: 700;
 }
 
 .loadout-tool--inactive {
-  background: var(--surface-subtle);
+  background: rgba(15, 25, 35, 0.55);
   color: var(--text-dim);
   cursor: default;
 }
 
 .loadout-tool__note {
-  font-size: 0.72rem;
-  color: var(--text-faint);
+  font-size: 0.74rem;
+  color: var(--muted);
 }
 
 @media (max-width: 1020px) {
@@ -186,13 +196,7 @@
 @media (max-width: 640px) {
   .skills-section {
     scroll-margin-top: 6rem;
-    padding: 5rem 1rem;
-  }
-
-  .skills-section__header h2 {
-    max-width: 12ch;
-    font-size: clamp(2.1rem, 9.5vw, 3rem);
-    letter-spacing: -0.03em;
+    padding: 4.5rem 1rem;
   }
 
   .loadout-tool {

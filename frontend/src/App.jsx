@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import './App.css'
 import AboutSection from './components/about/AboutSection'
 import TechLoopDivider from './components/about/TechLoopDivider'
-import DarkVeil from './components/effects/DarkVeil'
 import HeroSection from './components/hero/HeroSection'
 import AgentSelectIntro from './components/intro/AgentSelectIntro'
 import CrosshairCursor from './components/layout/CrosshairCursor'
@@ -119,17 +118,7 @@ function App() {
           aria-label="Portfolio"
         >
           <section className="hero-stage" aria-label="Portfolio hero">
-            <div className="hero-veil" aria-hidden="true">
-              <DarkVeil
-                hueShift={0}
-                noiseIntensity={0.02}
-                scanlineIntensity={0}
-                speed={2.5}
-                scanlineFrequency={0}
-                warpAmount={0.15}
-                resolutionScale={1}
-              />
-            </div>
+            <div className="hero-tactical-grid" aria-hidden="true" />
             <header className="hero-content">
               <HeroSection orchestrate={orchestrateHero} />
             </header>
@@ -139,6 +128,16 @@ function App() {
           <SkillsSection activeTool={activeTool} onSelectTool={setActiveTool} />
           <ProjectsSection activeTool={activeTool} onClearTool={() => setActiveTool(null)} />
         </main>
+        <footer className="site-footer">
+          <div className="site-footer__inner">
+            <p className="site-footer__copy">
+              Mark Anton Ledesma Camoro (Avezero) — Frontend Developer and UI/UX Designer.
+            </p>
+            <p className="site-footer__legal">
+              Fan-inspired design. Not affiliated with Riot Games.
+            </p>
+          </div>
+        </footer>
       </div>
     </>
   )

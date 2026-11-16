@@ -5,26 +5,20 @@
   display: grid;
   place-items: center;
   padding: clamp(16px, 3vw, 32px);
-  background: rgba(5, 5, 5, 0.92);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
+  background: rgba(15, 25, 35, 0.94);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   overflow-y: auto;
   animation: agentSelectIn var(--dur-base) var(--ease-out) both;
-}
-
-:root[data-theme='light'] .agent-select {
-  background: rgba(246, 244, 255, 0.94);
 }
 
 .agent-select__panel {
   width: min(100%, 960px);
   padding: clamp(20px, 3vw, 32px);
-  border: 1px solid var(--line-accent);
-  border-radius: var(--radius-xl);
-  background: var(--surface-raised);
-  box-shadow:
-    0 28px 90px var(--shadow-ambient),
-    inset 0 1px 0 var(--inset-highlight);
+  border: 1px solid var(--line-strong);
+  background: var(--panel);
+  clip-path: var(--clip-angle-lg);
+  box-shadow: 0 28px 90px var(--shadow-panel);
 }
 
 .agent-select__header {
@@ -32,36 +26,38 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding-bottom: 18px;
+  padding-bottom: 16px;
   border-bottom: 1px solid var(--line);
 }
 
 .agent-select__heading {
   margin: 0;
-  color: var(--lavender);
-  font-size: 0.95rem;
-  font-weight: 650;
-  letter-spacing: -0.01em;
+  color: var(--signal);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .agent-select__skip {
   min-height: 44px;
   padding: 0 16px;
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-pill);
-  background: var(--surface-subtle);
-  color: var(--text-secondary);
-  font-size: 0.88rem;
-  font-weight: 600;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 0.94rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   cursor: pointer;
-  transition:
-    border-color var(--dur-fast) var(--ease-out),
-    color var(--dur-fast) var(--ease-out);
+  clip-path: var(--clip-angle-sm);
+  transition: border-color var(--dur-fast) var(--ease-out);
 }
 
 .agent-select__skip:hover {
-  border-color: var(--line-accent-strong);
-  color: var(--text);
+  border-color: var(--signal);
 }
 
 .agent-select__skip:focus-visible {
@@ -82,8 +78,8 @@
   flex-direction: column;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
+  background: var(--bg);
+  clip-path: var(--clip-angle-md);
 }
 
 .agent-select__portrait-wrap {
@@ -109,16 +105,18 @@
 .agent-select__name {
   margin: 0;
   color: var(--text);
-  font-size: 1.18rem;
-  font-weight: 740;
-  letter-spacing: -0.02em;
-  line-height: 1.25;
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+  text-transform: uppercase;
 }
 
 .agent-select__role {
   margin: 6px 0 0;
-  color: var(--text-muted);
-  font-size: 0.9rem;
+  color: var(--muted);
+  font-size: 0.92rem;
   line-height: 1.45;
 }
 
@@ -143,19 +141,18 @@
   min-height: 88px;
   padding: 14px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--surface-subtle);
+  background: var(--bg);
   color: var(--text);
   text-align: left;
   cursor: pointer;
+  clip-path: var(--clip-angle-sm);
   transition:
     border-color var(--dur-fast) var(--ease-out),
-    background-color var(--dur-fast) var(--ease-out),
     opacity var(--dur-fast) var(--ease-out);
 }
 
 .agent-select__slot:hover {
-  border-color: var(--line-accent-hover);
+  border-color: var(--cool);
 }
 
 .agent-select__slot:focus-visible {
@@ -164,8 +161,8 @@
 }
 
 .agent-select__slot--active {
-  border-color: var(--impact);
-  background: var(--surface-subtle-strong);
+  border-color: var(--signal);
+  background: var(--panel-elevated);
 }
 
 .agent-select__slot-top {
@@ -177,11 +174,11 @@
 }
 
 .agent-select__slot-icon {
-  color: var(--lavender);
+  color: var(--cool);
 }
 
 .agent-select__slot--active .agent-select__slot-icon {
-  color: var(--impact);
+  color: var(--signal);
 }
 
 .agent-select__key {
@@ -192,32 +189,33 @@
   height: 24px;
   padding: 0 6px;
   border: 1px solid var(--line-strong);
-  border-radius: 6px;
   font-family: var(--font-mono);
   font-size: 0.75rem;
-  font-weight: 650;
-  color: var(--text-muted);
+  font-weight: 600;
+  color: var(--muted);
 }
 
 .agent-select__slot-title {
   margin: 0;
   color: var(--text);
-  font-size: 0.95rem;
-  font-weight: 680;
-  line-height: 1.25;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  text-transform: uppercase;
 }
 
 .agent-select__slot-domain {
   margin: 0;
-  color: var(--text-dim);
+  color: var(--muted);
   font-size: 0.8rem;
 }
 
 .agent-select__detail {
   padding: 16px 18px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--surface);
+  background: var(--bg);
   min-height: 92px;
 }
 
@@ -231,19 +229,19 @@
 .agent-select__detail-title {
   margin: 0;
   color: var(--text);
-  font-size: 0.96rem;
-  font-weight: 680;
+  font-size: 0.98rem;
+  font-weight: 700;
 }
 
 .agent-select__detail-domain {
-  color: var(--lavender);
-  font-size: 0.82rem;
+  color: var(--cool);
+  font-size: 0.84rem;
   font-weight: 600;
 }
 
 .agent-select__detail-copy {
   margin: 8px 0 0;
-  color: var(--text-body);
+  color: var(--muted);
   font-size: 0.92rem;
   line-height: 1.55;
 }
@@ -258,26 +256,21 @@
 .agent-select__lockin {
   min-height: 48px;
   padding: 0 28px;
-  border: 1px solid var(--line-primary);
-  border-radius: var(--radius-pill);
-  background: linear-gradient(135deg, var(--violet), var(--violet-mid) 52%, var(--violet-deep));
-  color: #ffffff;
-  font-size: 0.95rem;
-  font-weight: 680;
+  border: 1px solid var(--signal);
+  background: var(--signal);
+  color: var(--signal-ink);
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   cursor: pointer;
-  box-shadow:
-    0 12px 32px var(--glow-primary),
-    inset 0 1px 0 var(--inset-highlight-strong);
-  transition:
-    transform var(--dur-fast) var(--ease-out),
-    box-shadow var(--dur-fast) var(--ease-out);
+  clip-path: var(--clip-angle-sm);
+  transition: background-color var(--dur-fast) var(--ease-out);
 }
 
 .agent-select__lockin:hover {
-  transform: translateY(-1px);
-  box-shadow:
-    0 16px 40px var(--glow-primary-hover),
-    inset 0 1px 0 var(--inset-highlight-strong);
+  background: var(--signal-hover);
 }
 
 .agent-select__lockin:focus-visible {

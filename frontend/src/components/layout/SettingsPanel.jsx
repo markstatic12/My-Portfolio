@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
-import { ACCENT_PRESETS } from '../../lib/settings'
 import './settings-panel.css'
 
 const MOTION_OPTIONS = [
@@ -66,7 +65,7 @@ export default function SettingsPanel({
       >
         <div className="settings-panel__header">
           <h2 id="settings-panel-title" className="settings-panel__title">
-            Site settings
+            Client Settings
           </h2>
           <button
             ref={closeBtnRef}
@@ -77,33 +76,6 @@ export default function SettingsPanel({
           >
             <X size={18} aria-hidden="true" />
           </button>
-        </div>
-
-        <div className="settings-panel__group">
-          <p className="settings-panel__group-label">Accent color</p>
-          <div className="settings-panel__presets" role="group" aria-label="Accent color presets">
-            {ACCENT_PRESETS.map((preset) => {
-              const isSelected = settings.accent === preset.id
-              return (
-                <button
-                  key={preset.id}
-                  type="button"
-                  className="settings-panel__preset"
-                  aria-pressed={isSelected}
-                  onClick={() =>
-                    updateField({ accent: preset.id }, `Accent set to ${preset.label}.`)
-                  }
-                >
-                  <span
-                    className="settings-panel__swatch"
-                    style={{ backgroundColor: preset.swatchDark }}
-                    aria-hidden="true"
-                  />
-                  <span>{preset.label}</span>
-                </button>
-              )
-            })}
-          </div>
         </div>
 
         <div className="settings-panel__group">
