@@ -129,7 +129,7 @@
   color: var(--signal-ink);
 }
 
-/* Match Found Stage */
+/* Match Found / Profile Found Splash Stage */
 .match-flow__match-found {
   position: relative;
   z-index: 2;
@@ -138,12 +138,29 @@
   width: min(100%, 760px);
   padding: clamp(32px, 6vw, 60px) clamp(20px, 4vw, 48px);
   border: 1px solid var(--line-signal);
-  background: rgba(15, 25, 35, 0.86);
+  background: rgba(15, 25, 35, 0.88);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   text-align: center;
+  overflow: hidden;
   clip-path: var(--clip-angle-lg);
-  animation: matchWipeIn var(--dur-base) var(--ease-out) both;
+  animation: splashEnter 460ms var(--ease-out) both;
+}
+
+.match-flow__match-found::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--signal), var(--cool));
+  transform-origin: left;
+  animation: splashProgress 1.3s var(--ease-in-out) both;
+}
+
+.match-flow__match-found--exiting {
+  animation: splashExit 340ms var(--ease-in-out) forwards;
 }
 
 .match-flow__match-tag {
@@ -534,6 +551,40 @@
   }
 }
 
+@keyframes splashEnter {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes splashProgress {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes splashExit {
+  from {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.03) translateY(-14px);
+  }
+}
+
 @keyframes matchWipeIn {
   from {
     opacity: 0;
@@ -548,6 +599,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .match-flow__match-found,
+  .match-flow__match-found::after,
+  .match-flow__match-found--exiting,
   .match-flow__stage,
   .match-flow__center-wrap,
   .match-flow__wipe-curtain {

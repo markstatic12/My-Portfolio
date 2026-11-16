@@ -46,6 +46,7 @@ export default function MatchFlowOverlay({
   motionSetting = 'system',
 }) {
   const [phase, setPhase] = useState('match-found')
+  const [splashExiting, setSplashExiting] = useState(false)
   const [exiting, setExiting] = useState(false)
   const [litCount, setLitCount] = useState(1)
   const [activeIndex, setActiveIndex] = useState(0)
@@ -114,23 +115,27 @@ export default function MatchFlowOverlay({
 
     const timers = [
       window.setTimeout(() => {
+        setSplashExiting(true)
+      }, 1300),
+      window.setTimeout(() => {
         phaseRef.current = 'agent-select'
+        setSplashExiting(false)
         setPhase('agent-select')
         setSoundBlocked(false)
         setLitCount(1)
-      }, 1500),
+      }, 1640),
       window.setTimeout(() => {
         setLitCount(2)
         setActiveIndex(1)
-      }, 1850),
+      }, 1980),
       window.setTimeout(() => {
         setLitCount(3)
         setActiveIndex(2)
-      }, 2200),
+      }, 2320),
       window.setTimeout(() => {
         setLitCount(4)
         setActiveIndex(3)
-      }, 2550),
+      }, 2660),
     ]
 
     return () => {
@@ -252,7 +257,11 @@ export default function MatchFlowOverlay({
       </div>
 
       {phase === 'match-found' ? (
-        <div className="match-flow__match-found">
+        <div
+          className={`match-flow__match-found${
+            splashExiting ? ' match-flow__match-found--exiting' : ''
+          }`}
+        >
           <p className="match-flow__match-tag">Incoming profile</p>
           <h2 className="match-flow__match-title">Profile Found</h2>
           <p className="match-flow__match-sub">
