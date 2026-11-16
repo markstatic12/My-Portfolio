@@ -15,6 +15,7 @@ import {
   loadSettings,
   saveSettings,
 } from './lib/settings'
+import { playUiClick } from './lib/audio'
 
 const MATCH_SEEN_KEY = 'portfolio-match-seen-at'
 const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000
@@ -43,6 +44,17 @@ function App() {
   useEffect(() => {
     applySettingsToRoot(settings)
   }, [settings])
+
+  useEffect(() => {
+    if (settings.muted) return undefined
+    const handleGlobalClick = (event) => {
+      const target = event.target instanceof Element ? event.target.closest('button, a') : null
+      if (!target) return
+      playUiClick({ muted: settings.muted, volume: settings.volume })
+    }
+    document.addEventListener('click', handleGlobalClick, { passive: true })
+    return () => document.removeEventListener('click', handleGlobalClick)
+  }, [settings.muted, settings.volume])
 
   useEffect(() => {
     const el = shellRef.current

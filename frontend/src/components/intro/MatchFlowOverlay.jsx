@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Blocks, LayoutGrid, Server, Volume2, VolumeX, Workflow } from 'lucide-react'
 import { abilitySlots, agentProfile } from '../../data/agentContent'
+import { playMatchFoundCue } from '../../lib/audio'
 import './match-flow.css'
 
 const iconMap = {
@@ -49,20 +50,29 @@ export default function MatchFlowOverlay({
 
   const tryPlayVoice = useCallback(() => {
     if (muted || phaseRef.current !== 'match-found') return
+    const playedSynth = playMatchFoundCue({ muted, volume })
     const audio = audioRef.current
-    if (!audio) return
-    audio.volume = volume
-    const promise = audio.play()
-    if (promise && typeof promise.then === 'function') {
-      promise
-        .then(() => {
-          setSoundBlocked(false)
-        })
-        .catch(() => {
-          if (phaseRef.current === 'match-found') {
-            setSoundBlocked(true)
-          }
-        })
+    if (audio) {
+      audio.volume = volume
+      const promise = audio.play()
+      if (promise && typeof promise.then === 'function') {
+        promise
+          .then(() => {
+            setSoundBlocked(false)
+          })
+          .catch(() => {
+            if (phaseRef.current === 'match-found' && !playedSynth) {
+              setSoundBlocked(true)
+            }
+          })
+      }
+    }
+    if (!playedSynth && phaseRef.current === 'match-found') {
+      window.setTimeout(() => {
+        if (phaseRef.current === 'match-found') setSoundBlocked(true)
+      }, 0)
+    } else if (playedSynth) {
+      window.setTimeout(() => setSoundBlocked(false), 0)
     }
   }, [muted, volume])
 
