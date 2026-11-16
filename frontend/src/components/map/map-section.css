@@ -83,6 +83,47 @@
   border-color: var(--line-cool);
 }
 
+.map-card--filter-match {
+  border-color: var(--signal);
+  box-shadow: 0 0 0 1px var(--signal);
+}
+
+.map-card--filter-dim {
+  opacity: 0.45;
+}
+
+.map-filter-chip {
+  position: absolute;
+  top: calc(76px + env(safe-area-inset-top, 0px));
+  left: calc(16px + env(safe-area-inset-left, 0px));
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px;
+  border: 1px solid var(--line-strong);
+  background: rgba(15, 25, 35, 0.9);
+  clip-path: var(--clip-angle-sm);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--text);
+}
+
+.map-filter-chip strong {
+  color: var(--cool);
+}
+
+.map-filter-chip__reset {
+  padding: 2px 8px;
+  border: 1px solid var(--signal);
+  background: transparent;
+  color: var(--signal);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
 .map-card__bracket {
   position: absolute;
   width: 14px;

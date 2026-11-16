@@ -145,6 +145,7 @@ function buildMatchCards() {
       id: `match-${ep.slug}`,
       kind: 'match',
       episodeSlug: ep.slug,
+      stack: ep.stack,
       hash: index === 0 ? '#matches' : `#episode-${ep.slug}`,
       navLabel: index === 0 ? 'Projects' : null,
       tag: ep.episodeLabel,

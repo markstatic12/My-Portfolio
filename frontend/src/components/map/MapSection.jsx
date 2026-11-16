@@ -9,9 +9,19 @@ import {
   getMapWorld,
 } from '../../data/mapContent'
 import BackgroundScene from '../background/BackgroundScene'
+import MapModal from './MapModal'
 import './map-section.css'
 
 const clamp = (v, min, max) => (v < min ? min : v > max ? max : v)
+const EPISODE_HASH_PREFIX = '#episode-'
+
+function getEpisodeSlugFromHash(cards) {
+  if (typeof window === 'undefined') return null
+  const hash = window.location.hash
+  if (!hash.startsWith(EPISODE_HASH_PREFIX)) return null
+  const slug = hash.slice(EPISODE_HASH_PREFIX.length)
+  return cards.some((c) => c.kind === 'match' && c.episodeSlug === slug) ? slug : null
+}
 
 export default function MapSection({
   reducedMotion = false,
@@ -21,8 +31,20 @@ export default function MapSection({
   const [isMobile, setIsMobile] = useState(() =>
     typeof window !== 'undefined' ? window.matchMedia('(max-width: 768px)').matches : false
   )
+
+  const world = useMemo(() => getMapWorld(isMobile), [isMobile])
+  const scrollVh = useMemo(() => getMapScrollVh(isMobile), [isMobile])
+  const route = useMemo(() => getMapRoute(isMobile), [isMobile])
+  const routeSamples = useMemo(() => buildSmoothedRouteSamples(route), [route])
+  const cards = useMemo(() => getMapCards(isMobile), [isMobile])
+
   const [activeCardId, setActiveCardId] = useState('about')
   const [hintDismissed, setHintDismissed] = useState(false)
+  const [activeTool, setActiveTool] = useState(null)
+  const [modalState, setModalState] = useState(() => {
+    const slug = getEpisodeSlugFromHash(getMapCards(false))
+    return slug ? { kind: 'match', episodeSlug: slug } : null
+  })
   const [debugState, setDebugState] = useState(null)
 
   const isDebug =
@@ -36,12 +58,7 @@ export default function MapSection({
   const farRef = useRef(null)
   const minimapRef = useRef(null)
   const minimapDotRef = useRef(null)
-
-  const world = useMemo(() => getMapWorld(isMobile), [isMobile])
-  const scrollVh = useMemo(() => getMapScrollVh(isMobile), [isMobile])
-  const route = useMemo(() => getMapRoute(isMobile), [isMobile])
-  const routeSamples = useMemo(() => buildSmoothedRouteSamples(route), [route])
-  const cards = useMemo(() => getMapCards(isMobile), [isMobile])
+  const triggerElRef = useRef(null)
 
   const routeSvgPoints = useMemo(
     () => routeSamples.map((pt) => `${pt.x.toFixed(2)},${pt.y.toFixed(2)}`).join(' '),
@@ -81,8 +98,21 @@ export default function MapSection({
   )
 
   useEffect(() => {
-    const scrollToHash = () => {
+    const syncFromHash = () => {
       const hash = window.location.hash
+      const episodeSlug = getEpisodeSlugFromHash(cards)
+      if (episodeSlug) {
+        const matchedCard = cards.find((c) => c.kind === 'match' && c.episodeSlug === episodeSlug)
+        if (matchedCard) {
+          scrollToProgress(matchedCard.progress, 'auto')
+        }
+        setModalState({ kind: 'match', episodeSlug })
+        return
+      }
+
+      // Close match modal when navigating Back/Forward away from #episode-*
+      setModalState((prev) => (prev?.kind === 'match' ? null : prev))
+
       if (!hash || hash === '#home' || hash === '#contact') return
       const matched = cards.find((c) => c.hash === hash)
       if (matched) {
@@ -90,11 +120,13 @@ export default function MapSection({
       }
     }
 
-    const timer = window.setTimeout(scrollToHash, 80)
-    window.addEventListener('hashchange', scrollToHash)
+    const timer = window.setTimeout(syncFromHash, 80)
+    window.addEventListener('hashchange', syncFromHash)
+    window.addEventListener('popstate', syncFromHash)
     return () => {
       window.clearTimeout(timer)
-      window.removeEventListener('hashchange', scrollToHash)
+      window.removeEventListener('hashchange', syncFromHash)
+      window.removeEventListener('popstate', syncFromHash)
     }
   }, [cards, scrollToProgress])
 
@@ -115,7 +147,6 @@ export default function MapSection({
     const measure = (force = false) => {
       const nextH = stage.clientHeight || window.innerHeight
       if (!force && geomRef.current.lastHeight > 0 && Math.abs(nextH - geomRef.current.lastHeight) < 60) {
-        // Ignore small mobile browser toolbar height fluctuations
         geomRef.current.vwPx = window.innerWidth / 100
         geomRef.current.sectionTop = section.getBoundingClientRect().top + window.scrollY
         return
@@ -149,7 +180,6 @@ export default function MapSection({
         setHintDismissed(true)
       }
 
-      // Find nearest card to current camera
       let nearest = cards[0]
       let bestDist = Infinity
       for (let i = 0; i < cards.length; i += 1) {
@@ -265,6 +295,46 @@ export default function MapSection({
     }
   }, [cards, isDebug, onActiveNavChange, reducedMotion, routeSamples, world.heightVh, world.widthVw])
 
+  const handleCardClick = (card, event) => {
+    if (!card.hasModal) {
+      const contactEl = document.getElementById('contact')
+      contactEl?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' })
+      window.setTimeout(() => {
+        document.getElementById('invite-name')?.focus({ preventScroll: true })
+      }, reducedMotion ? 0 : 420)
+      return
+    }
+
+    triggerElRef.current = event.currentTarget
+    if (card.kind === 'match' && card.episodeSlug) {
+      if (typeof window !== 'undefined') {
+        window.history.pushState(null, '', `${EPISODE_HASH_PREFIX}${card.episodeSlug}`)
+      }
+      setModalState({ kind: 'match', episodeSlug: card.episodeSlug })
+    } else {
+      setModalState({ kind: card.kind })
+    }
+  }
+
+  const handleCloseModal = useCallback(() => {
+    if (modalState?.kind === 'match' && typeof window !== 'undefined') {
+      if (window.location.hash.startsWith(EPISODE_HASH_PREFIX)) {
+        window.history.pushState(null, '', '#matches')
+      }
+    }
+    setModalState(null)
+    requestAnimationFrame(() => {
+      triggerElRef.current?.focus({ preventScroll: true })
+    })
+  }, [modalState?.kind])
+
+  const handleSelectEpisodeInModal = useCallback((slug) => {
+    if (typeof window !== 'undefined') {
+      window.history.pushState(null, '', `${EPISODE_HASH_PREFIX}${slug}`)
+    }
+    setModalState({ kind: 'match', episodeSlug: slug })
+  }, [])
+
   return (
     <section
       ref={sectionRef}
@@ -315,25 +385,25 @@ export default function MapSection({
 
           {cards.map((card) => {
             const isActive = card.id === activeCardId
+            const isMatch = card.kind === 'match'
+            const matchesTool = activeTool && isMatch && card.stack?.includes(activeTool)
+            const dimmedByFilter = activeTool && isMatch && !matchesTool
+
             return (
               <button
                 key={card.id}
                 type="button"
                 id={card.hash.replace('#', '')}
-                className={`map-card${isActive ? ' map-card--active' : ''}`}
+                className={`map-card${isActive ? ' map-card--active' : ''}${
+                  matchesTool ? ' map-card--filter-match' : ''
+                }${dimmedByFilter ? ' map-card--filter-dim' : ''}`}
                 style={{ left: `${card.coords[0]}vw`, top: `${card.coords[1]}vh` }}
                 aria-haspopup={card.hasModal ? 'dialog' : undefined}
                 aria-label={
                   card.hasModal ? `Open details: ${card.title}` : `Jump to ${card.title}`
                 }
                 onFocus={() => scrollToProgress(card.progress, 'auto')}
-                onClick={() => {
-                  if (!card.hasModal) {
-                    document.getElementById('contact')?.scrollIntoView({
-                      behavior: reducedMotion ? 'auto' : 'smooth',
-                    })
-                  }
-                }}
+                onClick={(event) => handleCardClick(card, event)}
               >
                 <span className="map-card__bracket map-card__bracket--tl" aria-hidden="true" />
                 <span className="map-card__bracket map-card__bracket--br" aria-hidden="true" />
@@ -344,6 +414,22 @@ export default function MapSection({
             )
           })}
         </div>
+
+        {/* Active Armory Filter Pill */}
+        {activeTool && (
+          <div className="map-filter-chip" role="status" aria-live="polite">
+            <span>
+              Loadout filter: <strong>{activeTool}</strong>
+            </span>
+            <button
+              type="button"
+              className="map-filter-chip__reset"
+              onClick={() => setActiveTool(null)}
+            >
+              Reset
+            </button>
+          </div>
+        )}
 
         {/* Spawn Hint */}
         <p className={`map-travel__hint${hintDismissed ? ' map-travel__hint--hidden' : ''}`}>
@@ -401,6 +487,15 @@ export default function MapSection({
           </aside>
         )}
       </div>
+
+      <MapModal
+        modalState={modalState}
+        activeTool={activeTool}
+        onSelectTool={setActiveTool}
+        onClose={handleCloseModal}
+        onSelectEpisode={handleSelectEpisodeInModal}
+        reducedMotion={reducedMotion}
+      />
     </section>
   )
 }
