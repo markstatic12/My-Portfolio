@@ -1,30 +1,20 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import './App.css'
-import './components/round/round.css'
-import AboutSection from './components/about/AboutSection'
-import TechLoopDivider from './components/about/TechLoopDivider'
-import HeroSection from './components/hero/HeroSection'
+import BackgroundScene from './components/background/BackgroundScene'
+import ContactSection from './components/contact/ContactSection'
+import ScrollExpandHero from './components/hero/ScrollExpandHero'
 import MatchFlowOverlay from './components/intro/MatchFlowOverlay'
 import CrosshairCursor from './components/layout/CrosshairCursor'
 import Navbar from './components/layout/navbar'
 import SettingsPanel from './components/layout/SettingsPanel'
-import ProjectsSection from './components/projects/ProjectsSection'
-import ExperienceSection from './components/recap/ExperienceSection'
-import GoalsSection from './components/recap/GoalsSection'
-import ContactSection from './components/contact/ContactSection'
-import RoundDepthBg from './components/round/RoundDepthBg'
-import RoundEventFeed from './components/round/RoundEventFeed'
-import RoundHud from './components/round/RoundHud'
-import { RoundProvider } from './components/round/RoundProvider'
-import SkillsSection from './components/skills/SkillsSection'
 import NotFoundState from './components/states/NotFoundState'
+import { playUiClick } from './lib/audio'
 import {
   applySettingsToRoot,
   DEFAULT_SETTINGS,
   loadSettings,
   saveSettings,
 } from './lib/settings'
-import { playUiClick } from './lib/audio'
 
 const MATCH_SEEN_KEY = 'portfolio-match-seen-at'
 const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000
@@ -39,15 +29,25 @@ function hasRecentCompletion() {
   }
 }
 
+function getSystemMotionReduced() {
+  if (typeof window === 'undefined') return false
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
+function getSaveDataEnabled() {
+  if (typeof navigator === 'undefined') return false
+  return Boolean(navigator.connection && navigator.connection.saveData)
+}
+
 function App() {
   const [introOpen, setIntroOpen] = useState(() => !hasRecentCompletion())
   const [introRunId, setIntroRunId] = useState(0)
   const [heroEnterKey, setHeroEnterKey] = useState(0)
   const [wipingToDashboard, setWipingToDashboard] = useState(false)
   const [orchestrateHero, setOrchestrateHero] = useState(() => hasRecentCompletion())
-  const [activeTool, setActiveTool] = useState(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [settings, setSettings] = useState(loadSettings)
+  const [systemReduced, setSystemReduced] = useState(getSystemMotionReduced)
   const [isNotFound, setIsNotFound] = useState(() => {
     if (typeof window === 'undefined') return false
     const path = window.location.pathname
@@ -60,6 +60,13 @@ function App() {
   useLayoutEffect(() => {
     const bootEl = document.getElementById('match-boot-frame')
     if (bootEl) bootEl.remove()
+  }, [])
+
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const onChange = () => setSystemReduced(mq.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
   }, [])
 
   useEffect(() => {
@@ -163,6 +170,11 @@ function App() {
     setSettings(saveSettings(DEFAULT_SETTINGS))
   }, [])
 
+  const reducedMotion = systemReduced || settings.motion !== 'system'
+  const saveData = getSaveDataEnabled()
+  const scrollExpandEnabled =
+    !reducedMotion && settings.scrollExperience !== 'standard' && !saveData
+
   return (
     <>
       {wipingToDashboard && <div className="match-flow__wipe-curtain" aria-hidden="true" />}
@@ -191,20 +203,16 @@ function App() {
         onReset={handleResetSettings}
         onReplayIntro={handleReplayIntro}
       />
-      <RoundProvider
-        enabled={
-          !introOpen &&
-          !isNotFound &&
-          settings.scrollExperience === 'round' &&
-          settings.motion === 'system'
-        }
-      >
-        <RoundDepthBg />
-        <RoundHud />
-        <RoundEventFeed />
-        <div ref={shellRef} className="app-content-frame">
-        <a className="skip-link" href="#main-content">
-          Skip to content
+
+      <BackgroundScene
+        variant="fixed"
+        reducedMotion={reducedMotion}
+        interactive={!reducedMotion && !introOpen}
+      />
+
+      <div ref={shellRef} className="app-content-frame">
+        <a className="skip-link" href="#contact">
+          Skip to contact
         </a>
         <Navbar
           settingsOpen={settingsOpen}
@@ -221,24 +229,18 @@ function App() {
           {isNotFound ? (
             <NotFoundState
               onReturnHome={() => {
-                window.history.pushState(null, '', '/#projects')
+                window.history.pushState(null, '', '/#home')
                 setIsNotFound(false)
               }}
             />
           ) : (
             <>
-              <section className="hero-stage" aria-label="Portfolio hero">
-                <div className="hero-tactical-grid" aria-hidden="true" />
-                <header className="hero-content">
-                  <HeroSection key={heroEnterKey} orchestrate={orchestrateHero} />
-                </header>
-              </section>
-              <TechLoopDivider />
-              <AboutSection />
-              <SkillsSection activeTool={activeTool} onSelectTool={setActiveTool} />
-              <ProjectsSection activeTool={activeTool} onClearTool={() => setActiveTool(null)} />
-              <ExperienceSection />
-              <GoalsSection />
+              <ScrollExpandHero
+                key={heroEnterKey}
+                enabled={scrollExpandEnabled}
+                reducedMotion={reducedMotion}
+                orchestrate={orchestrateHero}
+              />
               <ContactSection />
             </>
           )}
@@ -253,8 +255,7 @@ function App() {
             </p>
           </div>
         </footer>
-        </div>
-      </RoundProvider>
+      </div>
     </>
   )
 }

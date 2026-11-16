@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Menu, SlidersHorizontal, X } from 'lucide-react'
 import './navbar.css'
 
-const navItems = ['Home', 'About', 'Skills', 'Projects', 'Experience', 'Goals', 'Contact']
+const navItems = ['Home', 'Contact']
 
 type NavbarProps = {
   settingsOpen?: boolean
@@ -20,7 +20,7 @@ export default function Navbar({
   const menuBtnRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
-    const sectionIds = ['home', 'about', 'skills', 'projects', 'experience', 'goals', 'contact']
+    const sectionIds = ['home', 'contact']
     const elements = sectionIds
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => el !== null)
