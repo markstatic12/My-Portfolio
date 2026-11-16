@@ -20,7 +20,7 @@ export default function Navbar({
   const menuBtnRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
-    const sectionIds = ['home', 'about', 'skills', 'projects']
+    const sectionIds = ['home', 'about', 'skills', 'projects', 'experience', 'goals', 'contact']
     const elements = sectionIds
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => el !== null)

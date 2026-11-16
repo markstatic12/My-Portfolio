@@ -8,6 +8,9 @@ import CrosshairCursor from './components/layout/CrosshairCursor'
 import Navbar from './components/layout/navbar'
 import SettingsPanel from './components/layout/SettingsPanel'
 import ProjectsSection from './components/projects/ProjectsSection'
+import ExperienceSection from './components/recap/ExperienceSection'
+import GoalsSection from './components/recap/GoalsSection'
+import ContactSection from './components/contact/ContactSection'
 import SkillsSection from './components/skills/SkillsSection'
 import {
   applySettingsToRoot,
@@ -197,6 +200,9 @@ function App() {
           <AboutSection />
           <SkillsSection activeTool={activeTool} onSelectTool={setActiveTool} />
           <ProjectsSection activeTool={activeTool} onClearTool={() => setActiveTool(null)} />
+          <ExperienceSection />
+          <GoalsSection />
+          <ContactSection />
         </main>
         <footer className="site-footer">
           <div className="site-footer__inner">

@@ -25,7 +25,7 @@ export default function SkillsSection({ activeTool = null, onSelectTool }) {
     <section className="skills-section" id="skills" aria-labelledby="skills-title">
       <div className="skills-section__inner">
         <div className="skills-section__header">
-          <p className="skills-section__label">Skills</p>
+          <p className="skills-section__label">Armory</p>
           <h2 id="skills-title">Loadout by purpose.</h2>
           <p>
             Select any tool linked to a published episode to filter Projects below. Tools without a

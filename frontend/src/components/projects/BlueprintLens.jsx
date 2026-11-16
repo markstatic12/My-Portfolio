@@ -156,8 +156,8 @@ export default function BlueprintLens({
       <div className="blueprint-lens__toolbar">
         <p className={`blueprint-lens__hint${hasInteracted ? ' blueprint-lens__hint--seen' : ''}`}>
           {isFullBlueprint
-            ? 'Blueprint layer active.'
-            : 'Move pointer or drag to inspect blueprint; tap or toggle for full view.'}
+            ? 'Recon scan active.'
+            : 'Move pointer or drag to run recon scan; tap or toggle for full view.'}
         </p>
         <button
           type="button"
@@ -169,7 +169,7 @@ export default function BlueprintLens({
           }}
         >
           {isFullBlueprint ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
-          <span>{isFullBlueprint ? 'Show final UI' : 'Inspect blueprint'}</span>
+          <span>{isFullBlueprint ? 'Exit recon scan' : 'Run recon scan'}</span>
         </button>
       </div>
 

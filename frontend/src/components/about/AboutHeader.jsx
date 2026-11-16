@@ -11,7 +11,7 @@ export default function AboutHeader() {
       viewport={{ once: true, amount: 0.4 }}
     >
       <motion.p className="about-eyebrow" variants={fadeUp}>
-        ABOUT
+        Player card &amp; career
       </motion.p>
       <motion.h2 id="about-title" variants={fadeUp}>
         Why I build

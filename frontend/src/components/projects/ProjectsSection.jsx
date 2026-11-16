@@ -95,8 +95,8 @@ export default function ProjectsSection({ activeTool = null, onClearTool }) {
     <section className="projects-section" id="projects" aria-labelledby="projects-title">
       <div className="projects-section__inner">
         <div className="projects-section__header">
-          <p className="projects-section__label">Projects</p>
-          <h2 id="projects-title">Selected episodes and case studies.</h2>
+          <p className="projects-section__label">Match history</p>
+          <h2 id="projects-title">Selected episodes and match recaps.</h2>
           <p>
             Each build is documented as an episode—open any case study to inspect the blueprint
             layer, architecture decisions, and outcomes.
