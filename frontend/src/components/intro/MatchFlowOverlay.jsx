@@ -18,6 +18,24 @@ const KEY_TO_INDEX = {
   x: 3,
 }
 
+function MysteryAgentCard({ positionClass }) {
+  return (
+    <div className={`match-flow__mystery-card ${positionClass}`} aria-hidden="true">
+      <div className="match-flow__mystery-icon">
+        <svg width="46" height="46" viewBox="0 0 48 48" fill="none">
+          <circle cx="24" cy="17" r="9" stroke="currentColor" strokeWidth="1.8" />
+          <path
+            d="M10 41c0-7.732 6.268-14 14-14s14 6.268 14 14"
+            stroke="currentColor"
+            strokeWidth="1.8"
+          />
+        </svg>
+        <span className="match-flow__mystery-q">?</span>
+      </div>
+    </div>
+  )
+}
+
 export default function MatchFlowOverlay({
   isOpen,
   onComplete,
@@ -90,7 +108,7 @@ export default function MatchFlowOverlay({
       }, 450)
       const t2 = window.setTimeout(() => {
         onComplete(false)
-      }, 1500)
+      }, 1800)
       return () => {
         window.clearTimeout(t1)
         window.clearTimeout(t2)
@@ -160,8 +178,6 @@ export default function MatchFlowOverlay({
 
   if (!isOpen) return null
 
-  const activeSlot = abilitySlots[activeIndex] ?? abilitySlots[0]
-
   const handleBackdropClick = (event) => {
     if (soundBlocked && phaseRef.current === 'match-found') {
       tryPlayVoice()
@@ -181,6 +197,8 @@ export default function MatchFlowOverlay({
       aria-label="Match found and agent select sequence"
       onClick={handleBackdropClick}
     >
+      <div className="match-flow__bg" aria-hidden="true" />
+
       <audio ref={audioRef} preload="auto" muted={muted}>
         <source src="/audio/match-found.ogg" type="audio/ogg" />
         <source src="/audio/match-found.mp3" type="audio/mpeg" />
@@ -225,90 +243,92 @@ export default function MatchFlowOverlay({
 
       <div className="sr-only" aria-live="polite" style={{ position: 'absolute', left: '-9999px' }}>
         {phase === 'match-found'
-          ? 'Match found.'
+          ? 'Match found at CIT-U.'
           : phase === 'agent-select'
-            ? 'Agent select in progress.'
+            ? 'Agent select in progress. Select Mark Anton Camoro card to enter.'
             : 'Agent locked in.'}
       </div>
 
       {phase === 'match-found' ? (
         <div className="match-flow__match-found">
-          <p className="match-flow__match-tag">Incoming match</p>
+          <p className="match-flow__match-tag">Map // CIT-U Campus</p>
           <h2 className="match-flow__match-title">Match Found</h2>
           <p className="match-flow__match-sub">
             Entering agent select. Click anywhere or press Escape to skip.
           </p>
         </div>
       ) : (
-        <div className="match-flow__agent">
-          <div className="match-flow__agent-top">
+        <div className="match-flow__stage">
+          <div className="match-flow__stage-head">
             <p className="match-flow__agent-label">{agentProfile.heading}</p>
             <p className="match-flow__agent-status">
-              {phase === 'lock-in' ? 'Locked in' : 'Auto lock-in active'}
+              {phase === 'lock-in' ? 'Locked in' : 'Select agent card to enter dashboard'}
             </p>
           </div>
 
-          <div className="match-flow__agent-grid">
-            <div className="match-flow__card">
+          <div className="match-flow__lineup">
+            <MysteryAgentCard positionClass="match-flow__mystery-card--outer match-flow__mystery-card--left-outer" />
+            <MysteryAgentCard positionClass="match-flow__mystery-card--inner match-flow__mystery-card--left-inner" />
+
+            <button
+              type="button"
+              className={`match-flow__center-card${
+                phase === 'lock-in' ? ' match-flow__center-card--locked' : ''
+              }`}
+              onClick={(e) => {
+                e.stopPropagation()
+                onComplete(true)
+              }}
+              aria-label={`Select ${agentProfile.name} and enter dashboard`}
+            >
               <img
                 src={agentProfile.portraitUrl}
                 alt={`Portrait of ${agentProfile.name}`}
                 className="match-flow__portrait"
-                width={360}
-                height={360}
+                width={248}
+                height={215}
               />
-              <div className="match-flow__identity">
+              <div className="match-flow__center-meta">
+                <p className="match-flow__ready-pill">Ready</p>
                 <p className="match-flow__name">{agentProfile.name}</p>
-                <p className="match-flow__role">{agentProfile.roleLine}</p>
+                <span className="match-flow__cta-line">
+                  {phase === 'lock-in' ? 'Locked in' : 'Select Agent'}
+                </span>
               </div>
-            </div>
+            </button>
 
-            <div className="match-flow__right">
-              <div className="match-flow__slots" role="list" aria-label="Core abilities">
-                {abilitySlots.map((slot, index) => {
-                  const Icon = iconMap[slot.icon] ?? LayoutGrid
-                  const isLit = index < litCount
-                  const isActive = index === activeIndex
-                  return (
-                    <button
-                      key={slot.key}
-                      type="button"
-                      className={`match-flow__slot${isLit ? ' match-flow__slot--lit' : ''}${
-                        isActive ? ' match-flow__slot--active' : ''
-                      }`}
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        setActiveIndex(index)
-                      }}
-                    >
-                      <div className="match-flow__slot-head">
-                        <Icon size={17} className="match-flow__slot-icon" aria-hidden="true" />
-                        <span className="match-flow__key" aria-hidden="true">
-                          {slot.key}
-                        </span>
-                      </div>
-                      <p className="match-flow__slot-title">{slot.name}</p>
-                    </button>
-                  )
-                })}
-              </div>
+            <MysteryAgentCard positionClass="match-flow__mystery-card--inner match-flow__mystery-card--right-inner" />
+            <MysteryAgentCard positionClass="match-flow__mystery-card--outer match-flow__mystery-card--right-outer" />
+          </div>
 
-              <div className="match-flow__detail">
-                <p className="match-flow__detail-title">
-                  {activeSlot.name} — {activeSlot.domain}
-                </p>
-                <p className="match-flow__detail-copy">{activeSlot.description}</p>
-              </div>
-
-              <div
-                className={`match-flow__lock-bar${
-                  phase === 'lock-in' ? ' match-flow__lock-bar--locked' : ''
-                }`}
-              >
-                <span>{phase === 'lock-in' ? 'Locked in' : 'Locking in'}</span>
-                <span>{agentProfile.handle}</span>
-              </div>
-            </div>
+          <div className="match-flow__skills-strip" role="list" aria-label="Agent abilities">
+            {abilitySlots.map((slot, index) => {
+              const Icon = iconMap[slot.icon] ?? LayoutGrid
+              const isLit = index < litCount
+              const isActive = index === activeIndex
+              return (
+                <button
+                  key={slot.key}
+                  type="button"
+                  className={`match-flow__skill-col${isLit ? ' match-flow__skill-col--lit' : ''}${
+                    isActive ? ' match-flow__skill-col--active' : ''
+                  }`}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    setActiveIndex(index)
+                  }}
+                >
+                  <span className="match-flow__skill-key" aria-hidden="true">
+                    {slot.key}
+                  </span>
+                  <span className="match-flow__skill-diamond" aria-hidden="true">
+                    <Icon size={16} />
+                  </span>
+                  <p className="match-flow__skill-name">{slot.name}</p>
+                  <p className="match-flow__skill-desc">{slot.description}</p>
+                </button>
+              )
+            })}
           </div>
         </div>
       )}
