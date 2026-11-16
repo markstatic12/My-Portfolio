@@ -196,7 +196,7 @@ export default function MatchFlowOverlay({
       className="match-flow"
       role="dialog"
       aria-modal="true"
-      aria-label="Match found and profile select sequence"
+      aria-label="Profile found and profile select sequence"
       onClick={handleBackdropClick}
     >
       <div className="match-flow__bg" aria-hidden="true" />
@@ -245,7 +245,7 @@ export default function MatchFlowOverlay({
 
       <div className="sr-only" aria-live="polite" style={{ position: 'absolute', left: '-9999px' }}>
         {phase === 'match-found'
-          ? 'Match found.'
+          ? 'Profile found.'
           : phase === 'agent-select'
             ? 'Profile select in progress. Select Mark Anton Camoro card to open portfolio.'
             : 'Profile locked in.'}
@@ -253,8 +253,8 @@ export default function MatchFlowOverlay({
 
       {phase === 'match-found' ? (
         <div className="match-flow__match-found">
-          <p className="match-flow__match-tag">Incoming match</p>
-          <h2 className="match-flow__match-title">Match Found</h2>
+          <p className="match-flow__match-tag">Incoming profile</p>
+          <h2 className="match-flow__match-title">Profile Found</h2>
           <p className="match-flow__match-sub">
             Entering profile select. Click anywhere or press Escape to skip.
           </p>
