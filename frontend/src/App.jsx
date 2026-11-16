@@ -33,6 +33,7 @@ function hasRecentCompletion() {
 function App() {
   const [introOpen, setIntroOpen] = useState(() => !hasRecentCompletion())
   const [introRunId, setIntroRunId] = useState(0)
+  const [wipingToDashboard, setWipingToDashboard] = useState(false)
   const [orchestrateHero, setOrchestrateHero] = useState(() => hasRecentCompletion())
   const [activeTool, setActiveTool] = useState(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
@@ -83,7 +84,17 @@ function App() {
 
   const handleComplete = useCallback(
     (shouldOrchestrate) => {
-      finishIntro(shouldOrchestrate)
+      if (!shouldOrchestrate) {
+        finishIntro(false)
+        return
+      }
+      setWipingToDashboard(true)
+      window.setTimeout(() => {
+        finishIntro(true)
+      }, 330)
+      window.setTimeout(() => {
+        setWipingToDashboard(false)
+      }, 740)
     },
     [finishIntro]
   )
@@ -113,6 +124,7 @@ function App() {
 
   return (
     <>
+      {wipingToDashboard && <div className="match-flow__wipe-curtain" aria-hidden="true" />}
       <CrosshairCursor
         enabled={settings.crosshairEnabled && !introOpen}
         motion={settings.motion}

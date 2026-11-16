@@ -55,7 +55,6 @@ export default function MatchFlowOverlay({
   const skipBtnRef = useRef(null)
   const dialogRef = useRef(null)
   const phaseRef = useRef('match-found')
-  const exitTimerRef = useRef(0)
 
   const prefersReduced =
     typeof window !== 'undefined' &&
@@ -136,7 +135,6 @@ export default function MatchFlowOverlay({
 
     return () => {
       timers.forEach((id) => window.clearTimeout(id))
-      if (exitTimerRef.current) window.clearTimeout(exitTimerRef.current)
     }
   }, [prefersReduced, tryPlayVoice])
 
@@ -149,9 +147,7 @@ export default function MatchFlowOverlay({
     phaseRef.current = 'lock-in'
     setPhase('lock-in')
     setExiting(true)
-    exitTimerRef.current = window.setTimeout(() => {
-      onComplete(true)
-    }, 520)
+    onComplete(true)
   }, [exiting, onComplete, prefersReduced])
 
   useEffect(() => {
@@ -197,14 +193,13 @@ export default function MatchFlowOverlay({
   return (
     <div
       ref={dialogRef}
-      className={`match-flow${exiting ? ' match-flow--exiting' : ''}`}
+      className="match-flow"
       role="dialog"
       aria-modal="true"
       aria-label="Match found and agent select sequence"
       onClick={handleBackdropClick}
     >
       <div className="match-flow__bg" aria-hidden="true" />
-      {exiting && <div className="match-flow__wipe-bar" aria-hidden="true" />}
 
       <audio ref={audioRef} preload="auto" muted={muted}>
         <source src="/audio/match-found.ogg" type="audio/ogg" />
@@ -277,32 +272,34 @@ export default function MatchFlowOverlay({
             <MysteryAgentCard positionClass="match-flow__mystery-card--outer match-flow__mystery-card--left-outer" />
             <MysteryAgentCard positionClass="match-flow__mystery-card--inner match-flow__mystery-card--left-inner" />
 
-            <button
-              type="button"
-              className={`match-flow__center-card${
-                phase === 'lock-in' ? ' match-flow__center-card--locked' : ''
-              }`}
-              onClick={(e) => {
-                e.stopPropagation()
-                handleSelectEnter()
-              }}
-              aria-label={`Select ${agentProfile.name} and enter dashboard`}
-            >
-              <img
-                src={agentProfile.portraitUrl}
-                alt={`Portrait of ${agentProfile.name}`}
-                className="match-flow__portrait"
-                width={248}
-                height={215}
-              />
-              <div className="match-flow__center-meta">
-                <p className="match-flow__ready-pill">Ready</p>
-                <p className="match-flow__name">{agentProfile.name}</p>
-                <span className="match-flow__cta-line">
-                  {phase === 'lock-in' ? 'Locked in' : 'Select Agent'}
-                </span>
-              </div>
-            </button>
+            <div className="match-flow__center-wrap">
+              <button
+                type="button"
+                className={`match-flow__center-card${
+                  phase === 'lock-in' ? ' match-flow__center-card--locked' : ''
+                }`}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  handleSelectEnter()
+                }}
+                aria-label={`Select ${agentProfile.name} and enter dashboard`}
+              >
+                <img
+                  src={agentProfile.portraitUrl}
+                  alt={`Portrait of ${agentProfile.name}`}
+                  className="match-flow__portrait"
+                  width={248}
+                  height={215}
+                />
+                <div className="match-flow__center-meta">
+                  <p className="match-flow__ready-pill">Ready</p>
+                  <p className="match-flow__name">{agentProfile.name}</p>
+                  <span className="match-flow__cta-line">
+                    {phase === 'lock-in' ? 'Locked in' : 'Select Agent'}
+                  </span>
+                </div>
+              </button>
+            </div>
 
             <MysteryAgentCard positionClass="match-flow__mystery-card--inner match-flow__mystery-card--right-inner" />
             <MysteryAgentCard positionClass="match-flow__mystery-card--outer match-flow__mystery-card--right-outer" />
