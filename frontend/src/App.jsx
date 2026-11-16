@@ -12,6 +12,7 @@ import ExperienceSection from './components/recap/ExperienceSection'
 import GoalsSection from './components/recap/GoalsSection'
 import ContactSection from './components/contact/ContactSection'
 import SkillsSection from './components/skills/SkillsSection'
+import NotFoundState from './components/states/NotFoundState'
 import {
   applySettingsToRoot,
   DEFAULT_SETTINGS,
@@ -42,6 +43,11 @@ function App() {
   const [activeTool, setActiveTool] = useState(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [settings, setSettings] = useState(loadSettings)
+  const [isNotFound, setIsNotFound] = useState(() => {
+    if (typeof window === 'undefined') return false
+    const path = window.location.pathname
+    return path !== '/' && path !== '/index.html'
+  })
   const shellRef = useRef(null)
   const mainRef = useRef(null)
   const settingsTriggerRef = useRef(null)
@@ -190,19 +196,30 @@ function App() {
           className="portfolio-shell"
           aria-label="Portfolio"
         >
-          <section className="hero-stage" aria-label="Portfolio hero">
-            <div className="hero-tactical-grid" aria-hidden="true" />
-            <header className="hero-content">
-              <HeroSection key={heroEnterKey} orchestrate={orchestrateHero} />
-            </header>
-          </section>
-          <TechLoopDivider />
-          <AboutSection />
-          <SkillsSection activeTool={activeTool} onSelectTool={setActiveTool} />
-          <ProjectsSection activeTool={activeTool} onClearTool={() => setActiveTool(null)} />
-          <ExperienceSection />
-          <GoalsSection />
-          <ContactSection />
+          {isNotFound ? (
+            <NotFoundState
+              onReturnHome={() => {
+                window.history.pushState(null, '', '/#projects')
+                setIsNotFound(false)
+              }}
+            />
+          ) : (
+            <>
+              <section className="hero-stage" aria-label="Portfolio hero">
+                <div className="hero-tactical-grid" aria-hidden="true" />
+                <header className="hero-content">
+                  <HeroSection key={heroEnterKey} orchestrate={orchestrateHero} />
+                </header>
+              </section>
+              <TechLoopDivider />
+              <AboutSection />
+              <SkillsSection activeTool={activeTool} onSelectTool={setActiveTool} />
+              <ProjectsSection activeTool={activeTool} onClearTool={() => setActiveTool(null)} />
+              <ExperienceSection />
+              <GoalsSection />
+              <ContactSection />
+            </>
+          )}
         </main>
         <footer className="site-footer">
           <div className="site-footer__inner">

@@ -42,7 +42,7 @@ export const projectEpisodes = [
     role: 'Frontend Developer and UI/UX Designer',
     timeframe: 'Ongoing refactor',
     teamSize: 'Solo build',
-    stack: ['React', 'Vite', 'Framer Motion', 'CSS Tokens', 'Lucide React', 'OGL'],
+    stack: ['React', 'Vite', 'Framer Motion', 'CSS Tokens', 'Lucide React'],
     links: {},
     hero: {
       src: '/images/me-in-black.jpg',
@@ -53,8 +53,8 @@ export const projectEpisodes = [
       'The initial build had scattered hardcoded colors, no light-theme token set, delayed hero CTA rendering behind text blur animations, and navigation links pointing to missing sections.',
     process: [
       'Audited every CSS file and component to extract colors, radii, type scale, and motion timings into styles/tokens.css.',
-      'Built an accessible AgentSelectIntro dialog with session persistence, focus trapping, Q/E/C/X shortcuts, and immediate hero fallback.',
-      'Implemented the BlueprintLens signature interaction with pointer lerp, touch drag/tap, keyboard annotation controls, and View Transitions.',
+      'Built an accessible MatchFlowOverlay (Profile Found + 5-card Profile Select) with 7-day persistence, Q/E/C/X highlighting, and immediate hero fallback.',
+      'Implemented the Recon scan (BlueprintLens) signature interaction with pointer lerp, touch drag/tap, keyboard annotation controls, and View Transitions.',
     ],
     decisions: [
       {
@@ -81,21 +81,21 @@ export const projectEpisodes = [
       {
         id: 'ep1-a1',
         title: 'Color roles',
-        detail: '--bg #050505, --violet #7C4DFF, --lavender #A78BFA, --impact #FF5A7A, --blueprint #F3F0FF.',
+        detail: '--bg #0F1923, --panel #17212B, --text #ECE8E1, --signal #FF4655, --cool #3FD1C4.',
         x: 24,
         y: 22,
       },
       {
         id: 'ep1-a2',
-        title: 'Radii & spacing',
-        detail: 'Pill controls use --radius-pill (9999px); cards use --radius-lg (1.5rem) and --container-max (1280px).',
+        title: 'Angular geometry',
+        detail: 'Cards and buttons use --clip-angle-sm/md/lg with 1px --line borders and --container-max (1280px).',
         x: 54,
         y: 52,
       },
       {
         id: 'ep1-a3',
         title: 'Core components',
-        detail: 'AgentSelectIntro, Navbar, HeroSection, ProjectsSection, EpisodePage, and BlueprintLens.',
+        detail: 'MatchFlowOverlay, Navbar, HeroSection, ProjectsSection, EpisodePage, BlueprintLens, and SettingsPanel.',
         x: 78,
         y: 74,
       },
