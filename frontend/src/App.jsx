@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import './App.css'
 import AboutSection from './components/about/AboutSection'
 import TechLoopDivider from './components/about/TechLoopDivider'
@@ -42,6 +42,11 @@ function App() {
   const shellRef = useRef(null)
   const mainRef = useRef(null)
   const settingsTriggerRef = useRef(null)
+
+  useLayoutEffect(() => {
+    const bootEl = document.getElementById('match-boot-frame')
+    if (bootEl) bootEl.remove()
+  }, [])
 
   useEffect(() => {
     applySettingsToRoot(settings)
