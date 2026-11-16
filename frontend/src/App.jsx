@@ -86,26 +86,38 @@ function App() {
     })
   }, [])
 
-  const handleComplete = useCallback(
+  const runDashboardTransition = useCallback(
     (shouldOrchestrate) => {
-      if (!shouldOrchestrate) {
+      const reduced =
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+        settings.motion === 'reduced' ||
+        settings.motion === 'off'
+
+      if (reduced) {
         finishIntro(false)
         return
       }
       setWipingToDashboard(true)
       window.setTimeout(() => {
-        finishIntro(true)
+        finishIntro(shouldOrchestrate)
       }, 330)
       window.setTimeout(() => {
         setWipingToDashboard(false)
       }, 740)
     },
-    [finishIntro]
+    [finishIntro, settings.motion]
+  )
+
+  const handleComplete = useCallback(
+    (shouldOrchestrate) => {
+      runDashboardTransition(shouldOrchestrate)
+    },
+    [runDashboardTransition]
   )
 
   const handleSkip = useCallback(() => {
-    finishIntro(false)
-  }, [finishIntro])
+    runDashboardTransition(true)
+  }, [runDashboardTransition])
 
   const handleReplayIntro = useCallback(() => {
     try {
