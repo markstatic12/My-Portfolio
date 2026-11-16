@@ -35,12 +35,8 @@
   pointer-events: none;
   background-color: #0f1923;
   background-image:
-    radial-gradient(ellipse 78% 58% at 50% 28%, rgba(122, 18, 36, 0.48) 0%, rgba(68, 12, 24, 0.3) 48%, transparent 78%),
-    linear-gradient(135deg, rgba(88, 14, 28, 0.62) 0%, rgba(15, 25, 35, 0.86) 52%, rgba(10, 16, 24, 0.96) 100%),
-    url('/images/citu-map.jpg');
-  background-size: 100% 100%, 100% 100%, cover;
-  background-position: center;
-  filter: saturate(0.75) contrast(1.08);
+    radial-gradient(ellipse 78% 58% at 50% 28%, rgba(122, 18, 36, 0.56) 0%, rgba(68, 12, 24, 0.34) 48%, transparent 78%),
+    linear-gradient(135deg, rgba(88, 14, 28, 0.68) 0%, rgba(15, 25, 35, 0.92) 55%, rgba(10, 16, 24, 0.98) 100%);
 }
 
 .match-flow__bg::before {
