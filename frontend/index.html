@@ -51,23 +51,21 @@
         }
       </style>
     </noscript>
-</head>
-
-<body>
-  <div id="match-boot-frame" aria-hidden="true">
-    <div class="match-boot__label">Match Found</div>
-  </div>
-  <script>
-    try {
-      var seen = Number(localStorage.getItem('portfolio-match-seen-at') || 0);
-      if (seen && Date.now() - seen < 7 * 24 * 60 * 60 * 1000) {
-        var el = document.getElementById('match-boot-frame');
-        if (el) el.setAttribute('hidden', '');
-      }
-    } catch (e) { }
-  </script>
-  <div id="root"></div>
-  <script type="module" src="/src/main.jsx"></script>
-</body>
-
+  </head>
+  <body>
+    <div id="match-boot-frame" aria-hidden="true">
+      <div class="match-boot__label">Match Found</div>
+    </div>
+    <script>
+      try {
+        var seen = Number(localStorage.getItem('portfolio-match-seen-at') || 0);
+        if (seen && Date.now() - seen < 7 * 24 * 60 * 60 * 1000) {
+          var el = document.getElementById('match-boot-frame');
+          if (el) el.setAttribute('hidden', '');
+        }
+      } catch (e) {}
+    </script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
 </html>

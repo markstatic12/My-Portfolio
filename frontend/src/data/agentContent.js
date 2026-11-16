@@ -1,5 +1,5 @@
 export const agentProfile = {
-  heading: 'Agent select',
+  heading: 'Profile select',
   name: 'Mark Anton Ledesma Camoro',
   handle: 'Avezero',
   roleLine: 'Frontend developer and UI/UX designer, CIT-U',

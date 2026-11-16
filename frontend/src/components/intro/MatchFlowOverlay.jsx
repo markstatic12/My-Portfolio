@@ -196,7 +196,7 @@ export default function MatchFlowOverlay({
       className="match-flow"
       role="dialog"
       aria-modal="true"
-      aria-label="Match found and agent select sequence"
+      aria-label="Match found and profile select sequence"
       onClick={handleBackdropClick}
     >
       <div className="match-flow__bg" aria-hidden="true" />
@@ -245,18 +245,18 @@ export default function MatchFlowOverlay({
 
       <div className="sr-only" aria-live="polite" style={{ position: 'absolute', left: '-9999px' }}>
         {phase === 'match-found'
-          ? 'Match found at CIT-U.'
+          ? 'Match found.'
           : phase === 'agent-select'
-            ? 'Agent select in progress. Select Mark Anton Camoro card to enter.'
-            : 'Agent locked in.'}
+            ? 'Profile select in progress. Select Mark Anton Camoro card to open portfolio.'
+            : 'Profile locked in.'}
       </div>
 
       {phase === 'match-found' ? (
         <div className="match-flow__match-found">
-          <p className="match-flow__match-tag">Map // CIT-U Campus</p>
+          <p className="match-flow__match-tag">Incoming match</p>
           <h2 className="match-flow__match-title">Match Found</h2>
           <p className="match-flow__match-sub">
-            Entering agent select. Click anywhere or press Escape to skip.
+            Entering profile select. Click anywhere or press Escape to skip.
           </p>
         </div>
       ) : (
@@ -264,7 +264,7 @@ export default function MatchFlowOverlay({
           <div className="match-flow__stage-head">
             <p className="match-flow__agent-label">{agentProfile.heading}</p>
             <p className="match-flow__agent-status">
-              {phase === 'lock-in' ? 'Locked in' : 'Select agent card to enter dashboard'}
+              {phase === 'lock-in' ? 'Locked in' : 'Select profile card to enter dashboard'}
             </p>
           </div>
 
@@ -295,7 +295,7 @@ export default function MatchFlowOverlay({
                   <p className="match-flow__ready-pill">Ready</p>
                   <p className="match-flow__name">{agentProfile.name}</p>
                   <span className="match-flow__cta-line">
-                    {phase === 'lock-in' ? 'Locked in' : 'Select Agent'}
+                    {phase === 'lock-in' ? 'Locked in' : 'Open Portfolio'}
                   </span>
                 </div>
               </button>
