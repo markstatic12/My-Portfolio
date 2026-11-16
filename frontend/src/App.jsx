@@ -6,6 +6,7 @@ import DarkVeil from './components/effects/DarkVeil'
 import HeroSection from './components/hero/HeroSection'
 import AgentSelectIntro from './components/intro/AgentSelectIntro'
 import Navbar from './components/layout/navbar'
+import ProjectsSection from './components/projects/ProjectsSection'
 import SkillsSection from './components/skills/SkillsSection'
 
 const INTRO_SESSION_KEY = 'portfolio-intro-seen'
@@ -88,6 +89,7 @@ function App() {
           <TechLoopDivider />
           <AboutSection />
           <SkillsSection />
+          <ProjectsSection />
         </main>
       </div>
     </>

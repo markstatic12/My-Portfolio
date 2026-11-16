@@ -22,7 +22,7 @@ export default function Navbar() {
   }, [theme])
 
   useEffect(() => {
-    const sectionIds = ['home', 'about', 'skills']
+    const sectionIds = ['home', 'about', 'skills', 'projects']
     const elements = sectionIds
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => el !== null)
