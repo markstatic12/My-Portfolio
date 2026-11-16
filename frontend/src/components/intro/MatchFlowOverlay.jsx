@@ -106,12 +106,8 @@ export default function MatchFlowOverlay({
         setPhase('agent-select')
         setLitCount(abilitySlots.length)
       }, 450)
-      const t2 = window.setTimeout(() => {
-        onComplete(false)
-      }, 1800)
       return () => {
         window.clearTimeout(t1)
-        window.clearTimeout(t2)
       }
     }
 
@@ -125,28 +121,21 @@ export default function MatchFlowOverlay({
       window.setTimeout(() => {
         setLitCount(2)
         setActiveIndex(1)
-      }, 2300),
+      }, 1850),
       window.setTimeout(() => {
         setLitCount(3)
         setActiveIndex(2)
-      }, 3100),
+      }, 2200),
       window.setTimeout(() => {
         setLitCount(4)
         setActiveIndex(3)
-      }, 3900),
-      window.setTimeout(() => {
-        phaseRef.current = 'lock-in'
-        setPhase('lock-in')
-      }, 5000),
-      window.setTimeout(() => {
-        onComplete(true)
-      }, 6000),
+      }, 2550),
     ]
 
     return () => {
       timers.forEach((id) => window.clearTimeout(id))
     }
-  }, [onComplete, prefersReduced, tryPlayVoice])
+  }, [prefersReduced, tryPlayVoice])
 
   useEffect(() => {
     if (!isOpen) return undefined
