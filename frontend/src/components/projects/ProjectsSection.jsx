@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { projectEpisodes } from '../../data/projectsContent'
 import RoundPanel from '../round/RoundPanel'
 import EpisodePage from './EpisodePage'
+import ReplayScrub from './ReplayScrub'
 import './projects.css'
 
 const EPISODE_HASH_PREFIX = '#episode-'
@@ -124,7 +125,13 @@ export default function ProjectsSection({ activeTool = null, onClearTool }) {
             onSelectEpisode={openEpisode}
           />
         ) : (
-          <div className="episodes-grid focus-dim-group" aria-label="Project episodes">
+          <>
+            {!activeTool && (
+              <ReplayScrub
+                episode={visibleEpisodes.find((ep) => ep.status === 'published') ?? null}
+              />
+            )}
+            <div className="episodes-grid focus-dim-group" aria-label="Project episodes">
             {filteredEpisodes.map((episode, index) => {
               const nextEp =
                 filteredEpisodes.length > 1
@@ -199,7 +206,8 @@ export default function ProjectsSection({ activeTool = null, onClearTool }) {
                 </RoundPanel>
               )
             })}
-          </div>
+            </div>
+          </>
         )}
       </div>
     </section>
