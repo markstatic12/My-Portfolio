@@ -3,7 +3,7 @@ import './App.css'
 import AboutSection from './components/about/AboutSection'
 import TechLoopDivider from './components/about/TechLoopDivider'
 import HeroSection from './components/hero/HeroSection'
-import AgentSelectIntro from './components/intro/AgentSelectIntro'
+import MatchFlowOverlay from './components/intro/MatchFlowOverlay'
 import CrosshairCursor from './components/layout/CrosshairCursor'
 import Navbar from './components/layout/navbar'
 import SettingsPanel from './components/layout/SettingsPanel'
@@ -16,20 +16,23 @@ import {
   saveSettings,
 } from './lib/settings'
 
-const INTRO_SESSION_KEY = 'portfolio-intro-seen'
+const MATCH_SEEN_KEY = 'portfolio-match-seen-at'
+const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000
 
-function getInitialIntroOpen() {
+function hasRecentCompletion() {
   if (typeof window === 'undefined') return false
   try {
-    return window.sessionStorage.getItem(INTRO_SESSION_KEY) !== '1'
+    const seenAt = Number(window.localStorage.getItem(MATCH_SEEN_KEY) || 0)
+    return Boolean(seenAt && Date.now() - seenAt < SEVEN_DAYS_MS)
   } catch {
     return false
   }
 }
 
 function App() {
-  const [introOpen, setIntroOpen] = useState(getInitialIntroOpen)
-  const [orchestrateHero, setOrchestrateHero] = useState(false)
+  const [introOpen, setIntroOpen] = useState(() => !hasRecentCompletion())
+  const [introRunId, setIntroRunId] = useState(0)
+  const [orchestrateHero, setOrchestrateHero] = useState(() => hasRecentCompletion())
   const [activeTool, setActiveTool] = useState(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [settings, setSettings] = useState(loadSettings)
@@ -53,9 +56,9 @@ function App() {
     }
   }, [introOpen])
 
-  const closeIntro = useCallback((shouldOrchestrate) => {
+  const finishIntro = useCallback((shouldOrchestrate) => {
     try {
-      window.sessionStorage.setItem(INTRO_SESSION_KEY, '1')
+      window.localStorage.setItem(MATCH_SEEN_KEY, String(Date.now()))
     } catch {
       // Ignore storage errors
     }
@@ -66,13 +69,27 @@ function App() {
     })
   }, [])
 
-  const handleLockIn = useCallback(() => {
-    closeIntro(true)
-  }, [closeIntro])
+  const handleComplete = useCallback(
+    (shouldOrchestrate) => {
+      finishIntro(shouldOrchestrate)
+    },
+    [finishIntro]
+  )
 
-  const handleSkipIntro = useCallback(() => {
-    closeIntro(false)
-  }, [closeIntro])
+  const handleSkip = useCallback(() => {
+    finishIntro(false)
+  }, [finishIntro])
+
+  const handleReplayIntro = useCallback(() => {
+    try {
+      window.localStorage.removeItem(MATCH_SEEN_KEY)
+    } catch {
+      // Ignore storage errors
+    }
+    setOrchestrateHero(false)
+    setIntroRunId((n) => n + 1)
+    setIntroOpen(true)
+  }, [])
 
   const handleUpdateSettings = useCallback((patch) => {
     setSettings((prev) => saveSettings({ ...prev, ...patch }))
@@ -88,11 +105,18 @@ function App() {
         enabled={settings.crosshairEnabled && !introOpen}
         motion={settings.motion}
       />
-      <AgentSelectIntro
-        isOpen={introOpen}
-        onLockIn={handleLockIn}
-        onSkip={handleSkipIntro}
-      />
+      {introOpen && (
+        <MatchFlowOverlay
+          key={introRunId}
+          isOpen={introOpen}
+          onComplete={handleComplete}
+          onSkip={handleSkip}
+          muted={settings.muted}
+          volume={settings.volume}
+          onToggleMute={() => handleUpdateSettings({ muted: !settings.muted })}
+          motionSetting={settings.motion}
+        />
+      )}
       <SettingsPanel
         isOpen={settingsOpen}
         onClose={() => setSettingsOpen(false)}
@@ -100,6 +124,7 @@ function App() {
         settings={settings}
         onUpdate={handleUpdateSettings}
         onReset={handleResetSettings}
+        onReplayIntro={handleReplayIntro}
       />
       <div ref={shellRef} className="app-content-frame">
         <a className="skip-link" href="#main-content">

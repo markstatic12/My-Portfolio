@@ -15,6 +15,7 @@ export default function SettingsPanel({
   settings,
   onUpdate,
   onReset,
+  onReplayIntro,
 }) {
   const panelRef = useRef(null)
   const closeBtnRef = useRef(null)
@@ -161,6 +162,65 @@ export default function SettingsPanel({
               </button>
             ))}
           </div>
+        </div>
+
+        <div className="settings-panel__group">
+          <p className="settings-panel__group-label">Audio</p>
+          <div className="settings-panel__choices" role="group" aria-label="Intro audio mute">
+            <button
+              type="button"
+              className="settings-panel__choice"
+              aria-pressed={!settings.muted}
+              onClick={() => updateField({ muted: false }, 'Intro audio unmuted.')}
+            >
+              Unmuted
+            </button>
+            <button
+              type="button"
+              className="settings-panel__choice"
+              aria-pressed={settings.muted}
+              onClick={() => updateField({ muted: true }, 'Intro audio muted.')}
+            >
+              Muted
+            </button>
+          </div>
+
+          <div className="settings-panel__slider-row">
+            <div className="settings-panel__slider-head">
+              <label htmlFor="intro-volume">Voice volume</label>
+              <span>{Math.round(settings.volume * 100)}%</span>
+            </div>
+            <input
+              id="intro-volume"
+              className="settings-panel__range"
+              type="range"
+              min={0}
+              max={1}
+              step={0.05}
+              value={settings.volume}
+              disabled={settings.muted}
+              onChange={(event) =>
+                updateField(
+                  { volume: Number(event.target.value) },
+                  `Volume ${Math.round(Number(event.target.value) * 100)} percent.`
+                )
+              }
+            />
+          </div>
+        </div>
+
+        <div className="settings-panel__group">
+          <p className="settings-panel__group-label">Match intro</p>
+          <button
+            type="button"
+            className="settings-panel__choice"
+            onClick={() => {
+              onClose()
+              onReplayIntro?.()
+            }}
+          >
+            Replay intro
+          </button>
         </div>
 
         <div className="settings-panel__footer">

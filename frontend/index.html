@@ -18,8 +18,53 @@
     <meta property="og:type" content="website" />
     <meta property="og:image" content="/images/me-in-black.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" as="image" href="/images/me-in-black.jpg" />
+    <link rel="preload" as="audio" href="/audio/match-found.mp3" />
+    <style>
+      #match-boot-frame {
+        position: fixed;
+        inset: 0;
+        z-index: 90;
+        display: grid;
+        place-items: center;
+        background: #0f1923;
+        color: #ece8e1;
+        font-family: system-ui, sans-serif;
+      }
+      #match-boot-frame .match-boot__label {
+        padding: 16px 32px;
+        border: 1px solid rgba(255, 70, 85, 0.55);
+        background: #17212b;
+        font-size: clamp(1.75rem, 5vw, 3rem);
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+      #match-boot-frame[hidden] {
+        display: none;
+      }
+    </style>
+    <noscript>
+      <style>
+        #match-boot-frame {
+          display: none !important;
+        }
+      </style>
+    </noscript>
   </head>
   <body>
+    <div id="match-boot-frame" aria-hidden="true">
+      <div class="match-boot__label">Match Found</div>
+    </div>
+    <script>
+      try {
+        var seen = Number(localStorage.getItem('portfolio-match-seen-at') || 0);
+        if (seen && Date.now() - seen < 7 * 24 * 60 * 60 * 1000) {
+          var el = document.getElementById('match-boot-frame');
+          if (el) el.setAttribute('hidden', '');
+        }
+      } catch (e) {}
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

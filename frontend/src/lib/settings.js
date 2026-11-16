@@ -7,6 +7,8 @@ export const DEFAULT_SETTINGS = {
   crosshairThickness: 1.5,
   crosshairGap: 6,
   motion: 'system',
+  muted: false,
+  volume: 0.55,
 }
 
 let memoryFallback = { ...DEFAULT_SETTINGS }
@@ -34,6 +36,8 @@ export function sanitizeSettings(raw) {
       clampNumber(raw.crosshairGap, 2, 14, DEFAULT_SETTINGS.crosshairGap)
     ),
     motion: VALID_MOTIONS.has(raw.motion) ? raw.motion : DEFAULT_SETTINGS.motion,
+    muted: typeof raw.muted === 'boolean' ? raw.muted : DEFAULT_SETTINGS.muted,
+    volume: clampNumber(raw.volume, 0, 1, DEFAULT_SETTINGS.volume),
   }
 }
 
