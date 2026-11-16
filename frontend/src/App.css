@@ -23,10 +23,11 @@
   z-index: 0;
   pointer-events: none;
   background-image:
+    radial-gradient(ellipse 68% 52% at 72% 24%, rgba(122, 18, 36, 0.34) 0%, transparent 72%),
+    linear-gradient(135deg, rgba(88, 14, 28, 0.24) 0%, transparent 48%),
     linear-gradient(var(--grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px),
-    linear-gradient(135deg, rgba(255, 70, 85, 0.05) 0%, transparent 45%);
-  background-size: 64px 64px, 64px 64px, 100% 100%;
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 64px 64px, 64px 64px;
   mask-image: linear-gradient(to bottom, black 75%, transparent 100%);
 }
 

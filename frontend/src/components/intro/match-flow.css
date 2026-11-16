@@ -15,12 +15,50 @@
   inset: 0;
   z-index: 0;
   pointer-events: none;
+  background-color: #0f1923;
   background-image:
-    linear-gradient(180deg, rgba(15, 25, 35, 0.72) 0%, rgba(15, 25, 35, 0.88) 65%, #0f1923 100%),
+    radial-gradient(ellipse 78% 58% at 50% 28%, rgba(122, 18, 36, 0.48) 0%, rgba(68, 12, 24, 0.3) 48%, transparent 78%),
+    linear-gradient(135deg, rgba(88, 14, 28, 0.62) 0%, rgba(15, 25, 35, 0.86) 52%, rgba(10, 16, 24, 0.96) 100%),
     url('/images/citu-map.jpg');
-  background-size: cover;
+  background-size: 100% 100%, 100% 100%, cover;
   background-position: center;
-  filter: saturate(0.55) contrast(1.08);
+  filter: saturate(0.75) contrast(1.08);
+}
+
+.match-flow__bg::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(236, 232, 225, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(236, 232, 225, 0.055) 1px, transparent 1px),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(168, 32, 54, 0.07) 0px,
+      rgba(168, 32, 54, 0.07) 1px,
+      transparent 1px,
+      transparent 28px
+    );
+  background-size: 72px 72px, 72px 72px, 100% 100%;
+  mask-image: radial-gradient(circle at 50% 45%, black 35%, transparent 92%);
+}
+
+.match-flow__bg::after {
+  content: '';
+  position: absolute;
+  inset: 28px;
+  border: 1px solid rgba(255, 70, 85, 0.18);
+  clip-path: polygon(
+    0 0,
+    calc(100% - 28px) 0,
+    100% 28px,
+    100% 100%,
+    28px 100%,
+    0 calc(100% - 28px)
+  );
+  background:
+    linear-gradient(90deg, transparent 49.9%, rgba(236, 232, 225, 0.06) 50%, transparent 50.1%),
+    linear-gradient(0deg, transparent 49.9%, rgba(236, 232, 225, 0.06) 50%, transparent 50.1%);
 }
 
 .match-flow__controls {
