@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { projectEpisodes } from '../../data/projectsContent'
+import RoundPanel from '../round/RoundPanel'
 import EpisodePage from './EpisodePage'
 import './projects.css'
 
@@ -130,7 +131,14 @@ export default function ProjectsSection({ activeTool = null, onClearTool }) {
                   ? filteredEpisodes[(index + 1) % filteredEpisodes.length]
                   : null
               return (
-                <article className="episode-card focus-dim-item" key={episode.id}>
+                <RoundPanel
+                  as="article"
+                  id={`match-${episode.slug}`}
+                  label={episode.title}
+                  extra="Locked on: open episode to inspect the Recon scan."
+                  className="episode-card focus-dim-item"
+                  key={episode.id}
+                >
                   <div
                     className="episode-card__thumb"
                     style={{ viewTransitionName: `episode-hero-${episode.id}` }}
@@ -188,7 +196,7 @@ export default function ProjectsSection({ activeTool = null, onClearTool }) {
                       )}
                     </div>
                   </div>
-                </article>
+                </RoundPanel>
               )
             })}
           </div>

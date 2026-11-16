@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { projectEpisodes } from '../../data/projectsContent'
 import { skillGroups } from '../../data/skillsContent'
+import RoundPanel from '../round/RoundPanel'
 import './skills.css'
 
 export default function SkillsSection({ activeTool = null, onSelectTool }) {
@@ -56,7 +57,11 @@ export default function SkillsSection({ activeTool = null, onSelectTool }) {
           {skillGroups.map((group) => {
             const hasActiveTool = activeTool ? group.skills.includes(activeTool) : false
             return (
-              <article
+              <RoundPanel
+                as="article"
+                id={`armory-${group.title.toLowerCase()}`}
+                label={`Armory: ${group.title}`}
+                extra="Locked on: select a highlighted tool to filter Match history."
                 className={`skill-card focus-dim-item${hasActiveTool ? ' skill-card--active' : ''}`}
                 key={group.title}
               >
@@ -99,7 +104,7 @@ export default function SkillsSection({ activeTool = null, onSelectTool }) {
                     )
                   })}
                 </div>
-              </article>
+              </RoundPanel>
             )
           })}
         </div>

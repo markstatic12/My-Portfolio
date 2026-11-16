@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import './App.css'
+import './components/round/round.css'
 import AboutSection from './components/about/AboutSection'
 import TechLoopDivider from './components/about/TechLoopDivider'
 import HeroSection from './components/hero/HeroSection'
@@ -11,6 +12,10 @@ import ProjectsSection from './components/projects/ProjectsSection'
 import ExperienceSection from './components/recap/ExperienceSection'
 import GoalsSection from './components/recap/GoalsSection'
 import ContactSection from './components/contact/ContactSection'
+import RoundDepthBg from './components/round/RoundDepthBg'
+import RoundEventFeed from './components/round/RoundEventFeed'
+import RoundHud from './components/round/RoundHud'
+import { RoundProvider } from './components/round/RoundProvider'
 import SkillsSection from './components/skills/SkillsSection'
 import NotFoundState from './components/states/NotFoundState'
 import {
@@ -186,7 +191,11 @@ function App() {
         onReset={handleResetSettings}
         onReplayIntro={handleReplayIntro}
       />
-      <div ref={shellRef} className="app-content-frame">
+      <RoundProvider enabled={!introOpen && !isNotFound}>
+        <RoundDepthBg />
+        <RoundHud />
+        <RoundEventFeed />
+        <div ref={shellRef} className="app-content-frame">
         <a className="skip-link" href="#main-content">
           Skip to content
         </a>
@@ -237,7 +246,8 @@ function App() {
             </p>
           </div>
         </footer>
-      </div>
+        </div>
+      </RoundProvider>
     </>
   )
 }

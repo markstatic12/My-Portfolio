@@ -2,7 +2,7 @@
   position: relative;
   scroll-margin-top: 8rem;
   padding: var(--space-section-y) var(--space-section-x);
-  background: var(--bg);
+  background: transparent;
   color: var(--text);
 }
 

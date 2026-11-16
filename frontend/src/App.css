@@ -1,7 +1,12 @@
+.app-content-frame {
+  position: relative;
+  z-index: 2;
+}
+
 .portfolio-shell {
   min-height: 100vh;
   min-height: 100svh;
-  background: var(--bg);
+  background: transparent;
 }
 
 .portfolio-shell:focus {
@@ -14,7 +19,7 @@
   min-height: 100vh;
   min-height: 100svh;
   overflow: hidden;
-  background: var(--bg);
+  background: transparent;
 }
 
 .hero-tactical-grid {

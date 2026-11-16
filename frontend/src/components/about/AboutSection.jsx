@@ -1,4 +1,5 @@
 import './about.css'
+import RoundPanel from '../round/RoundPanel'
 import AboutHeader from './AboutHeader'
 import AboutStory from './AboutStory'
 
@@ -9,9 +10,14 @@ export default function AboutSection() {
         <div className="about-section__intro-grid">
           <AboutHeader />
 
-          <div className="about-section__content">
+          <RoundPanel
+            id="about-player-card"
+            label="Player card"
+            extra="Locked on: background and engineering principles."
+            className="about-section__content"
+          >
             <AboutStory />
-          </div>
+          </RoundPanel>
         </div>
       </div>
     </section>

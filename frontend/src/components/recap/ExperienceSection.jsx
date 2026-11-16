@@ -1,4 +1,5 @@
 import { experienceActs } from '../../data/experienceContent'
+import RoundPanel from '../round/RoundPanel'
 import './recap.css'
 
 export default function ExperienceSection() {
@@ -20,7 +21,14 @@ export default function ExperienceSection() {
 
         <ol className="acts-timeline focus-dim-group" aria-label="Experience acts">
           {visibleActs.map((act) => (
-            <li className="act-card focus-dim-item" key={act.id}>
+            <RoundPanel
+              as="li"
+              id={`act-${act.id}`}
+              label={act.actLabel}
+              extra="Locked on: round progression milestone."
+              className="act-card focus-dim-item"
+              key={act.id}
+            >
               <div className="act-card__top">
                 <span className="act-card__num">{act.actLabel}</span>
                 <span className="act-card__time">{act.timeframe}</span>
@@ -30,7 +38,7 @@ export default function ExperienceSection() {
               )}
               <h3 className="act-card__title">{act.title}</h3>
               <p className="act-card__summary">{act.summary}</p>
-            </li>
+            </RoundPanel>
           ))}
         </ol>
       </div>

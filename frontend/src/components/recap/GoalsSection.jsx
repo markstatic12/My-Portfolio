@@ -1,4 +1,5 @@
 import { contractGoals } from '../../data/goalsContent'
+import RoundPanel from '../round/RoundPanel'
 import './recap.css'
 
 export default function GoalsSection() {
@@ -20,13 +21,20 @@ export default function GoalsSection() {
 
         <div className="contracts-grid focus-dim-group" aria-label="Goal contracts">
           {visibleContracts.map((goal) => (
-            <article className="contract-card focus-dim-item" key={goal.id}>
+            <RoundPanel
+              as="article"
+              id={`contract-${goal.id}`}
+              label={goal.title}
+              extra="Locked on: active contract target."
+              className="contract-card focus-dim-item"
+              key={goal.id}
+            >
               <div className="contract-card__head">
                 <h3 className="contract-card__title">{goal.title}</h3>
                 <span className="contract-card__badge">{goal.stateLabel}</span>
               </div>
               <p className="contract-card__detail">{goal.detail}</p>
-            </article>
+            </RoundPanel>
           ))}
         </div>
       </div>
