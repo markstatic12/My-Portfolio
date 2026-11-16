@@ -86,3 +86,39 @@ export function playUiClick({ muted = false, volume = 0.55 } = {}) {
     // Ignore audio errors silently
   }
 }
+
+/**
+ * Original lock-in confirmation tone when the visitor selects the center card.
+ */
+export function playLockInCue({ muted = false, volume = 0.55 } = {}) {
+  if (muted || volume <= 0) return
+  const ctx = getAudioContext()
+  if (!ctx) return
+
+  try {
+    const now = ctx.currentTime
+    const master = ctx.createGain()
+    master.gain.setValueAtTime(Math.min(0.32, volume * 0.45), now)
+    master.connect(ctx.destination)
+
+    const tones = [
+      { freq: 392.0, start: 0, dur: 0.09 },
+      { freq: 587.33, start: 0.07, dur: 0.16 },
+    ]
+    for (const t of tones) {
+      const osc = ctx.createOscillator()
+      const env = ctx.createGain()
+      osc.type = 'triangle'
+      osc.frequency.setValueAtTime(t.freq, now + t.start)
+      env.gain.setValueAtTime(0.001, now + t.start)
+      env.gain.exponentialRampToValueAtTime(1, now + t.start + 0.012)
+      env.gain.exponentialRampToValueAtTime(0.001, now + t.start + t.dur)
+      osc.connect(env)
+      env.connect(master)
+      osc.start(now + t.start)
+      osc.stop(now + t.start + t.dur + 0.02)
+    }
+  } catch {
+    // Ignore audio errors silently
+  }
+}

@@ -113,7 +113,13 @@ function App() {
       }
       setWipingToDashboard(true)
       window.setTimeout(() => {
-        finishIntro(shouldOrchestrate)
+        if (typeof document !== 'undefined' && 'startViewTransition' in document) {
+          document.startViewTransition(() => {
+            finishIntro(shouldOrchestrate)
+          })
+        } else {
+          finishIntro(shouldOrchestrate)
+        }
       }, 330)
       window.setTimeout(() => {
         setWipingToDashboard(false)

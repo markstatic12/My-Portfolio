@@ -34,10 +34,23 @@
         color: #ece8e1;
         font-family: system-ui, sans-serif;
       }
-      #match-boot-frame .match-boot__label {
-        padding: 16px 32px;
+      #match-boot-frame .match-boot__card {
+        display: grid;
+        place-items: center;
+        gap: 8px;
+        padding: 24px 40px;
         border: 1px solid rgba(255, 70, 85, 0.55);
         background: #17212b;
+        text-align: center;
+      }
+      #match-boot-frame .match-boot__map {
+        color: #3fd1c4;
+        font-size: 0.95rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      #match-boot-frame .match-boot__label {
         font-size: clamp(1.75rem, 5vw, 3rem);
         font-weight: 800;
         letter-spacing: 0.06em;
@@ -57,7 +70,10 @@
   </head>
   <body>
     <div id="match-boot-frame" aria-hidden="true">
-      <div class="match-boot__label">Profile Found</div>
+      <div class="match-boot__card">
+        <span class="match-boot__map">CIT-U — Cebu City</span>
+        <div class="match-boot__label">Match Found</div>
+      </div>
     </div>
     <script>
       try {

@@ -2,7 +2,10 @@ import ProfileCard from '../ui/ProfileCard'
 
 export default function HeroProfileCard() {
   return (
-    <div className="hero-profile-card-shell">
+    <div
+      className="hero-profile-card-shell"
+      style={{ viewTransitionName: 'agent-portrait-card' }}
+    >
       <ProfileCard
         name="Mark Anton Ledesma Camoro"
         title="Frontend Developer & UI/UX Designer"

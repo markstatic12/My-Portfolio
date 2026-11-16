@@ -13,11 +13,10 @@ Never use Riot Games assets: logos, fonts, icons, agent art or names, ability ic
 
 ## Flow (automatic, no gate)
 The sequence starts the instant the page loads. There is no lobby, no queue button, and no required click.
-1. 0.0 to 1.5 s: Match found flash with an angular wipe and the voice attempt. No strobing.
-2. 1.5 to 5.0 s: Agent select already in progress. The owner's portrait slides in, the name locks, and the four ability slots (Q, E, C, X) light up one after another with original names and icons.
-3. 5.0 to 6.0 s: Automatic Lock in.
-4. 6.0 to 7.0 s: Orchestrated hero entrance.
-Total at most 7 seconds. A visible Skip control, Escape, and any click on the overlay jump to the end state. Clicking or pressing Q, E, C, or X during agent select highlights that slot but never blocks progress. Returning visitors within 7 days get a 1-second entrance only. A Replay control lives in Settings.
+1. 0.0 to 2.0 s: Match found screen on the top-down CIT-U schematic map with angular wipe and voice attempt. No strobing.
+2. 2.0 s+: Five-card Agent/Profile select over the dimmed/blurred schematic map (four mystery silhouettes flanking the center owner card) with the Skills dock below (Main abilities: C, Q, E; Ultimate: X). Cards drop in staggered from outside-in.
+3. Select to enter: Clicking/activating the center card triggers lock-in (cream edge sweep + lock-in sound), transitions the card into the hero portrait, and runs the hero entrance. `AUTO_LOCK_MS = 0` by default (manual selection).
+A visible Skip control and Escape jump to the end state. Returning visitors within 7 days get a 1-second entrance only. A Replay control lives in Settings.
 
 Zero-delay rules: the first frame of the overlay is static HTML and CSS in index.html so it shows before the JavaScript bundle loads. Preload the portrait and the voice file. The real page content stays in the DOM beneath the overlay (inert and hidden from assistive tech while it is open), so loading and SEO are unaffected.
 
