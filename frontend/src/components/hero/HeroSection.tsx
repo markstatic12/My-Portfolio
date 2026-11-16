@@ -15,12 +15,12 @@ export default function HeroSection({ orchestrate = false }: HeroSectionProps) {
   const prefersReducedMotion = useReducedMotion()
   const shouldAnimate = orchestrate && !prefersReducedMotion
 
-  const reveal = (delaySeconds: number, durationSeconds = 0.32) =>
+  const reveal = (delaySeconds: number, durationSeconds = 0.36) =>
     shouldAnimate
       ? {
-          initial: { opacity: 0, y: 12 },
+          initial: { opacity: 0, y: 18 },
           animate: { opacity: 1, y: 0 },
-          transition: { duration: durationSeconds, ease: EASE_OUT, delay: delaySeconds },
+          transition: { duration: durationSeconds, ease: EASE_OUT, delay: delaySeconds + 0.14 },
         }
       : {
           initial: false,

@@ -33,6 +33,7 @@ function hasRecentCompletion() {
 function App() {
   const [introOpen, setIntroOpen] = useState(() => !hasRecentCompletion())
   const [introRunId, setIntroRunId] = useState(0)
+  const [heroEnterKey, setHeroEnterKey] = useState(0)
   const [wipingToDashboard, setWipingToDashboard] = useState(false)
   const [orchestrateHero, setOrchestrateHero] = useState(() => hasRecentCompletion())
   const [activeTool, setActiveTool] = useState(null)
@@ -76,6 +77,9 @@ function App() {
       // Ignore storage errors
     }
     setOrchestrateHero(shouldOrchestrate)
+    if (shouldOrchestrate) {
+      setHeroEnterKey((k) => k + 1)
+    }
     setIntroOpen(false)
     requestAnimationFrame(() => {
       mainRef.current?.focus({ preventScroll: true })
@@ -169,7 +173,7 @@ function App() {
           <section className="hero-stage" aria-label="Portfolio hero">
             <div className="hero-tactical-grid" aria-hidden="true" />
             <header className="hero-content">
-              <HeroSection orchestrate={orchestrateHero} />
+              <HeroSection key={heroEnterKey} orchestrate={orchestrateHero} />
             </header>
           </section>
           <TechLoopDivider />
