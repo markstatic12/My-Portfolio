@@ -49,7 +49,8 @@ export function RoundProvider({ enabled = true, children }) {
   }, [])
 
   const recomputeOffsets = useCallback(() => {
-    const scrollTop = window.scrollY
+    const scrollEl = document.scrollingElement || document.documentElement
+    const scrollTop = scrollEl.scrollTop || window.scrollY
     const sections = []
     for (const item of SECTION_PHASES) {
       const el = document.getElementById(item.id)
@@ -69,19 +70,33 @@ export function RoundProvider({ enabled = true, children }) {
     }
   }, [])
 
+  const debugRef = useRef(null)
+  const isDebugMode =
+    import.meta.env.DEV &&
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('debug') === '1'
+
   const evaluateFrame = useCallback(() => {
     rafPendingRef.current = false
     if (!enabled) return
 
     const root = document.documentElement
-    const scrollY = window.scrollY
+    const scrollEl = document.scrollingElement || root
+    const scrollY = scrollEl.scrollTop || window.scrollY
     const vh = window.innerHeight
-    const maxScroll = root.scrollHeight - vh
+    const maxScroll = scrollEl.scrollHeight - vh
     const p = maxScroll > 0 ? Math.min(1, Math.max(0, scrollY / maxScroll)) : 0
 
     root.style.setProperty('--p', p.toFixed(4))
     if (clockRef.current) {
       clockRef.current.textContent = formatClock(p)
+    }
+    if (import.meta.env.DEV && debugRef.current) {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      const lockedLabel = lockedIdRef.current
+        ? panelsRef.current.get(lockedIdRef.current)?.label ?? lockedIdRef.current
+        : 'none'
+      debugRef.current.textContent = `p=${p.toFixed(3)} | phase=${activePhaseRef.current} | lock=${lockedLabel} | reduced=${reduced} | standard=${!enabled}`
     }
 
     // Determine active phase from cached section offsets
@@ -219,5 +234,29 @@ export function RoundProvider({ enabled = true, children }) {
     [activePhase, lockedId, feed, registerPanel, enabled]
   )
 
-  return <RoundContext.Provider value={value}>{children}</RoundContext.Provider>
+  return (
+    <RoundContext.Provider value={value}>
+      {children}
+      {isDebugMode && (
+        <div
+          ref={debugRef}
+          style={{
+            position: 'fixed',
+            right: '12px',
+            bottom: '12px',
+            zIndex: 999,
+            padding: '6px 10px',
+            background: 'rgba(15, 25, 35, 0.94)',
+            border: '1px solid #3fd1c4',
+            color: '#ece8e1',
+            fontFamily: 'monospace',
+            fontSize: '12px',
+            pointerEvents: 'none',
+          }}
+        >
+          p=0.000 | phase={activePhase} | lock=none
+        </div>
+      )}
+    </RoundContext.Provider>
+  )
 }

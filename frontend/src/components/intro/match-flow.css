@@ -8,6 +8,12 @@
   background: var(--bg);
   color: var(--text);
   overflow-y: auto;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+
+.match-flow--fading {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .match-flow__controls {

@@ -78,6 +78,7 @@ html {
   min-width: 320px;
   min-height: 100%;
   background: var(--bg);
+  overflow-x: clip;
   scroll-behavior: smooth;
 }
 
@@ -93,7 +94,7 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 button,
