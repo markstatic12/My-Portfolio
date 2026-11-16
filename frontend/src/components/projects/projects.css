@@ -40,6 +40,46 @@
   line-height: 1.7;
 }
 
+.projects-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 2rem;
+  padding: 12px 16px;
+  border: 1px solid var(--line-accent);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.projects-filter-bar strong {
+  color: var(--lavender);
+}
+
+.projects-filter-reset {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface-subtle);
+  color: var(--text);
+  font-size: 0.84rem;
+  font-weight: 620;
+  cursor: pointer;
+}
+
+.projects-filter-reset:hover {
+  border-color: var(--impact);
+}
+
+.projects-filter-reset:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
 .episodes-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -104,12 +144,30 @@
   padding: 1.35rem;
 }
 
+.episode-card__ep-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
 .episode-card__ep {
   margin: 0;
   color: var(--lavender);
   font-family: var(--font-mono);
   font-size: 0.8rem;
   font-weight: 620;
+}
+
+.episode-card__draft {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border: 1px solid var(--impact);
+  border-radius: var(--radius-pill);
+  color: var(--impact);
+  font-size: 0.72rem;
+  font-weight: 650;
 }
 
 .episode-card__title {
@@ -361,7 +419,47 @@
 }
 
 @media (max-width: 1020px) {
-  .episodes-grid {
+  .projects-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 2rem;
+  padding: 12px 16px;
+  border: 1px solid var(--line-accent);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.projects-filter-bar strong {
+  color: var(--lavender);
+}
+
+.projects-filter-reset {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface-subtle);
+  color: var(--text);
+  font-size: 0.84rem;
+  font-weight: 620;
+  cursor: pointer;
+}
+
+.projects-filter-reset:hover {
+  border-color: var(--impact);
+}
+
+.projects-filter-reset:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.episodes-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

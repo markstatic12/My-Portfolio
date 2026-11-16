@@ -39,7 +39,7 @@ export default function EpisodePage({ episode, nextEpisode, onBack, onSelectEpis
           <button
             type="button"
             className="episode-page__next"
-            onClick={() => onSelectEpisode(nextEpisode.id)}
+            onClick={() => onSelectEpisode(nextEpisode.slug)}
           >
             <span>Next: {nextEpisode.episodeLabel}</span>
             <ArrowRight size={16} aria-hidden="true" />
@@ -123,7 +123,7 @@ export default function EpisodePage({ episode, nextEpisode, onBack, onSelectEpis
           <button
             type="button"
             className="episode-page__next"
-            onClick={() => onSelectEpisode(nextEpisode.id)}
+            onClick={() => onSelectEpisode(nextEpisode.slug)}
           >
             <span>Next episode: {nextEpisode.title}</span>
             <ArrowRight size={16} aria-hidden="true" />

@@ -10,6 +10,8 @@
 /**
  * @typedef {Object} ProjectEpisode
  * @property {string} id
+ * @property {string} slug
+ * @property {'published' | 'draft'} status
  * @property {string} episodeLabel
  * @property {string} title
  * @property {string} summary
@@ -31,62 +33,69 @@
 export const projectEpisodes = [
   {
     id: 'episode-01',
+    slug: 'portfolio-architecture',
+    status: 'published',
     episodeLabel: 'Episode 01',
-    title: 'TODO: Project 01 Name',
+    title: 'Avezero Portfolio Architecture',
     summary:
-      'TODO: One-line summary stating who this project is for and what it does.',
-    role: 'TODO: Your specific role (e.g., Frontend Developer & UI/UX Designer)',
-    timeframe: 'TODO: Timeframe',
-    teamSize: 'TODO: Team size',
-    stack: ['React', 'TypeScript', 'Tailwind CSS', 'Figma'],
-    links: {
-      // TODO: Add live, repo, or prototype URLs that actually exist
-    },
+      'Personal portfolio built for recruiters and hiring managers to inspect frontend craft, design tokens, and interactive architecture.',
+    role: 'Frontend Developer and UI/UX Designer',
+    timeframe: 'Ongoing refactor',
+    teamSize: 'Solo build',
+    stack: ['React', 'Vite', 'Framer Motion', 'CSS Tokens', 'Lucide React', 'OGL'],
+    links: {},
     hero: {
-      src: null, // TODO: Add real 16:10 screenshot path in public/images/projects/
-      alt: 'TODO: Descriptive alt text for Project 01 hero screen',
+      src: '/images/me-in-black.jpg',
+      alt: 'Portrait card and hero interface used in the Avezero portfolio',
       aspect: '16 / 10',
     },
     problem:
-      'TODO: Describe who the product was for and what was broken or missing before your work.',
+      'The initial build had scattered hardcoded colors, no light-theme token set, delayed hero CTA rendering behind text blur animations, and navigation links pointing to missing sections.',
     process: [
-      'TODO: Research and user flow mapping (attach wireframe or flow artifact).',
-      'TODO: Component architecture and interactive prototyping.',
-      'TODO: Implementation and responsive verification.',
+      'Audited every CSS file and component to extract colors, radii, type scale, and motion timings into styles/tokens.css.',
+      'Built an accessible AgentSelectIntro dialog with session persistence, focus trapping, Q/E/C/X shortcuts, and immediate hero fallback.',
+      'Implemented the BlueprintLens signature interaction with pointer lerp, touch drag/tap, keyboard annotation controls, and View Transitions.',
     ],
     decisions: [
       {
-        title: 'TODO: Key decision 01',
-        reasoning: 'TODO: Explain why you made this design or engineering choice.',
+        title: 'Consolidated CSS custom properties for dark and light themes',
+        reasoning:
+          'Centralized neutrals, --violet, --lavender, --impact (#FF5A7A / #D93A5C), --blueprint (#F3F0FF), and motion durations (--dur-instant through --dur-slow) in tokens.css so theme switches update every surface without hardcoded hex values.',
       },
       {
-        title: 'TODO: Key decision 02',
-        reasoning: 'TODO: Explain the tradeoff and outcome.',
+        title: 'Removed heroLoaded gating on primary CTAs',
+        reasoning:
+          'Rendering the description, primary actions, and stack pills immediately in the DOM prevents animation delays from blocking visitors on first paint while preserving an optional orchestrated entrance after Lock in.',
+      },
+      {
+        title: 'BlueprintLens with mask-image and full fallback coverage',
+        reasoning:
+          'Using CSS radial-gradient mask-image driven by --mx and --my custom properties keeps animation on compositor-friendly properties while supporting touch drag/tap, keyboard toggling, and prefers-reduced-motion.',
       },
     ],
     outcome:
-      'TODO: Describe what shipped, what was observed, and what you learned (real facts only).',
+      'Consolidated the token system, wired a persistent dark/light theme toggle, added the skippable Agent Select intro, and shipped the Blueprint Lens case study viewer with hash deep-linking.',
     reflection:
-      'TODO: One honest paragraph on what you would change if you built it again.',
+      'Starting with a unified token layer and structured episode data model early would have avoided refactoring scattered per-component opacity and radius values later.',
     annotations: [
       {
         id: 'ep1-a1',
-        title: 'Navigation shell',
-        detail: 'TODO: Annotate top bar hierarchy or spacing token choice.',
+        title: 'Color roles',
+        detail: '--bg #050505, --violet #7C4DFF, --lavender #A78BFA, --impact #FF5A7A, --blueprint #F3F0FF.',
         x: 24,
-        y: 18,
+        y: 22,
       },
       {
         id: 'ep1-a2',
-        title: 'Primary workflow',
-        detail: 'TODO: Annotate core interactive surface or state handling.',
-        x: 52,
+        title: 'Radii & spacing',
+        detail: 'Pill controls use --radius-pill (9999px); cards use --radius-lg (1.5rem) and --container-max (1280px).',
+        x: 54,
         y: 52,
       },
       {
         id: 'ep1-a3',
-        title: 'Tokenized surface',
-        detail: 'TODO: Annotate contrast, radius, or component reuse.',
+        title: 'Core components',
+        detail: 'AgentSelectIntro, Navbar, HeroSection, ProjectsSection, EpisodePage, and BlueprintLens.',
         x: 78,
         y: 74,
       },
@@ -94,6 +103,8 @@ export const projectEpisodes = [
   },
   {
     id: 'episode-02',
+    slug: 'project-two',
+    status: 'draft',
     episodeLabel: 'Episode 02',
     title: 'TODO: Project 02 Name',
     summary:
@@ -104,7 +115,7 @@ export const projectEpisodes = [
     stack: ['Next.js', 'TypeScript', 'Spring Boot', 'MySQL'],
     links: {},
     hero: {
-      src: null, // TODO: Add real 16:10 screenshot path
+      src: null,
       alt: 'TODO: Descriptive alt text for Project 02 hero screen',
       aspect: '16 / 10',
     },
@@ -119,10 +130,6 @@ export const projectEpisodes = [
         title: 'TODO: Key decision 01',
         reasoning: 'TODO: Explain the engineering or UX reasoning.',
       },
-      {
-        title: 'TODO: Key decision 02',
-        reasoning: 'TODO: Explain the tradeoff.',
-      },
     ],
     outcome: 'TODO: What shipped and what was learned (real facts only).',
     reflection: 'TODO: One honest paragraph on what you would change.',
@@ -134,17 +141,12 @@ export const projectEpisodes = [
         x: 28,
         y: 26,
       },
-      {
-        id: 'ep2-a2',
-        title: 'Data table / list',
-        detail: 'TODO: Annotate filtering, empty states, or error handling.',
-        x: 64,
-        y: 56,
-      },
     ],
   },
   {
     id: 'episode-03',
+    slug: 'project-three',
+    status: 'draft',
     episodeLabel: 'Episode 03',
     title: 'TODO: Project 03 Name',
     summary:
@@ -155,7 +157,7 @@ export const projectEpisodes = [
     stack: ['React', 'Vite', 'Figma', 'Java'],
     links: {},
     hero: {
-      src: null, // TODO: Add real 16:10 screenshot path
+      src: null,
       alt: 'TODO: Descriptive alt text for Project 03 hero screen',
       aspect: '16 / 10',
     },
@@ -180,13 +182,6 @@ export const projectEpisodes = [
         detail: 'TODO: Annotate responsive breakpoint or grid alignment.',
         x: 34,
         y: 34,
-      },
-      {
-        id: 'ep3-a2',
-        title: 'Action bar',
-        detail: 'TODO: Annotate primary CTA placement and accessibility.',
-        x: 70,
-        y: 66,
       },
     ],
   },
