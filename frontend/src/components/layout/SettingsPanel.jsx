@@ -1,0 +1,212 @@
+import { useEffect, useRef, useState } from 'react'
+import { X } from 'lucide-react'
+import { ACCENT_PRESETS } from '../../lib/settings'
+import './settings-panel.css'
+
+const MOTION_OPTIONS = [
+  { id: 'system', label: 'System' },
+  { id: 'reduced', label: 'Reduced' },
+  { id: 'off', label: 'Off' },
+]
+
+export default function SettingsPanel({
+  isOpen,
+  onClose,
+  triggerRef,
+  settings,
+  onUpdate,
+  onReset,
+}) {
+  const panelRef = useRef(null)
+  const closeBtnRef = useRef(null)
+  const [announcement, setAnnouncement] = useState('')
+
+  useEffect(() => {
+    if (!isOpen) return undefined
+    closeBtnRef.current?.focus()
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        onClose()
+        triggerRef?.current?.focus()
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [isOpen, onClose, triggerRef])
+
+  if (!isOpen) return null
+
+  const updateField = (patch, message) => {
+    onUpdate(patch)
+    setAnnouncement(message)
+  }
+
+  const handleClose = () => {
+    onClose()
+    triggerRef?.current?.focus()
+  }
+
+  return (
+    <div
+      className="settings-backdrop"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) handleClose()
+      }}
+    >
+      <div
+        ref={panelRef}
+        id="portfolio-settings-panel"
+        className="settings-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="settings-panel-title"
+      >
+        <div className="settings-panel__header">
+          <h2 id="settings-panel-title" className="settings-panel__title">
+            Site settings
+          </h2>
+          <button
+            ref={closeBtnRef}
+            type="button"
+            className="settings-panel__close"
+            onClick={handleClose}
+            aria-label="Close site settings"
+          >
+            <X size={18} aria-hidden="true" />
+          </button>
+        </div>
+
+        <div className="settings-panel__group">
+          <p className="settings-panel__group-label">Accent color</p>
+          <div className="settings-panel__presets" role="group" aria-label="Accent color presets">
+            {ACCENT_PRESETS.map((preset) => {
+              const isSelected = settings.accent === preset.id
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  className="settings-panel__preset"
+                  aria-pressed={isSelected}
+                  onClick={() =>
+                    updateField({ accent: preset.id }, `Accent set to ${preset.label}.`)
+                  }
+                >
+                  <span
+                    className="settings-panel__swatch"
+                    style={{ backgroundColor: preset.swatchDark }}
+                    aria-hidden="true"
+                  />
+                  <span>{preset.label}</span>
+                </button>
+              )
+            })}
+          </div>
+        </div>
+
+        <div className="settings-panel__group">
+          <p className="settings-panel__group-label">Crosshair cursor</p>
+          <div className="settings-panel__choices" role="group" aria-label="Crosshair cursor toggle">
+            <button
+              type="button"
+              className="settings-panel__choice"
+              aria-pressed={settings.crosshairEnabled}
+              onClick={() => updateField({ crosshairEnabled: true }, 'Crosshair enabled.')}
+            >
+              On
+            </button>
+            <button
+              type="button"
+              className="settings-panel__choice"
+              aria-pressed={!settings.crosshairEnabled}
+              onClick={() => updateField({ crosshairEnabled: false }, 'Crosshair disabled.')}
+            >
+              Off
+            </button>
+          </div>
+
+          <div className="settings-panel__slider-row">
+            <div className="settings-panel__slider-head">
+              <label htmlFor="crosshair-thickness">Thickness</label>
+              <span>{settings.crosshairThickness}px</span>
+            </div>
+            <input
+              id="crosshair-thickness"
+              className="settings-panel__range"
+              type="range"
+              min={1}
+              max={4}
+              step={0.5}
+              value={settings.crosshairThickness}
+              disabled={!settings.crosshairEnabled}
+              onChange={(event) =>
+                updateField(
+                  { crosshairThickness: Number(event.target.value) },
+                  `Crosshair thickness ${event.target.value} pixels.`
+                )
+              }
+            />
+          </div>
+
+          <div className="settings-panel__slider-row">
+            <div className="settings-panel__slider-head">
+              <label htmlFor="crosshair-gap">Center gap</label>
+              <span>{settings.crosshairGap}px</span>
+            </div>
+            <input
+              id="crosshair-gap"
+              className="settings-panel__range"
+              type="range"
+              min={2}
+              max={14}
+              step={1}
+              value={settings.crosshairGap}
+              disabled={!settings.crosshairEnabled}
+              onChange={(event) =>
+                updateField(
+                  { crosshairGap: Number(event.target.value) },
+                  `Crosshair gap ${event.target.value} pixels.`
+                )
+              }
+            />
+          </div>
+        </div>
+
+        <div className="settings-panel__group">
+          <p className="settings-panel__group-label">Motion level</p>
+          <div className="settings-panel__choices" role="group" aria-label="Motion level">
+            {MOTION_OPTIONS.map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                className="settings-panel__choice"
+                aria-pressed={settings.motion === opt.id}
+                onClick={() => updateField({ motion: opt.id }, `Motion set to ${opt.label}.`)}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="settings-panel__footer">
+          <p className="settings-panel__status" aria-live="polite">
+            {announcement || 'Saved automatically.'}
+          </p>
+          <button
+            type="button"
+            className="settings-panel__reset"
+            onClick={() => {
+              onReset()
+              setAnnouncement('Settings reset to defaults.')
+            }}
+          >
+            Reset to defaults
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}

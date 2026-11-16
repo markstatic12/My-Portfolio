@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { Menu, SlidersHorizontal, X } from 'lucide-react'
 import BorderGlow from '../ui/BorderGlow'
 import './navbar.css'
 
@@ -7,18 +8,38 @@ const THEME_STORAGE_KEY = 'portfolio-theme'
 
 function getInitialTheme() {
   if (typeof window === 'undefined') return 'dark'
-  const stored = window.localStorage.getItem(THEME_STORAGE_KEY)
-  if (stored === 'light' || stored === 'dark') return stored
+  try {
+    const stored = window.localStorage.getItem(THEME_STORAGE_KEY)
+    if (stored === 'light' || stored === 'dark') return stored
+  } catch {
+    // Ignore storage errors
+  }
   return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
 }
 
-export default function Navbar() {
+type NavbarProps = {
+  settingsOpen?: boolean
+  onToggleSettings?: () => void
+  settingsTriggerRef?: React.RefObject<HTMLButtonElement | null>
+}
+
+export default function Navbar({
+  settingsOpen = false,
+  onToggleSettings,
+  settingsTriggerRef,
+}: NavbarProps) {
   const [theme, setTheme] = useState(getInitialTheme)
   const [activeSection, setActiveSection] = useState('Home')
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const menuBtnRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
-    window.localStorage.setItem(THEME_STORAGE_KEY, theme)
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme)
+    } catch {
+      // Ignore storage errors
+    }
   }, [theme])
 
   useEffect(() => {
@@ -50,6 +71,18 @@ export default function Navbar() {
     elements.forEach((el) => observer.observe(el))
     return () => observer.disconnect()
   }, [])
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return undefined
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMobileMenuOpen(false)
+        menuBtnRef.current?.focus()
+      }
+    }
+    document.addEventListener('keydown', handleKey)
+    return () => document.removeEventListener('keydown', handleKey)
+  }, [mobileMenuOpen])
 
   const toggleTheme = () => {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))
@@ -98,6 +131,32 @@ export default function Navbar() {
               Theme
             </button>
           </BorderGlow>
+
+          <button
+            ref={settingsTriggerRef}
+            className="navbar__settings"
+            type="button"
+            onClick={onToggleSettings}
+            aria-expanded={settingsOpen}
+            aria-controls="portfolio-settings-panel"
+            aria-label="Open site settings"
+          >
+            <SlidersHorizontal size={15} aria-hidden="true" />
+            <span>Settings</span>
+          </button>
+
+          <button
+            ref={menuBtnRef}
+            className="navbar__menu-btn"
+            type="button"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-nav-panel"
+            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          >
+            {mobileMenuOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
+          </button>
+
           <BorderGlow
             className="navbar__button-glow navbar__button-glow--cta"
             edgeSensitivity={16}
@@ -117,6 +176,45 @@ export default function Navbar() {
           </BorderGlow>
         </div>
       </div>
+
+      {mobileMenuOpen && (
+        <div id="mobile-nav-panel" className="navbar__mobile-drawer" aria-label="Mobile navigation">
+          <div className="navbar__mobile-links">
+            {navItems.map((item) => (
+              <a
+                key={item}
+                href={`#${item.toLowerCase()}`}
+                className={`navbar__mobile-link${
+                  item === activeSection ? ' navbar__mobile-link--active' : ''
+                }`}
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                {item}
+              </a>
+            ))}
+          </div>
+          <div className="navbar__mobile-controls">
+            <button
+              type="button"
+              className="navbar__mobile-action"
+              onClick={toggleTheme}
+              aria-pressed={theme === 'light'}
+            >
+              Theme: {theme === 'dark' ? 'Dark' : 'Light'}
+            </button>
+            <button
+              type="button"
+              className="navbar__mobile-action"
+              onClick={() => {
+                setMobileMenuOpen(false)
+                onToggleSettings?.()
+              }}
+            >
+              Settings
+            </button>
+          </div>
+        </div>
+      )}
     </nav>
   )
 }

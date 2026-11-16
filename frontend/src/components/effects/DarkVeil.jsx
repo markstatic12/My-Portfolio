@@ -127,7 +127,11 @@ export default function DarkVeil({
     let frame = 0
     let isVisible = true
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-    let reduceMotion = motionQuery.matches
+    const isMotionDisabled = () => {
+      const attr = document.documentElement.dataset.motion
+      return motionQuery.matches || attr === 'reduced' || attr === 'off'
+    }
+    let reduceMotion = isMotionDisabled()
 
     const renderFrame = (timeSeconds) => {
       program.uniforms.uTime.value = timeSeconds * speed
@@ -153,13 +157,19 @@ export default function DarkVeil({
       renderFrame((performance.now() - start) / 1000)
     }
 
-    const handleMotionChange = (event) => {
-      reduceMotion = event.matches
+    const syncMotionState = () => {
+      reduceMotion = isMotionDisabled()
       if (reduceMotion) {
         renderFrame(0)
       }
     }
-    motionQuery.addEventListener('change', handleMotionChange)
+
+    motionQuery.addEventListener('change', syncMotionState)
+    const rootObserver = new MutationObserver(syncMotionState)
+    rootObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-motion'],
+    })
 
     renderFrame(0)
     frame = requestAnimationFrame(loop)
@@ -167,7 +177,8 @@ export default function DarkVeil({
     return () => {
       cancelAnimationFrame(frame)
       intersectionObserver.disconnect()
-      motionQuery.removeEventListener('change', handleMotionChange)
+      rootObserver.disconnect()
+      motionQuery.removeEventListener('change', syncMotionState)
       window.removeEventListener('resize', resize)
     }
   }, [hueShift, noiseIntensity, scanlineIntensity, speed, scanlineFrequency, warpAmount, resolutionScale])

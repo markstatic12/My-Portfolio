@@ -231,7 +231,7 @@
   transition: opacity var(--dur-fast) var(--ease-out);
 }
 
-/* Global reduced motion guard */
+/* Global reduced motion & user motion override */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -244,4 +244,137 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+:root[data-motion='reduced'],
+:root[data-motion='off'] {
+  scroll-behavior: auto;
+}
+
+:root[data-motion='reduced'] *,
+:root[data-motion='reduced'] *::before,
+:root[data-motion='reduced'] *::after,
+:root[data-motion='off'] *,
+:root[data-motion='off'] *::before,
+:root[data-motion='off'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+/* Curated Accent Presets (all >= 4.5:1 on --bg in both themes) */
+:root[data-accent='cyan'],
+:root[data-theme='dark'][data-accent='cyan'] {
+  --violet: #0284c7;
+  --violet-mid: #0ea5e9;
+  --violet-deep: #0369a1;
+  --lavender: #38bdf8;
+  --lavender-soft: #7dd3fc;
+  --lavender-eyebrow: rgba(125, 211, 252, 0.92);
+  --line-accent: rgba(56, 189, 248, 0.24);
+  --line-accent-hover: rgba(56, 189, 248, 0.36);
+  --line-accent-strong: rgba(56, 189, 248, 0.44);
+  --line-primary: rgba(125, 211, 252, 0.36);
+  --focus-ring: rgba(56, 189, 248, 0.92);
+}
+
+:root[data-theme='light'][data-accent='cyan'] {
+  --violet: #0369a1;
+  --violet-mid: #0284c7;
+  --violet-deep: #075985;
+  --lavender: #0369a1;
+  --lavender-soft: #075985;
+  --lavender-eyebrow: #0369a1;
+  --line-accent: rgba(3, 105, 161, 0.24);
+  --line-accent-hover: rgba(3, 105, 161, 0.38);
+  --line-accent-strong: rgba(3, 105, 161, 0.46);
+  --line-primary: rgba(3, 105, 161, 0.36);
+  --focus-ring: #0369a1;
+}
+
+:root[data-accent='emerald'],
+:root[data-theme='dark'][data-accent='emerald'] {
+  --violet: #059669;
+  --violet-mid: #10b981;
+  --violet-deep: #047857;
+  --lavender: #34d399;
+  --lavender-soft: #6ee7b7;
+  --lavender-eyebrow: rgba(110, 231, 183, 0.92);
+  --line-accent: rgba(52, 211, 153, 0.24);
+  --line-accent-hover: rgba(52, 211, 153, 0.36);
+  --line-accent-strong: rgba(52, 211, 153, 0.44);
+  --line-primary: rgba(110, 231, 183, 0.36);
+  --focus-ring: rgba(52, 211, 153, 0.92);
+}
+
+:root[data-theme='light'][data-accent='emerald'] {
+  --violet: #047857;
+  --violet-mid: #059669;
+  --violet-deep: #065f46;
+  --lavender: #047857;
+  --lavender-soft: #065f46;
+  --lavender-eyebrow: #047857;
+  --line-accent: rgba(4, 120, 87, 0.24);
+  --line-accent-hover: rgba(4, 120, 87, 0.38);
+  --line-accent-strong: rgba(4, 120, 87, 0.46);
+  --line-primary: rgba(4, 120, 87, 0.36);
+  --focus-ring: #047857;
+}
+
+:root[data-accent='amber'],
+:root[data-theme='dark'][data-accent='amber'] {
+  --violet: #b45309;
+  --violet-mid: #d97706;
+  --violet-deep: #92400e;
+  --lavender: #fbbf24;
+  --lavender-soft: #fcd34d;
+  --lavender-eyebrow: rgba(252, 211, 77, 0.92);
+  --line-accent: rgba(251, 191, 36, 0.24);
+  --line-accent-hover: rgba(251, 191, 36, 0.36);
+  --line-accent-strong: rgba(251, 191, 36, 0.44);
+  --line-primary: rgba(252, 211, 77, 0.36);
+  --focus-ring: rgba(251, 191, 36, 0.92);
+}
+
+:root[data-theme='light'][data-accent='amber'] {
+  --violet: #92400e;
+  --violet-mid: #b45309;
+  --violet-deep: #78350f;
+  --lavender: #92400e;
+  --lavender-soft: #78350f;
+  --lavender-eyebrow: #92400e;
+  --line-accent: rgba(146, 64, 14, 0.24);
+  --line-accent-hover: rgba(146, 64, 14, 0.38);
+  --line-accent-strong: rgba(146, 64, 14, 0.46);
+  --line-primary: rgba(146, 64, 14, 0.36);
+  --focus-ring: #92400e;
+}
+
+:root[data-accent='indigo'],
+:root[data-theme='dark'][data-accent='indigo'] {
+  --violet: #4f46e5;
+  --violet-mid: #6366f1;
+  --violet-deep: #4338ca;
+  --lavender: #818cf8;
+  --lavender-soft: #a5b4fc;
+  --lavender-eyebrow: rgba(165, 180, 252, 0.92);
+  --line-accent: rgba(129, 140, 248, 0.24);
+  --line-accent-hover: rgba(129, 140, 248, 0.36);
+  --line-accent-strong: rgba(129, 140, 248, 0.44);
+  --line-primary: rgba(165, 180, 252, 0.36);
+  --focus-ring: rgba(129, 140, 248, 0.92);
+}
+
+:root[data-theme='light'][data-accent='indigo'] {
+  --violet: #3730a3;
+  --violet-mid: #4338ca;
+  --violet-deep: #312e81;
+  --lavender: #3730a3;
+  --lavender-soft: #312e81;
+  --lavender-eyebrow: #3730a3;
+  --line-accent: rgba(55, 48, 163, 0.24);
+  --line-accent-hover: rgba(55, 48, 163, 0.38);
+  --line-accent-strong: rgba(55, 48, 163, 0.46);
+  --line-primary: rgba(55, 48, 163, 0.36);
+  --focus-ring: #3730a3;
 }
