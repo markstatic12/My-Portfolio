@@ -48,7 +48,6 @@ function App() {
   const [orchestrateHero, setOrchestrateHero] = useState(() => hasRecentCompletion())
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [settings, setSettings] = useState(loadSettings)
-  const [activeMapNav, setActiveMapNav] = useState(null)
   const [systemReduced, setSystemReduced] = useState(getSystemMotionReduced)
   const [isNotFound, setIsNotFound] = useState(() => {
     if (typeof window === 'undefined') return false
@@ -220,7 +219,6 @@ function App() {
           settingsOpen={settingsOpen}
           onToggleSettings={() => setSettingsOpen((prev) => !prev)}
           settingsTriggerRef={settingsTriggerRef}
-          activeMapNav={activeMapNav}
         />
         <main
           ref={mainRef}
@@ -244,11 +242,7 @@ function App() {
                 reducedMotion={reducedMotion}
                 orchestrate={orchestrateHero}
               />
-              <MapSection
-                reducedMotion={reducedMotion}
-                standardView={settings.scrollExperience === 'standard'}
-                onActiveNavChange={setActiveMapNav}
-              />
+              <MapSection reducedMotion={reducedMotion} />
               <ContactSection />
             </>
           )}

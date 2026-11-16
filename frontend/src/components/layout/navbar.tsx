@@ -2,52 +2,46 @@ import { useEffect, useRef, useState } from 'react'
 import { Menu, SlidersHorizontal, X } from 'lucide-react'
 import './navbar.css'
 
-const navEntries = [
-  { label: 'Home', href: '#home' },
-  { label: 'About', href: '#about' },
-  { label: 'Skills', href: '#armory' },
-  { label: 'Projects', href: '#matches' },
-  { label: 'Goals', href: '#contracts' },
-  { label: 'Contact', href: '#contact' },
-]
+const navItems = ['Home', 'Projects', 'Contact']
 
 type NavbarProps = {
   settingsOpen?: boolean
   onToggleSettings?: () => void
   settingsTriggerRef?: React.RefObject<HTMLButtonElement | null>
-  activeMapNav?: string | null
 }
 
 export default function Navbar({
   settingsOpen = false,
   onToggleSettings,
   settingsTriggerRef,
-  activeMapNav = null,
 }: NavbarProps) {
-  const [edgeSection, setEdgeSection] = useState<'Home' | 'Contact' | null>('Home')
+  const [activeSection, setActiveSection] = useState('Home')
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const menuBtnRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
-    const homeEl = document.getElementById('home')
-    const contactEl = document.getElementById('contact')
-    const elements = [homeEl, contactEl].filter((el): el is HTMLElement => el !== null)
+    const sectionIds = ['home', 'projects', 'contact']
+    const elements = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null)
+
     if (elements.length === 0) return undefined
 
     const observer = new IntersectionObserver(
       (entries) => {
-        let next: 'Home' | 'Contact' | null = null
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            if (entry.target.id === 'contact') next = 'Contact'
-            else if (entry.target.id === 'home' && next !== 'Contact') next = 'Home'
-          }
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)
+
+        if (visible.length > 0) {
+          const id = visible[0].target.id
+          const matched = navItems.find((item) => item.toLowerCase() === id)
+          if (matched) setActiveSection(matched)
         }
-        setEdgeSection(next)
       },
       {
-        rootMargin: '-25% 0px -35% 0px',
-        threshold: [0.1, 0.35],
+        rootMargin: '-35% 0px -45% 0px',
+        threshold: [0.1, 0.35, 0.6],
       }
     )
 
@@ -67,8 +61,6 @@ export default function Navbar({
     return () => document.removeEventListener('keydown', handleKey)
   }, [mobileMenuOpen])
 
-  const activeSection = edgeSection ?? activeMapNav ?? 'Home'
-
   return (
     <nav className="navbar" aria-label="Primary navigation">
       <div className="navbar__inner">
@@ -77,14 +69,14 @@ export default function Navbar({
         </a>
 
         <div className="navbar__links" aria-label="Portfolio sections">
-          {navEntries.map((item) => (
+          {navItems.map((item) => (
             <a
-              className={`navbar__link${item.label === activeSection ? ' navbar__link--active' : ''}`}
-              href={item.href}
-              aria-current={item.label === activeSection ? 'page' : undefined}
-              key={item.label}
+              className={`navbar__link${item === activeSection ? ' navbar__link--active' : ''}`}
+              href={`#${item.toLowerCase()}`}
+              aria-current={item === activeSection ? 'page' : undefined}
+              key={item}
             >
-              {item.label}
+              {item}
             </a>
           ))}
         </div>
@@ -124,16 +116,16 @@ export default function Navbar({
       {mobileMenuOpen && (
         <div id="mobile-nav-panel" className="navbar__mobile-drawer" aria-label="Mobile navigation">
           <div className="navbar__mobile-links">
-            {navEntries.map((item) => (
+            {navItems.map((item) => (
               <a
-                key={item.label}
-                href={item.href}
+                key={item}
+                href={`#${item.toLowerCase()}`}
                 className={`navbar__mobile-link${
-                  item.label === activeSection ? ' navbar__mobile-link--active' : ''
+                  item === activeSection ? ' navbar__mobile-link--active' : ''
                 }`}
                 onClick={() => setMobileMenuOpen(false)}
               >
-                {item.label}
+                {item}
               </a>
             ))}
           </div>

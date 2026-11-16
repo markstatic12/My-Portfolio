@@ -1,404 +1,274 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import {
-  buildSmoothedRouteSamples,
-  CAMERA_SMOOTHING_RATE,
-  evaluateRoute,
-  getMapCards,
-  getMapRoute,
-  getMapScrollVh,
-  getMapWorld,
-} from '../../data/mapContent'
-import BackgroundScene from '../background/BackgroundScene'
+import { useCallback, useEffect, useState } from 'react'
+import { Crosshair, Layers, MapPin } from 'lucide-react'
+import { projectEpisodes } from '../../data/projectsContent'
+import EpisodePage from '../projects/EpisodePage'
 import './map-section.css'
 
-const clamp = (v, min, max) => (v < min ? min : v > max ? max : v)
+const EPISODE_HASH_PREFIX = '#episode-'
 
-export default function MapSection({
-  reducedMotion = false,
-  standardView = false,
-  onActiveNavChange,
-}) {
-  const [isMobile, setIsMobile] = useState(() =>
-    typeof window !== 'undefined' ? window.matchMedia('(max-width: 768px)').matches : false
-  )
-  const [activeCardId, setActiveCardId] = useState('about')
-  const [hintDismissed, setHintDismissed] = useState(false)
-  const [debugState, setDebugState] = useState(null)
+const EPISODE_PIN_COORDS = [
+  { x: 24, y: 34, sector: 'A-SITE // CORE' },
+  { x: 56, y: 54, sector: 'MID // CONNECTOR' },
+  { x: 78, y: 32, sector: 'B-SITE // ARCHIVE' },
+]
 
-  const isDebug =
-    import.meta.env.DEV &&
-    typeof window !== 'undefined' &&
-    new URLSearchParams(window.location.search).get('debug') === '1'
+const STANDBY_SECTORS = [
+  { id: 'armory', label: 'Armory', tag: 'Standby', x: 76, y: 74 },
+  { id: 'player-card', label: 'Player Card', tag: 'Standby', x: 22, y: 76 },
+]
 
-  const sectionRef = useRef(null)
-  const stageRef = useRef(null)
-  const worldRef = useRef(null)
-  const farRef = useRef(null)
-  const minimapRef = useRef(null)
-  const minimapDotRef = useRef(null)
+function getVisibleEpisodes() {
+  return import.meta.env.PROD
+    ? projectEpisodes.filter((ep) => ep.status === 'published')
+    : projectEpisodes
+}
 
-  const world = useMemo(() => getMapWorld(isMobile), [isMobile])
-  const scrollVh = useMemo(() => getMapScrollVh(isMobile), [isMobile])
-  const route = useMemo(() => getMapRoute(isMobile), [isMobile])
-  const routeSamples = useMemo(() => buildSmoothedRouteSamples(route), [route])
-  const cards = useMemo(() => getMapCards(isMobile), [isMobile])
+function getSlugFromHash(episodes) {
+  if (typeof window === 'undefined') return null
+  const hash = window.location.hash
+  if (!hash.startsWith(EPISODE_HASH_PREFIX)) return null
+  const slug = hash.slice(EPISODE_HASH_PREFIX.length)
+  return episodes.some((ep) => ep.slug === slug) ? slug : null
+}
 
-  const routeSvgPoints = useMemo(
-    () => routeSamples.map((pt) => `${pt.x.toFixed(2)},${pt.y.toFixed(2)}`).join(' '),
-    [routeSamples]
+export default function MapSection({ reducedMotion = false }) {
+  const visibleEpisodes = getVisibleEpisodes()
+  const [selectedSlug, setSelectedSlug] = useState(() => getSlugFromHash(visibleEpisodes))
+  const [focusedEpisodeId, setFocusedEpisodeId] = useState(
+    () => visibleEpisodes[0]?.id ?? null
   )
 
-  const geomRef = useRef({
-    sectionTop: 0,
-    travelDistance: 1,
-    vwPx: 10,
-    vhPx: 8,
-    minimapW: 96,
-    minimapH: 133,
-    lastHeight: 0,
-  })
-
-  const activeCardIdRef = useRef(activeCardId)
-  const hintDismissedRef = useRef(hintDismissed)
-
-  useEffect(() => {
-    const mq = window.matchMedia('(max-width: 768px)')
-    const onChange = () => setIsMobile(mq.matches)
-    mq.addEventListener('change', onChange)
-    return () => mq.removeEventListener('change', onChange)
-  }, [])
-
-  const scrollToProgress = useCallback(
-    (progress, behavior = 'smooth') => {
-      const { sectionTop, travelDistance } = geomRef.current
-      const targetY = sectionTop + clamp(progress, 0, 1) * travelDistance
-      window.scrollTo({
-        top: targetY,
-        behavior: reducedMotion ? 'auto' : behavior,
-      })
+  const runTransition = useCallback(
+    (updateFn) => {
+      if (
+        typeof document !== 'undefined' &&
+        'startViewTransition' in document &&
+        !reducedMotion
+      ) {
+        document.startViewTransition(updateFn)
+      } else {
+        updateFn()
+      }
     },
     [reducedMotion]
   )
 
   useEffect(() => {
-    const scrollToHash = () => {
-      const hash = window.location.hash
-      if (!hash || hash === '#home' || hash === '#contact') return
-      const matched = cards.find((c) => c.hash === hash)
-      if (matched) {
-        scrollToProgress(matched.progress, 'smooth')
-      }
+    const handleHashChange = () => {
+      const nextSlug = getSlugFromHash(visibleEpisodes)
+      runTransition(() => {
+        setSelectedSlug(nextSlug)
+      })
     }
 
-    const timer = window.setTimeout(scrollToHash, 80)
-    window.addEventListener('hashchange', scrollToHash)
+    window.addEventListener('hashchange', handleHashChange)
+    window.addEventListener('popstate', handleHashChange)
     return () => {
-      window.clearTimeout(timer)
-      window.removeEventListener('hashchange', scrollToHash)
+      window.removeEventListener('hashchange', handleHashChange)
+      window.removeEventListener('popstate', handleHashChange)
     }
-  }, [cards, scrollToProgress])
+  }, [runTransition, visibleEpisodes])
 
-  useEffect(() => {
-    const section = sectionRef.current
-    const stage = stageRef.current
-    const worldEl = worldRef.current
-    const farEl = farRef.current
-    if (!section || !stage || !worldEl || !farEl) return undefined
-
-    let rafId = 0
-    let lastTime = 0
-    let targetP = 0
-    const initialPt = evaluateRoute(routeSamples, 0)
-    let camX = initialPt[0]
-    let camY = initialPt[1]
-
-    const measure = (force = false) => {
-      const nextH = stage.clientHeight || window.innerHeight
-      if (!force && geomRef.current.lastHeight > 0 && Math.abs(nextH - geomRef.current.lastHeight) < 60) {
-        // Ignore small mobile browser toolbar height fluctuations
-        geomRef.current.vwPx = window.innerWidth / 100
-        geomRef.current.sectionTop = section.getBoundingClientRect().top + window.scrollY
-        return
-      }
-      geomRef.current.lastHeight = nextH
-      geomRef.current.vwPx = window.innerWidth / 100
-      geomRef.current.vhPx = nextH / 100
-      geomRef.current.sectionTop = section.getBoundingClientRect().top + window.scrollY
-      geomRef.current.travelDistance = Math.max(1, section.offsetHeight - nextH)
-      if (minimapRef.current) {
-        geomRef.current.minimapW = minimapRef.current.clientWidth || 96
-        geomRef.current.minimapH = minimapRef.current.clientHeight || 133
-      }
+  const openEpisode = (slug) => {
+    if (typeof window !== 'undefined') {
+      window.history.pushState(null, '', `${EPISODE_HASH_PREFIX}${slug}`)
     }
-
-    const applyCamera = (x, y, p) => {
-      const { vwPx, vhPx, minimapW, minimapH } = geomRef.current
-      const tx = -(x - 50) * vwPx
-      const ty = -(y - 50) * vhPx
-      worldEl.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0)`
-      farEl.style.transform = `translate3d(${(tx * 0.6).toFixed(2)}px, ${(ty * 0.6).toFixed(2)}px, 0)`
-
-      if (minimapDotRef.current) {
-        const dotX = (x / world.widthVw) * minimapW
-        const dotY = (y / world.heightVh) * minimapH
-        minimapDotRef.current.style.transform = `translate3d(${dotX.toFixed(2)}px, ${dotY.toFixed(2)}px, 0) translate(-50%, -50%)`
-      }
-
-      if (p > 0.025 && !hintDismissedRef.current) {
-        hintDismissedRef.current = true
-        setHintDismissed(true)
-      }
-
-      // Find nearest card to current camera
-      let nearest = cards[0]
-      let bestDist = Infinity
-      for (let i = 0; i < cards.length; i += 1) {
-        const dx = cards[i].coords[0] - x
-        const dy = cards[i].coords[1] - y
-        const d = dx * dx + dy * dy
-        if (d < bestDist) {
-          bestDist = d
-          nearest = cards[i]
-        }
-      }
-      if (nearest && nearest.id !== activeCardIdRef.current) {
-        activeCardIdRef.current = nearest.id
-        setActiveCardId(nearest.id)
-        if (nearest.navLabel) {
-          onActiveNavChange?.(nearest.navLabel)
-        }
-      }
-
-      if (isDebug) {
-        setDebugState({
-          p: p.toFixed(3),
-          camX: x.toFixed(1),
-          camY: y.toFixed(1),
-          activeCard: nearest?.title ?? '—',
-        })
-      }
+    runTransition(() => {
+      setSelectedSlug(slug)
+    })
+    if (typeof document !== 'undefined') {
+      document.getElementById('projects')?.scrollIntoView({ behavior: 'auto' })
     }
+  }
 
-    const readProgress = () => {
-      const { sectionTop, travelDistance } = geomRef.current
-      return clamp((window.scrollY - sectionTop) / travelDistance, 0, 1)
+  const closeEpisode = () => {
+    if (typeof window !== 'undefined') {
+      window.history.pushState(null, '', '#projects')
     }
-
-    const step = (now) => {
-      const dt = lastTime ? Math.min(0.05, (now - lastTime) / 1000) : 0.016
-      lastTime = now
-      const [tx, ty] = evaluateRoute(routeSamples, targetP)
-
-      if (reducedMotion) {
-        camX = tx
-        camY = ty
-        applyCamera(camX, camY, targetP)
-        rafId = 0
-        lastTime = 0
-        return
-      }
-
-      const alpha = 1 - Math.exp(-dt * CAMERA_SMOOTHING_RATE)
-      camX += (tx - camX) * alpha
-      camY += (ty - camY) * alpha
-      applyCamera(camX, camY, targetP)
-
-      if (Math.hypot(tx - camX, ty - camY) > 0.04) {
-        rafId = requestAnimationFrame(step)
-      } else {
-        camX = tx
-        camY = ty
-        applyCamera(camX, camY, targetP)
-        rafId = 0
-        lastTime = 0
-      }
+    runTransition(() => {
+      setSelectedSlug(null)
+    })
+    if (typeof document !== 'undefined') {
+      document.getElementById('projects')?.scrollIntoView({ behavior: 'auto' })
     }
+  }
 
-    const onScroll = () => {
-      targetP = readProgress()
-      const { sectionTop, travelDistance, vhPx } = geomRef.current
-      const viewTop = window.scrollY
-      const viewBottom = viewTop + vhPx * 100
-      const sectionBottom = sectionTop + travelDistance + vhPx * 100
-      const isOnScreen = viewBottom >= sectionTop && viewTop <= sectionBottom
+  const activeIndex = visibleEpisodes.findIndex((ep) => ep.slug === selectedSlug)
+  const activeEpisode = activeIndex >= 0 ? visibleEpisodes[activeIndex] : null
+  const nextEpisode =
+    activeIndex >= 0 && visibleEpisodes.length > 1
+      ? visibleEpisodes[(activeIndex + 1) % visibleEpisodes.length]
+      : null
 
-      if (!isOnScreen) return
-      if (reducedMotion) {
-        const [tx, ty] = evaluateRoute(routeSamples, targetP)
-        camX = tx
-        camY = ty
-        applyCamera(camX, camY, targetP)
-        return
-      }
-      if (!rafId) {
-        lastTime = 0
-        rafId = requestAnimationFrame(step)
-      }
-    }
-
-    const onResize = () => {
-      measure(false)
-      targetP = readProgress()
-      const [tx, ty] = evaluateRoute(routeSamples, targetP)
-      camX = tx
-      camY = ty
-      applyCamera(camX, camY, targetP)
-    }
-
-    measure(true)
-    targetP = readProgress()
-    const [startX, startY] = evaluateRoute(routeSamples, targetP)
-    camX = startX
-    camY = startY
-    applyCamera(camX, camY, targetP)
-
-    window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onResize, { passive: true })
-    const ro = new ResizeObserver(onResize)
-    ro.observe(section)
-
-    return () => {
-      if (rafId) cancelAnimationFrame(rafId)
-      window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onResize)
-      ro.disconnect()
-    }
-  }, [cards, isDebug, onActiveNavChange, reducedMotion, routeSamples, world.heightVh, world.widthVw])
+  const previewEpisode =
+    visibleEpisodes.find((ep) => ep.id === focusedEpisodeId) ?? visibleEpisodes[0] ?? null
+  const previewIndex = visibleEpisodes.findIndex((ep) => ep.id === previewEpisode?.id)
+  const previewPin = EPISODE_PIN_COORDS[previewIndex >= 0 ? previewIndex % EPISODE_PIN_COORDS.length : 0]
 
   return (
-    <section
-      ref={sectionRef}
-      id="projects"
-      className="map-travel"
-      style={{ height: `${scrollVh}svh` }}
-      aria-labelledby="map-section-heading"
-    >
-      <h2 id="map-section-heading" className="sr-only">
-        Map
-      </h2>
-
-      <div ref={stageRef} className="map-travel__stage">
-        {/* Far Parallax Layer (0.6x) */}
-        <div
-          ref={farRef}
-          className="map-travel__far"
-          style={{ width: `${world.widthVw}vw`, height: `${world.heightVh}vh` }}
-          aria-hidden="true"
-        >
-          <BackgroundScene variant="embedded" reducedMotion={reducedMotion} />
+    <section className="map-section" id="projects" aria-labelledby="map-section-title">
+      <div className="map-section__inner">
+        <div className="map-section__header">
+          <p className="map-section__eyebrow">Tactical Map // CIT-U Sector</p>
+          <h2 id="map-section-title" className="map-section__title">
+            Match History &amp; Recon Map.
+          </h2>
+          <p className="map-section__lead">
+            Select a sector pin on the tactical map to inspect the build briefing, then open the
+            episode to run the Recon blueprint scan.
+          </p>
         </div>
 
-        {/* World Layer (1.0x): Route + Cards */}
-        <div
-          ref={worldRef}
-          className="map-travel__world"
-          style={{ width: `${world.widthVw}vw`, height: `${world.heightVh}vh` }}
-        >
-          <svg
-            className="map-travel__route"
-            viewBox={`0 0 ${world.widthVw} ${world.heightVh}`}
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <polyline
-              points={routeSvgPoints}
-              fill="none"
-              stroke="var(--cool)"
-              strokeWidth="2.5"
-              strokeDasharray="8 8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              vectorEffect="non-scaling-stroke"
-              opacity="0.72"
-            />
-          </svg>
+        {activeEpisode ? (
+          <EpisodePage
+            episode={activeEpisode}
+            nextEpisode={nextEpisode}
+            onBack={closeEpisode}
+            onSelectEpisode={openEpisode}
+          />
+        ) : (
+          <div className="map-board">
+            <div className="map-board__canvas" role="region" aria-label="Interactive CIT-U tactical map">
+              <div className="map-board__topbar" aria-hidden="true">
+                <span className="map-board__coord">MAP: CIT-U_CAMPUS</span>
+                <span className="map-board__status">
+                  <span className="map-board__status-dot" />
+                  A-SITE ACTIVE // PROJECTS
+                </span>
+              </div>
 
-          {cards.map((card) => {
-            const isActive = card.id === activeCardId
-            return (
-              <button
-                key={card.id}
-                type="button"
-                id={card.hash.replace('#', '')}
-                className={`map-card${isActive ? ' map-card--active' : ''}`}
-                style={{ left: `${card.coords[0]}vw`, top: `${card.coords[1]}vh` }}
-                aria-haspopup={card.hasModal ? 'dialog' : undefined}
-                aria-label={
-                  card.hasModal ? `Open details: ${card.title}` : `Jump to ${card.title}`
-                }
-                onFocus={() => scrollToProgress(card.progress, 'auto')}
-                onClick={() => {
-                  if (!card.hasModal) {
-                    document.getElementById('contact')?.scrollIntoView({
-                      behavior: reducedMotion ? 'auto' : 'smooth',
-                    })
-                  }
-                }}
+              <svg
+                className="map-board__svg"
+                viewBox="0 0 800 500"
+                preserveAspectRatio="xMidYMid slice"
+                fill="none"
+                aria-hidden="true"
               >
-                <span className="map-card__bracket map-card__bracket--tl" aria-hidden="true" />
-                <span className="map-card__bracket map-card__bracket--br" aria-hidden="true" />
-                <span className="map-card__tag">{card.tag}</span>
-                <span className="map-card__title">{card.title}</span>
-                <span className="map-card__summary">{card.summary}</span>
-              </button>
-            )
-          })}
-        </div>
+                <defs>
+                  <pattern id="tactical-board-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                    <path d="M40 0H0v40" stroke="rgba(236,232,225,0.08)" strokeWidth="1" />
+                  </pattern>
+                </defs>
+                <rect width="800" height="500" fill="url(#tactical-board-grid)" />
+                <g stroke="rgba(236,232,225,0.24)" strokeWidth="1.4">
+                  <polygon points="80,70 280,70 310,160 220,210 80,210" />
+                  <polygon points="350,65 560,65 560,165 440,195 365,165" />
+                  <polygon points="600,85 735,85 735,235 620,235 600,160" />
+                  <polygon points="105,270 275,250 315,405 140,435" />
+                  <polygon points="365,245 530,245 545,355 435,390 350,335" />
+                  <polygon points="575,285 725,270 725,435 595,435" />
+                  <polyline points="310,160 350,160 350,245" strokeDasharray="5 5" />
+                  <polyline points="560,165 600,165 600,285" strokeDasharray="5 5" />
+                </g>
+                <g fill="rgba(63,209,196,0.55)" fontFamily="monospace" fontSize="11">
+                  <text x="102" y="102">A-SITE // MATCH HISTORY</text>
+                  <text x="382" y="315">MID SECTOR</text>
+                  <text x="615" y="114">B-SITE</text>
+                </g>
+              </svg>
 
-        {/* Spawn Hint */}
-        <p className={`map-travel__hint${hintDismissed ? ' map-travel__hint--hidden' : ''}`}>
-          Scroll to travel. Click a card for details.
-        </p>
+              {STANDBY_SECTORS.map((sector) => (
+                <div
+                  key={sector.id}
+                  className="map-pin map-pin--standby"
+                  style={{ left: `${sector.x}%`, top: `${sector.y}%` }}
+                  aria-hidden="true"
+                >
+                  <span className="map-pin__marker" />
+                  <span className="map-pin__text">
+                    {sector.label} · {sector.tag}
+                  </span>
+                </div>
+              ))}
 
-        {/* Minimap Navigation Landmark */}
-        <nav ref={minimapRef} className="map-minimap" aria-label="Map navigation">
-          <svg
-            className="map-minimap__svg"
-            viewBox={`0 0 ${world.widthVw} ${world.heightVh}`}
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <polyline
-              points={routeSvgPoints}
-              fill="none"
-              stroke="var(--cool)"
-              strokeWidth="1.5"
-              strokeDasharray="3 3"
-              vectorEffect="non-scaling-stroke"
-              opacity="0.65"
-            />
-          </svg>
-
-          {cards.map((card) => (
-            <button
-              key={card.id}
-              type="button"
-              className={`map-minimap__diamond${
-                card.id === activeCardId ? ' map-minimap__diamond--active' : ''
-              }`}
-              style={{
-                left: `${(card.coords[0] / world.widthVw) * 100}%`,
-                top: `${(card.coords[1] / world.heightVh) * 100}%`,
-              }}
-              aria-label={`Jump to ${card.title}`}
-              onClick={() => scrollToProgress(card.progress, 'smooth')}
-            />
-          ))}
-
-          <span ref={minimapDotRef} className="map-minimap__camera" aria-hidden="true" />
-        </nav>
-
-        {/* Dev-Only Debug Readout (?debug=1) */}
-        {isDebug && debugState && (
-          <aside className="map-debug" aria-label="Map debug readout">
-            <div>p: {debugState.p}</div>
-            <div>
-              cam: ({debugState.camX}vw, {debugState.camY}vh)
+              {visibleEpisodes.map((episode, index) => {
+                const coords = EPISODE_PIN_COORDS[index % EPISODE_PIN_COORDS.length]
+                const isSelected = previewEpisode?.id === episode.id
+                return (
+                  <button
+                    key={episode.id}
+                    type="button"
+                    className={`map-pin map-pin--episode${isSelected ? ' map-pin--active' : ''}`}
+                    style={{ left: `${coords.x}%`, top: `${coords.y}%` }}
+                    aria-pressed={isSelected}
+                    onClick={() => setFocusedEpisodeId(episode.id)}
+                  >
+                    <span className="map-pin__icon" aria-hidden="true">
+                      <MapPin size={14} />
+                    </span>
+                    <span className="map-pin__meta">
+                      <span className="map-pin__ep">{episode.episodeLabel}</span>
+                      <span className="map-pin__name">{episode.title}</span>
+                    </span>
+                  </button>
+                )
+              })}
             </div>
-            <div>active: {debugState.activeCard}</div>
-            <div>reduced: {String(reducedMotion)}</div>
-            <div>standard: {String(standardView)}</div>
-          </aside>
+
+            {previewEpisode && (
+              <aside className="map-briefing" aria-label="Selected sector briefing">
+                <div className="map-briefing__header">
+                  <span className="map-briefing__sector">{previewPin.sector}</span>
+                  <span className="map-briefing__ep">
+                    {previewEpisode.episodeLabel}
+                    {import.meta.env.DEV && previewEpisode.status === 'draft' ? ' · Draft' : ''}
+                  </span>
+                </div>
+
+                <h3 className="map-briefing__title">{previewEpisode.title}</h3>
+                <p className="map-briefing__summary">{previewEpisode.summary}</p>
+
+                <dl className="map-briefing__meta">
+                  <div>
+                    <dt>Role</dt>
+                    <dd>{previewEpisode.role}</dd>
+                  </div>
+                  <div>
+                    <dt>Timeframe</dt>
+                    <dd>{previewEpisode.timeframe}</dd>
+                  </div>
+                </dl>
+
+                <div className="map-briefing__stack" aria-label="Technologies used">
+                  {previewEpisode.stack.map((tech) => (
+                    <span className="map-briefing__tag" key={tech}>
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+
+                <div className="map-briefing__actions">
+                  <button
+                    type="button"
+                    className="map-briefing__cta"
+                    onClick={() => openEpisode(previewEpisode.slug)}
+                  >
+                    <Crosshair size={16} aria-hidden="true" />
+                    <span>Open Recon &amp; Case Study</span>
+                  </button>
+
+                  {visibleEpisodes.length > 1 && (
+                    <div className="map-briefing__switcher" role="group" aria-label="Switch episode">
+                      {visibleEpisodes.map((ep) => (
+                        <button
+                          key={ep.id}
+                          type="button"
+                          className={`map-briefing__chip${
+                            ep.id === previewEpisode.id ? ' map-briefing__chip--active' : ''
+                          }`}
+                          aria-pressed={ep.id === previewEpisode.id}
+                          onClick={() => setFocusedEpisodeId(ep.id)}
+                        >
+                          <Layers size={13} aria-hidden="true" />
+                          <span>{ep.episodeLabel}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </aside>
+            )}
+          </div>
         )}
       </div>
     </section>
