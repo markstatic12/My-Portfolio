@@ -15,10 +15,11 @@
 
 .hero-badge {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 8px 10px;
   min-height: 38px;
-  padding: 0 15px;
+  padding: 6px 15px;
   border: 1px solid var(--line);
   border-radius: var(--radius-pill);
   color: var(--text-secondary);
@@ -44,21 +45,37 @@
   background: var(--line-strong);
 }
 
-.hero-section h1,
-.hero-heading {
-  max-width: 650px;
-  margin: 30px 0 0;
-  color: var(--text);
-  font-size: var(--text-hero);
-  font-weight: 780;
-  line-height: 0.95;
-  letter-spacing: -0.058em;
+.hero-badge__status {
+  color: var(--lavender);
+  font-weight: 620;
+  text-decoration: none;
+  transition: color var(--dur-fast) var(--ease-out);
 }
 
-.hero-section h1 span,
-.hero-heading-blur > span:nth-child(5) {
-  color: var(--lavender);
-  text-shadow: 0 0 34px rgba(139, 92, 246, 0.36);
+.hero-badge__status:hover {
+  color: var(--text);
+}
+
+.hero-badge__status:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.hero-section h1,
+.hero-heading {
+  max-width: 17ch;
+  margin: 30px 0 0;
+  color: var(--text);
+  font-size: clamp(2.35rem, 4.9vw, 4.15rem);
+  font-weight: 780;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+
+.hero-heading__secondary {
+  font-weight: 560;
+  color: var(--text-secondary);
 }
 
 .hero-section__description {
@@ -140,11 +157,10 @@
 
 .hero-section__stack > p {
   margin: 0 0 12px;
-  color: var(--text-faint);
-  font-size: var(--text-eyebrow);
-  font-weight: 720;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 .hero-skills {
@@ -237,20 +253,19 @@
 
   .hero-badge {
     max-width: 100%;
-    gap: 8px;
+    gap: 6px 8px;
     font-size: 0.8rem;
   }
 
-  .hero-badge__separator,
-  .hero-badge span:last-child {
+  .hero-badge__separator {
     display: none;
   }
 
   .hero-section h1,
   .hero-heading {
     margin-top: 24px;
-    font-size: clamp(3rem, 16vw, 4.05rem);
-    letter-spacing: -0.06em;
+    font-size: clamp(2.1rem, 9.5vw, 3.1rem);
+    letter-spacing: -0.03em;
   }
 
   .hero-section__description {

@@ -4,6 +4,10 @@
   background: var(--site-bg);
 }
 
+.portfolio-shell:focus {
+  outline: none;
+}
+
 .hero-stage {
   position: relative;
   isolation: isolate;
