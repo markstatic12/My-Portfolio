@@ -125,22 +125,49 @@ export default function DarkVeil({
 
     const start = performance.now()
     let frame = 0
+    let isVisible = true
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let reduceMotion = motionQuery.matches
 
-    const loop = () => {
-      program.uniforms.uTime.value = ((performance.now() - start) / 1000) * speed
+    const renderFrame = (timeSeconds) => {
+      program.uniforms.uTime.value = timeSeconds * speed
       program.uniforms.uHueShift.value = hueShift
       program.uniforms.uNoise.value = noiseIntensity
       program.uniforms.uScan.value = scanlineIntensity
       program.uniforms.uScanFreq.value = scanlineFrequency
       program.uniforms.uWarp.value = warpAmount
       renderer.render({ scene: mesh })
-      frame = requestAnimationFrame(loop)
     }
 
-    loop()
+    const intersectionObserver = new IntersectionObserver(
+      (entries) => {
+        isVisible = entries[0]?.isIntersecting ?? true
+      },
+      { threshold: 0 }
+    )
+    intersectionObserver.observe(parent)
+
+    const loop = () => {
+      frame = requestAnimationFrame(loop)
+      if (reduceMotion || !isVisible || document.hidden) return
+      renderFrame((performance.now() - start) / 1000)
+    }
+
+    const handleMotionChange = (event) => {
+      reduceMotion = event.matches
+      if (reduceMotion) {
+        renderFrame(0)
+      }
+    }
+    motionQuery.addEventListener('change', handleMotionChange)
+
+    renderFrame(0)
+    frame = requestAnimationFrame(loop)
 
     return () => {
       cancelAnimationFrame(frame)
+      intersectionObserver.disconnect()
+      motionQuery.removeEventListener('change', handleMotionChange)
       window.removeEventListener('resize', resize)
     }
   }, [hueShift, noiseIntensity, scanlineIntensity, speed, scanlineFrequency, warpAmount, resolutionScale])

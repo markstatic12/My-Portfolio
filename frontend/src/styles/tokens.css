@@ -1,0 +1,247 @@
+/* ==========================================================================
+   Portfolio Design Tokens & Foundation Utilities
+   Source of truth for dark (default) and light themes, type, spacing, motion.
+   ========================================================================== */
+
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Neutrals */
+  --bg: #050505;
+  --site-bg: var(--bg);
+  --surface: #0e0e14;
+  --surface-raised: #0e0b1a;
+  --surface-glass: rgba(14, 14, 20, 0.64);
+  --surface-nav: rgba(0, 0, 0, 0.3);
+  --surface-nav-action: rgba(0, 0, 0, 0.18);
+  --surface-divider: rgba(5, 5, 5, 0.82);
+  --surface-subtle: rgba(255, 255, 255, 0.04);
+  --surface-subtle-strong: rgba(255, 255, 255, 0.045);
+  --surface-ambient: rgba(255, 255, 255, 0.018);
+  --surface-mark: rgba(255, 255, 255, 0.035);
+
+  /* Lines & Borders */
+  --line-faint: rgba(255, 255, 255, 0.07);
+  --line-subtle: rgba(255, 255, 255, 0.08);
+  --line-soft: rgba(255, 255, 255, 0.09);
+  --line: rgba(255, 255, 255, 0.1);
+  --line-card: rgba(255, 255, 255, 0.105);
+  --line-strong: rgba(255, 255, 255, 0.12);
+  --line-accent: rgba(139, 92, 246, 0.24);
+  --line-accent-hover: rgba(139, 92, 246, 0.32);
+  --line-accent-strong: rgba(139, 92, 246, 0.36);
+  --line-primary: rgba(196, 181, 253, 0.34);
+
+  /* Text */
+  --text: #ffffff;
+  --text-strong: rgba(255, 255, 255, 0.94);
+  --text-cta: rgba(255, 255, 255, 0.86);
+  --text-secondary: rgba(255, 255, 255, 0.78);
+  --text-body: rgba(255, 255, 255, 0.76);
+  --text-pill: rgba(255, 255, 255, 0.75);
+  --text-action: rgba(255, 255, 255, 0.72);
+  --text-story-lead: rgba(255, 255, 255, 0.7);
+  --text-muted: rgba(255, 255, 255, 0.68);
+  --text-nav: rgba(255, 255, 255, 0.64);
+  --text-sub: rgba(255, 255, 255, 0.62);
+  --text-dim: rgba(255, 255, 255, 0.58);
+  --text-card-body: rgba(255, 255, 255, 0.56);
+  --text-faint: rgba(255, 255, 255, 0.42);
+
+  /* Palette Roles */
+  --violet: #7c3aed;
+  --violet-mid: #8b5cf6;
+  --violet-deep: #6d28d9;
+  --lavender: #a78bfa;
+  --lavender-soft: #c4b5fd;
+  --lavender-eyebrow: rgba(196, 181, 253, 0.9);
+  --impact: #ff5a7a;
+  --blueprint: #f3f0ff;
+  --blueprint-ink: #5b35d6;
+
+  /* Effects & Overlays */
+  --glow-violet-soft: rgba(139, 92, 246, 0.09);
+  --glow-violet-mid: rgba(139, 92, 246, 0.14);
+  --glow-violet-nav: rgba(139, 92, 246, 0.15);
+  --glow-violet-card: rgba(167, 139, 250, 0.16);
+  --glow-violet-strong: rgba(139, 92, 246, 0.32);
+  --glow-primary: rgba(124, 58, 237, 0.32);
+  --glow-primary-hover: rgba(139, 92, 246, 0.44);
+  --shadow-ambient: rgba(0, 0, 0, 0.24);
+  --shadow-card: rgba(0, 0, 0, 0.28);
+  --shadow-divider: rgba(0, 0, 0, 0.34);
+  --inset-highlight: rgba(255, 255, 255, 0.08);
+  --inset-highlight-soft: rgba(255, 255, 255, 0.055);
+  --inset-highlight-strong: rgba(255, 255, 255, 0.24);
+  --grid-line: rgba(255, 255, 255, 0.02);
+  --focus-ring: rgba(167, 139, 250, 0.9);
+  --focus-halo: rgba(196, 181, 253, 0.22);
+  --skills-overlay-top: rgba(5, 5, 5, 0.65);
+  --skills-overlay-mid: rgba(5, 5, 5, 0.5);
+  --skills-overlay-bottom: rgba(5, 5, 5, 0.8);
+  --divider-fade: #0a0a0a;
+
+  /* Typography */
+  --font-sans: 'Geist', system-ui, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, monospace;
+  --text-hero: clamp(3.35rem, 6.8vw, 5rem);
+  --text-h2: clamp(2.75rem, 5.4vw, 4.75rem);
+  --text-h2-skills: clamp(2.75rem, 5vw, 4.5rem);
+  --text-lead: clamp(1.04rem, 1.45vw, 1.18rem);
+  --text-story: clamp(1.08rem, 1.35vw, 1.22rem);
+  --text-intro: clamp(1rem, 1.2vw, 1.08rem);
+  --text-eyebrow: 0.78rem;
+
+  /* Radii */
+  --radius-sm: 0.75rem;
+  --radius-md: 1.25rem;
+  --radius-lg: 1.5rem;
+  --radius-xl: 2rem;
+  --radius-pill: 9999px;
+
+  /* Spacing & Layout */
+  --container-max: 1280px;
+  --space-section-y: 7rem;
+  --space-section-x: 1.5rem;
+
+  /* Motion */
+  --dur-instant: 90ms;
+  --dur-fast: 180ms;
+  --dur-base: 320ms;
+  --dur-slow: 640ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* Crosshair & Concept Defaults (used in Phase 5) */
+  --crosshair-thickness: 1.5px;
+  --crosshair-gap: 6px;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  /* Neutrals */
+  --bg: #f6f4ff;
+  --site-bg: var(--bg);
+  --surface: #ffffff;
+  --surface-raised: #ede8ff;
+  --surface-glass: rgba(255, 255, 255, 0.82);
+  --surface-nav: rgba(255, 255, 255, 0.78);
+  --surface-nav-action: rgba(14, 11, 26, 0.05);
+  --surface-divider: rgba(246, 244, 255, 0.9);
+  --surface-subtle: rgba(14, 11, 26, 0.04);
+  --surface-subtle-strong: rgba(14, 11, 26, 0.06);
+  --surface-ambient: rgba(14, 11, 26, 0.025);
+  --surface-mark: rgba(14, 11, 26, 0.04);
+
+  /* Lines & Borders */
+  --line-faint: rgba(14, 11, 26, 0.08);
+  --line-subtle: rgba(14, 11, 26, 0.1);
+  --line-soft: rgba(14, 11, 26, 0.11);
+  --line: rgba(14, 11, 26, 0.12);
+  --line-card: rgba(14, 11, 26, 0.12);
+  --line-strong: rgba(14, 11, 26, 0.16);
+  --line-accent: rgba(91, 53, 214, 0.24);
+  --line-accent-hover: rgba(91, 53, 214, 0.38);
+  --line-accent-strong: rgba(91, 53, 214, 0.44);
+  --line-primary: rgba(91, 53, 214, 0.36);
+
+  /* Text */
+  --text: #0e0b1a;
+  --text-strong: #0e0b1a;
+  --text-cta: #1e1836;
+  --text-secondary: #241d42;
+  --text-body: #2d264d;
+  --text-pill: #2d264d;
+  --text-action: #2d264d;
+  --text-story-lead: #3c345e;
+  --text-muted: #463e6b;
+  --text-nav: #463e6b;
+  --text-sub: #463e6b;
+  --text-dim: #524a78;
+  --text-card-body: #524a78;
+  --text-faint: #5e5685;
+
+  /* Palette Roles */
+  --violet: #5b35d6;
+  --violet-mid: #6d47e8;
+  --violet-deep: #4824b8;
+  --lavender: #5b35d6;
+  --lavender-soft: #4824b8;
+  --lavender-eyebrow: #5b35d6;
+  --impact: #d93a5c;
+  --blueprint: #0e0b1a;
+  --blueprint-ink: #a78bfa;
+
+  /* Effects & Overlays */
+  --glow-violet-soft: rgba(91, 53, 214, 0.08);
+  --glow-violet-mid: rgba(91, 53, 214, 0.1);
+  --glow-violet-nav: rgba(91, 53, 214, 0.12);
+  --glow-violet-card: rgba(91, 53, 214, 0.12);
+  --glow-violet-strong: rgba(91, 53, 214, 0.22);
+  --glow-primary: rgba(91, 53, 214, 0.22);
+  --glow-primary-hover: rgba(91, 53, 214, 0.34);
+  --shadow-ambient: rgba(14, 11, 26, 0.08);
+  --shadow-card: rgba(14, 11, 26, 0.08);
+  --shadow-divider: rgba(14, 11, 26, 0.08);
+  --inset-highlight: rgba(255, 255, 255, 0.7);
+  --inset-highlight-soft: rgba(255, 255, 255, 0.6);
+  --inset-highlight-strong: rgba(255, 255, 255, 0.35);
+  --grid-line: rgba(14, 11, 26, 0.04);
+  --focus-ring: #5b35d6;
+  --focus-halo: rgba(91, 53, 214, 0.2);
+  --skills-overlay-top: rgba(246, 244, 255, 0.75);
+  --skills-overlay-mid: rgba(246, 244, 255, 0.55);
+  --skills-overlay-bottom: rgba(246, 244, 255, 0.85);
+  --divider-fade: #f6f4ff;
+}
+
+/* Skip to content link */
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 100;
+  padding: 10px 18px;
+  border: 1px solid var(--line-primary);
+  border-radius: var(--radius-pill);
+  background: var(--violet);
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 650;
+  text-decoration: none;
+  transition: top var(--dur-fast) var(--ease-out);
+}
+
+.skip-link:focus-visible {
+  top: 16px;
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* Focus-dimming utility (portfolio-concept-direction) */
+.focus-dim-group:hover .focus-dim-item:not(:hover):not(:focus-within),
+.focus-dim-group:focus-within .focus-dim-item:not(:focus-within) {
+  opacity: 0.5;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+.focus-dim-item {
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+/* Global reduced motion guard */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

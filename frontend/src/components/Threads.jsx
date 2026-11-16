@@ -201,6 +201,9 @@ const Threads = ({ color = [1, 1, 1], amplitude = 1, distance = 0, enableMouseIn
     // Only animate while the canvas is on screen and the tab is visible, so the
     // shader never burns GPU/CPU for something the user can't see.
     let isVisible = true;
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let reduceMotion = motionQuery.matches;
+
     const intersectionObserver = new IntersectionObserver(
       entries => {
         isVisible = entries[0].isIntersecting;
@@ -209,17 +212,14 @@ const Threads = ({ color = [1, 1, 1], amplitude = 1, distance = 0, enableMouseIn
     );
     intersectionObserver.observe(container);
 
-    function update(t) {
-      animationFrameId.current = requestAnimationFrame(update);
-      if (!isVisible || document.hidden) return;
-
+    function renderFrame(t) {
       const { color, amplitude, distance, enableMouseInteraction } = propsRef.current;
 
       program.uniforms.uColor.value.set(...color);
       program.uniforms.uAmplitude.value = amplitude;
       program.uniforms.uDistance.value = distance;
 
-      if (enableMouseInteraction) {
+      if (enableMouseInteraction && !reduceMotion) {
         const smoothing = 0.05;
         currentMouse[0] += smoothing * (targetMouse[0] - currentMouse[0]);
         currentMouse[1] += smoothing * (targetMouse[1] - currentMouse[1]);
@@ -233,12 +233,29 @@ const Threads = ({ color = [1, 1, 1], amplitude = 1, distance = 0, enableMouseIn
 
       renderer.render({ scene: mesh });
     }
+
+    function update(t) {
+      animationFrameId.current = requestAnimationFrame(update);
+      if (reduceMotion || !isVisible || document.hidden) return;
+      renderFrame(t);
+    }
+
+    const handleMotionChange = event => {
+      reduceMotion = event.matches;
+      if (reduceMotion) {
+        renderFrame(0);
+      }
+    };
+    motionQuery.addEventListener('change', handleMotionChange);
+
+    renderFrame(0);
     animationFrameId.current = requestAnimationFrame(update);
 
     return () => {
       if (animationFrameId.current) cancelAnimationFrame(animationFrameId.current);
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
+      motionQuery.removeEventListener('change', handleMotionChange);
       window.removeEventListener('resize', resize);
       container.removeEventListener('mousemove', handleMouseMove);
       container.removeEventListener('mouseleave', handleMouseLeave);

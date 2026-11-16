@@ -91,7 +91,7 @@ export default function TechLoopDivider() {
         hoverSpeed={18}
         scaleOnHover
         fadeOut
-        fadeOutColor="#0A0A0A"
+        fadeOutColor="var(--divider-fade)"
         ariaLabel="Technology stack"
       />
       <div className="tech-loop-divider__edge" />

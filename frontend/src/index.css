@@ -1,3 +1,5 @@
+@import './styles/tokens.css';
+
 @font-face {
   font-family: 'Geist';
   font-style: normal;
@@ -15,11 +17,9 @@
 }
 
 :root {
-  --site-bg: #050505;
-
-  color: #ffffff;
+  color: var(--text);
   background: var(--site-bg);
-  font-family: 'Geist', system-ui, sans-serif;
+  font-family: var(--font-sans);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -43,7 +43,8 @@ body {
   min-height: 100vh;
   min-height: 100svh;
   background: var(--site-bg);
-  font-family: 'Geist', system-ui, sans-serif;
+  color: var(--text);
+  font-family: var(--font-sans);
   overflow-x: hidden;
 }
 
@@ -58,7 +59,7 @@ code,
 kbd,
 samp,
 pre {
-  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-family: var(--font-mono);
 }
 
 #root {

@@ -1,9 +1,60 @@
+import { useEffect, useState } from 'react'
 import BorderGlow from '../ui/BorderGlow'
 import './navbar.css'
 
 const navItems = ['Home', 'About', 'Skills', 'Projects', 'Experience', 'Goals', 'Contact']
+const THEME_STORAGE_KEY = 'portfolio-theme'
+
+function getInitialTheme() {
+  if (typeof window === 'undefined') return 'dark'
+  const stored = window.localStorage.getItem(THEME_STORAGE_KEY)
+  if (stored === 'light' || stored === 'dark') return stored
+  return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+}
 
 export default function Navbar() {
+  const [theme, setTheme] = useState(getInitialTheme)
+  const [activeSection, setActiveSection] = useState('Home')
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    window.localStorage.setItem(THEME_STORAGE_KEY, theme)
+  }, [theme])
+
+  useEffect(() => {
+    const sectionIds = ['home', 'about', 'skills']
+    const elements = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null)
+
+    if (elements.length === 0) return undefined
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)
+
+        if (visible.length > 0) {
+          const id = visible[0].target.id
+          const matched = navItems.find((item) => item.toLowerCase() === id)
+          if (matched) setActiveSection(matched)
+        }
+      },
+      {
+        rootMargin: '-35% 0px -45% 0px',
+        threshold: [0.1, 0.35, 0.6],
+      }
+    )
+
+    elements.forEach((el) => observer.observe(el))
+    return () => observer.disconnect()
+  }, [])
+
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))
+  }
+
   return (
     <nav className="navbar" aria-label="Primary navigation">
       <div className="navbar__inner">
@@ -14,8 +65,9 @@ export default function Navbar() {
         <div className="navbar__links" aria-label="Portfolio sections">
           {navItems.map((item) => (
             <a
-              className={`navbar__link${item === 'Home' ? ' navbar__link--active' : ''}`}
+              className={`navbar__link${item === activeSection ? ' navbar__link--active' : ''}`}
               href={`#${item.toLowerCase()}`}
+              aria-current={item === activeSection ? 'page' : undefined}
               key={item}
             >
               {item}
@@ -36,7 +88,13 @@ export default function Navbar() {
             colors={['#8b5cf6', '#c4b5fd', '#6d28d9']}
             fillOpacity={0.18}
           >
-            <button className="navbar__theme" type="button" aria-label="Toggle theme">
+            <button
+              className="navbar__theme"
+              type="button"
+              onClick={toggleTheme}
+              aria-pressed={theme === 'light'}
+              aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+            >
               Theme
             </button>
           </BorderGlow>
