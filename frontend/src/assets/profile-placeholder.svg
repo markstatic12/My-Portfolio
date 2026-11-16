@@ -1,0 +1,15 @@
+<svg width="420" height="420" viewBox="0 0 420 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="420" height="420" rx="210" fill="#09090D"/>
+  <circle cx="210" cy="210" r="188" fill="url(#paint0_radial)"/>
+  <circle cx="210" cy="164" r="62" fill="#FFFFFF" fill-opacity="0.88"/>
+  <path d="M102 328C117 276 155 246 210 246C265 246 303 276 318 328C288 354 252 368 210 368C168 368 132 354 102 328Z" fill="#FFFFFF" fill-opacity="0.84"/>
+  <path d="M92 88C124 54 164 36 210 36C276 36 333 76 358 133" stroke="#A78BFA" stroke-width="10" stroke-linecap="round"/>
+  <path d="M328 346C296 371 257 384 210 384C146 384 91 348 64 294" stroke="#8B5CF6" stroke-width="10" stroke-linecap="round"/>
+  <defs>
+    <radialGradient id="paint0_radial" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(288 96) rotate(128) scale(312)">
+      <stop stop-color="#8B5CF6" stop-opacity="0.58"/>
+      <stop offset="0.44" stop-color="#2A144D" stop-opacity="0.68"/>
+      <stop offset="1" stop-color="#09090D"/>
+    </radialGradient>
+  </defs>
+</svg>

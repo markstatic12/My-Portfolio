@@ -1,0 +1,124 @@
+.about-section {
+  position: relative;
+  isolation: isolate;
+  scroll-margin-top: 8rem;
+  padding: 7rem 1.5rem;
+  background-color: var(--site-bg);
+  background-image: radial-gradient(circle at 78% 8%, rgba(139, 92, 246, 0.09), transparent 28rem);
+  color: #ffffff;
+  overflow: hidden;
+}
+
+.about-section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+  background-size: 80px 80px;
+  mask-image: linear-gradient(to bottom, transparent, black 12%, black 82%, transparent);
+}
+
+.about-section__inner {
+  width: min(100%, 1280px);
+  margin: 0 auto;
+}
+
+.about-section__intro-grid {
+  display: grid;
+  grid-template-columns: minmax(16rem, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(3rem, 6vw, 6rem);
+  align-items: start;
+}
+
+.about-header {
+  max-width: 30rem;
+}
+
+.about-eyebrow {
+  margin: 0 0 1.1rem;
+  color: rgba(196, 181, 253, 0.9);
+  font-size: 0.78rem;
+  font-weight: 720;
+  letter-spacing: 0.16em;
+}
+
+.about-header h2 {
+  margin: 0;
+  max-width: 10.5ch;
+  color: #ffffff;
+  font-size: clamp(2.75rem, 5.4vw, 4.75rem);
+  line-height: 1;
+  letter-spacing: -0.058em;
+}
+
+.about-header h2 span {
+  display: block;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.about-intro {
+  max-width: 28rem;
+  margin: 1.35rem 0 0;
+  color: rgba(255, 255, 255, 0.58);
+  font-size: clamp(1rem, 1.2vw, 1.08rem);
+  line-height: 1.75;
+}
+
+.about-section__content {
+  max-width: 680px;
+  min-width: 0;
+}
+
+.about-story {
+  display: grid;
+  gap: 1.6rem;
+}
+
+.about-story p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.76);
+  font-size: clamp(1.08rem, 1.35vw, 1.22rem);
+  line-height: 1.82;
+  letter-spacing: -0.01em;
+}
+
+@media (max-width: 980px) {
+  .about-section {
+    padding: 6rem 1.25rem;
+  }
+
+  .about-section__intro-grid {
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+  }
+
+  .about-header,
+  .about-section__content {
+    max-width: 680px;
+  }
+}
+
+@media (max-width: 640px) {
+  .about-section {
+    scroll-margin-top: 6rem;
+    padding: 5rem 1rem;
+  }
+
+  .about-header h2 {
+    max-width: 11.5ch;
+    font-size: clamp(2.35rem, 12vw, 3.25rem);
+    letter-spacing: -0.048em;
+  }
+
+  .about-story {
+    gap: 1.25rem;
+  }
+
+  .about-story p {
+    font-size: 1rem;
+    line-height: 1.75;
+  }
+}
