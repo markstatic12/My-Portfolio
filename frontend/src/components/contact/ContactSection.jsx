@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import RoundPanel from '../round/RoundPanel'
 import './contact.css'
 
 // TODO: Replace with real contact links and form endpoint before launch
@@ -73,11 +72,7 @@ export default function ContactSection() {
           </div>
         </div>
 
-        <RoundPanel
-          id="party-invite-card"
-          label="Party invite"
-          extra="Locked on: send an invite or reach out via GitHub or LinkedIn."
-        >
+        <div id="party-invite-card">
           <form className="contact-form" onSubmit={handleSubmit} noValidate>
           <div className="contact-form__field">
             <label className="contact-form__label" htmlFor="invite-name">
@@ -158,7 +153,7 @@ export default function ContactSection() {
             </div>
           )}
           </form>
-        </RoundPanel>
+        </div>
       </div>
     </section>
   )

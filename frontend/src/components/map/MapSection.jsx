@@ -28,6 +28,11 @@ export default function MapSection({
   standardView = false,
   onActiveNavChange,
 }) {
+  const saveData =
+    typeof navigator !== 'undefined' &&
+    Boolean(navigator.connection && navigator.connection.saveData)
+  const useStandardView = standardView || reducedMotion || saveData
+
   const [isMobile, setIsMobile] = useState(() =>
     typeof window !== 'undefined' ? window.matchMedia('(max-width: 768px)').matches : false
   )
@@ -87,6 +92,7 @@ export default function MapSection({
 
   const scrollToProgress = useCallback(
     (progress, behavior = 'smooth') => {
+      if (useStandardView) return
       const { sectionTop, travelDistance } = geomRef.current
       const targetY = sectionTop + clamp(progress, 0, 1) * travelDistance
       window.scrollTo({
@@ -94,7 +100,7 @@ export default function MapSection({
         behavior: reducedMotion ? 'auto' : behavior,
       })
     },
-    [reducedMotion]
+    [reducedMotion, useStandardView]
   )
 
   useEffect(() => {
@@ -104,19 +110,30 @@ export default function MapSection({
       if (episodeSlug) {
         const matchedCard = cards.find((c) => c.kind === 'match' && c.episodeSlug === episodeSlug)
         if (matchedCard) {
-          scrollToProgress(matchedCard.progress, 'auto')
+          if (useStandardView) {
+            document.getElementById(matchedCard.hash.replace('#', ''))?.scrollIntoView({
+              behavior: 'auto',
+            })
+          } else {
+            scrollToProgress(matchedCard.progress, 'auto')
+          }
         }
         setModalState({ kind: 'match', episodeSlug })
         return
       }
 
-      // Close match modal when navigating Back/Forward away from #episode-*
       setModalState((prev) => (prev?.kind === 'match' ? null : prev))
 
       if (!hash || hash === '#home' || hash === '#contact') return
       const matched = cards.find((c) => c.hash === hash)
       if (matched) {
-        scrollToProgress(matched.progress, 'smooth')
+        if (useStandardView) {
+          document.getElementById(matched.hash.replace('#', ''))?.scrollIntoView({
+            behavior: reducedMotion ? 'auto' : 'smooth',
+          })
+        } else {
+          scrollToProgress(matched.progress, 'smooth')
+        }
       }
     }
 
@@ -128,9 +145,10 @@ export default function MapSection({
       window.removeEventListener('hashchange', syncFromHash)
       window.removeEventListener('popstate', syncFromHash)
     }
-  }, [cards, scrollToProgress])
+  }, [cards, reducedMotion, scrollToProgress, useStandardView])
 
   useEffect(() => {
+    if (useStandardView) return undefined
     const section = sectionRef.current
     const stage = stageRef.current
     const worldEl = worldRef.current
@@ -293,7 +311,16 @@ export default function MapSection({
       window.removeEventListener('resize', onResize)
       ro.disconnect()
     }
-  }, [cards, isDebug, onActiveNavChange, reducedMotion, routeSamples, world.heightVh, world.widthVw])
+  }, [
+    cards,
+    isDebug,
+    onActiveNavChange,
+    reducedMotion,
+    routeSamples,
+    useStandardView,
+    world.heightVh,
+    world.widthVw,
+  ])
 
   const handleCardClick = (card, event) => {
     if (!card.hasModal) {
@@ -335,6 +362,80 @@ export default function MapSection({
     setModalState({ kind: 'match', episodeSlug: slug })
   }, [])
 
+  if (useStandardView) {
+    return (
+      <section
+        ref={sectionRef}
+        id="projects"
+        className="map-standard"
+        aria-labelledby="map-section-heading"
+      >
+        <div className="map-standard__inner">
+          <div className="map-standard__header">
+            <p className="map-standard__eyebrow">Route Overview</p>
+            <h2 id="map-section-heading" className="map-standard__title">
+              Explore the Portfolio.
+            </h2>
+          </div>
+
+          {activeTool && (
+            <div className="map-standard__filter" role="status" aria-live="polite">
+              <span>
+                Loadout filter: <strong>{activeTool}</strong>
+              </span>
+              <button
+                type="button"
+                className="map-filter-chip__reset"
+                onClick={() => setActiveTool(null)}
+              >
+                Reset
+              </button>
+            </div>
+          )}
+
+          <div className="map-standard__list">
+            {cards.map((card) => {
+              const isMatch = card.kind === 'match'
+              const matchesTool = activeTool && isMatch && card.stack?.includes(activeTool)
+              const dimmedByFilter = activeTool && isMatch && !matchesTool
+
+              return (
+                <button
+                  key={card.id}
+                  type="button"
+                  id={card.hash.replace('#', '')}
+                  className={`map-card map-card--stacked${
+                    matchesTool ? ' map-card--filter-match' : ''
+                  }${dimmedByFilter ? ' map-card--filter-dim' : ''}`}
+                  aria-haspopup={card.hasModal ? 'dialog' : undefined}
+                  aria-label={
+                    card.hasModal ? `Open details: ${card.title}` : `Jump to ${card.title}`
+                  }
+                  onClick={(event) => handleCardClick(card, event)}
+                >
+                  <span className="map-card__bracket map-card__bracket--tl" aria-hidden="true" />
+                  <span className="map-card__bracket map-card__bracket--br" aria-hidden="true" />
+                  <span className="map-card__tag">{card.tag}</span>
+                  <span className="map-card__title">{card.title}</span>
+                  <span className="map-card__summary">{card.summary}</span>
+                </button>
+              )
+            })}
+          </div>
+        </div>
+
+        <MapModal
+          modalState={modalState}
+          activeTool={activeTool}
+          onSelectTool={setActiveTool}
+          onClose={handleCloseModal}
+          onSelectEpisode={handleSelectEpisodeInModal}
+          reducedMotion={reducedMotion}
+        />
+      </section>
+    )
+  }
+
   return (
     <section
       ref={sectionRef}
@@ -348,7 +449,6 @@ export default function MapSection({
       </h2>
 
       <div ref={stageRef} className="map-travel__stage">
-        {/* Far Parallax Layer (0.6x) */}
         <div
           ref={farRef}
           className="map-travel__far"
@@ -358,7 +458,6 @@ export default function MapSection({
           <BackgroundScene variant="embedded" reducedMotion={reducedMotion} />
         </div>
 
-        {/* World Layer (1.0x): Route + Cards */}
         <div
           ref={worldRef}
           className="map-travel__world"
@@ -415,7 +514,6 @@ export default function MapSection({
           })}
         </div>
 
-        {/* Active Armory Filter Pill */}
         {activeTool && (
           <div className="map-filter-chip" role="status" aria-live="polite">
             <span>
@@ -431,12 +529,10 @@ export default function MapSection({
           </div>
         )}
 
-        {/* Spawn Hint */}
         <p className={`map-travel__hint${hintDismissed ? ' map-travel__hint--hidden' : ''}`}>
           Scroll to travel. Click a card for details.
         </p>
 
-        {/* Minimap Navigation Landmark */}
         <nav ref={minimapRef} className="map-minimap" aria-label="Map navigation">
           <svg
             className="map-minimap__svg"
@@ -474,7 +570,6 @@ export default function MapSection({
           <span ref={minimapDotRef} className="map-minimap__camera" aria-hidden="true" />
         </nav>
 
-        {/* Dev-Only Debug Readout (?debug=1) */}
         {isDebug && debugState && (
           <aside className="map-debug" aria-label="Map debug readout">
             <div>p: {debugState.p}</div>
