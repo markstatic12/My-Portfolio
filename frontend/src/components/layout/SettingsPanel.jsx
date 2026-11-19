@@ -15,7 +15,6 @@ export default function SettingsPanel({
   settings,
   onUpdate,
   onReset,
-  onReplayIntro,
 }) {
   const panelRef = useRef(null)
   const closeBtnRef = useRef(null)
@@ -246,20 +245,6 @@ export default function SettingsPanel({
               }
             />
           </div>
-        </div>
-
-        <div className="settings-panel__group">
-          <p className="settings-panel__group-label">Match intro</p>
-          <button
-            type="button"
-            className="settings-panel__choice"
-            onClick={() => {
-              onClose()
-              onReplayIntro?.()
-            }}
-          >
-            Replay intro
-          </button>
         </div>
 
         <div className="settings-panel__footer">

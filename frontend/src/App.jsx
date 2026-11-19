@@ -1,8 +1,7 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import './App.css'
 import BackgroundScene from './components/background/BackgroundScene'
 import ContactSection from './components/contact/ContactSection'
-import MatchFlowOverlay from './components/intro/MatchFlowOverlay'
 import CrosshairCursor from './components/layout/CrosshairCursor'
 import Navbar from './components/layout/navbar'
 import SectionRail from './components/layout/SectionRail'
@@ -22,28 +21,12 @@ import {
   saveSettings,
 } from './lib/settings'
 
-const MATCH_SEEN_KEY = 'portfolio-match-seen-at'
-const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000
-
-function hasRecentCompletion() {
-  if (typeof window === 'undefined') return false
-  try {
-    const seenAt = Number(window.localStorage.getItem(MATCH_SEEN_KEY) || 0)
-    return Boolean(seenAt && Date.now() - seenAt < SEVEN_DAYS_MS)
-  } catch {
-    return false
-  }
-}
-
 function getSystemMotionReduced() {
   if (typeof window === 'undefined') return false
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
 function App() {
-  const [introOpen, setIntroOpen] = useState(() => !hasRecentCompletion())
-  const [introRunId, setIntroRunId] = useState(0)
-  const [wipingToDashboard, setWipingToDashboard] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [settings, setSettings] = useState(loadSettings)
   const [activeSectionId, setActiveSectionId] = useState('home')
@@ -54,14 +37,8 @@ function App() {
     const path = window.location.pathname
     return path !== '/' && path !== '/index.html'
   })
-  const shellRef = useRef(null)
   const mainRef = useRef(null)
   const settingsTriggerRef = useRef(null)
-
-  useLayoutEffect(() => {
-    const bootEl = document.getElementById('match-boot-frame')
-    if (bootEl) bootEl.remove()
-  }, [])
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -111,73 +88,6 @@ function App() {
     return () => document.removeEventListener('click', handleGlobalClick)
   }, [settings.muted, settings.volume])
 
-  useEffect(() => {
-    const el = shellRef.current
-    if (!el) return
-    if (introOpen) {
-      el.setAttribute('inert', '')
-      el.setAttribute('aria-hidden', 'true')
-    } else {
-      el.removeAttribute('inert')
-      el.removeAttribute('aria-hidden')
-    }
-  }, [introOpen])
-
-  const finishIntro = useCallback(() => {
-    try {
-      window.localStorage.setItem(MATCH_SEEN_KEY, String(Date.now()))
-    } catch {
-      // Ignore storage errors
-    }
-    setIntroOpen(false)
-    requestAnimationFrame(() => {
-      mainRef.current?.focus({ preventScroll: true })
-    })
-  }, [])
-
-  const runDashboardTransition = useCallback(() => {
-    const reduced =
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
-      settings.motion === 'reduced' ||
-      settings.motion === 'off'
-
-    if (reduced) {
-      finishIntro()
-      return
-    }
-    setWipingToDashboard(true)
-    window.setTimeout(() => {
-      if (typeof document !== 'undefined' && 'startViewTransition' in document) {
-        document.startViewTransition(() => {
-          finishIntro()
-        })
-      } else {
-        finishIntro()
-      }
-    }, 330)
-    window.setTimeout(() => {
-      setWipingToDashboard(false)
-    }, 740)
-  }, [finishIntro, settings.motion])
-
-  const handleComplete = useCallback(() => {
-    runDashboardTransition()
-  }, [runDashboardTransition])
-
-  const handleSkip = useCallback(() => {
-    runDashboardTransition()
-  }, [runDashboardTransition])
-
-  const handleReplayIntro = useCallback(() => {
-    try {
-      window.localStorage.removeItem(MATCH_SEEN_KEY)
-    } catch {
-      // Ignore storage errors
-    }
-    setIntroRunId((n) => n + 1)
-    setIntroOpen(true)
-  }, [])
-
   const handleUpdateSettings = useCallback((patch) => {
     setSettings((prev) => saveSettings({ ...prev, ...patch }))
   }, [])
@@ -190,23 +100,7 @@ function App() {
 
   return (
     <>
-      {wipingToDashboard && <div className="match-flow__wipe-curtain" aria-hidden="true" />}
-      <CrosshairCursor
-        enabled={settings.crosshairEnabled && !introOpen}
-        motion={settings.motion}
-      />
-      {introOpen && (
-        <MatchFlowOverlay
-          key={introRunId}
-          isOpen={introOpen}
-          onComplete={handleComplete}
-          onSkip={handleSkip}
-          muted={settings.muted}
-          volume={settings.volume}
-          onToggleMute={() => handleUpdateSettings({ muted: !settings.muted })}
-          motionSetting={settings.motion}
-        />
-      )}
+      <CrosshairCursor enabled={settings.crosshairEnabled} motion={settings.motion} />
       <SettingsPanel
         isOpen={settingsOpen}
         onClose={() => setSettingsOpen(false)}
@@ -214,16 +108,15 @@ function App() {
         settings={settings}
         onUpdate={handleUpdateSettings}
         onReset={handleResetSettings}
-        onReplayIntro={handleReplayIntro}
       />
 
       <BackgroundScene
         variant="fixed"
         reducedMotion={reducedMotion}
-        interactive={!reducedMotion && !introOpen}
+        interactive={!reducedMotion}
       />
 
-      <div ref={shellRef} className="app-content-frame">
+      <div className="app-content-frame">
         <a className="skip-link" href="#main-content">
           Skip to content
         </a>
