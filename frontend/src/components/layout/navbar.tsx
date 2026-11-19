@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
-import { Menu, SlidersHorizontal, X } from 'lucide-react'
+import { SlidersHorizontal } from 'lucide-react'
 import { PORTFOLIO_SECTIONS } from '../../data/sectionsMeta'
 import './navbar.css'
 
@@ -16,46 +15,20 @@ export default function Navbar({
   settingsTriggerRef,
   activeSectionId = 'home',
 }: NavbarProps) {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const menuBtnRef = useRef<HTMLButtonElement>(null)
-
-  useEffect(() => {
-    if (!mobileMenuOpen) return undefined
-    const handleKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setMobileMenuOpen(false)
-        menuBtnRef.current?.focus()
-      }
-    }
-    document.addEventListener('keydown', handleKey)
-    return () => document.removeEventListener('keydown', handleKey)
-  }, [mobileMenuOpen])
-
   const activeMeta =
     PORTFOLIO_SECTIONS.find((sec) => sec.id === activeSectionId) ?? PORTFOLIO_SECTIONS[0]
 
   return (
-    <nav className="navbar" aria-label="Primary navigation">
+    <header className="navbar" aria-label="Site header">
       <div className="navbar__inner">
         <a className="navbar__brand" href="#home" aria-label="Mark Camoro home">
           MC<span>.</span>
         </a>
 
-        <div className="navbar__links" aria-label="Portfolio sections">
-          {PORTFOLIO_SECTIONS.map((item) => {
-            const isActive = item.id === activeSectionId
-            return (
-              <a
-                className={`navbar__link${isActive ? ' navbar__link--active' : ''}`}
-                href={`#${item.id}`}
-                aria-current={isActive ? 'page' : undefined}
-                key={item.id}
-              >
-                {item.label}
-              </a>
-            )
-          })}
-        </div>
+        <p className="navbar__current" aria-live="polite">
+          <span className="navbar__current-diamond" aria-hidden="true" />
+          <span>{activeMeta.label}</span>
+        </p>
 
         <div className="navbar__actions">
           <span className="navbar__counter" aria-hidden="true">
@@ -74,55 +47,8 @@ export default function Navbar({
             <SlidersHorizontal size={15} aria-hidden="true" />
             <span>Settings</span>
           </button>
-
-          <button
-            ref={menuBtnRef}
-            className="navbar__menu-btn"
-            type="button"
-            onClick={() => setMobileMenuOpen((prev) => !prev)}
-            aria-expanded={mobileMenuOpen}
-            aria-controls="mobile-nav-panel"
-            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          >
-            {mobileMenuOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
-          </button>
-
-          <a className="navbar__cta" href="#contact">
-            Let&apos;s Talk
-          </a>
         </div>
       </div>
-
-      {mobileMenuOpen && (
-        <div id="mobile-nav-panel" className="navbar__mobile-drawer" aria-label="Mobile navigation">
-          <div className="navbar__mobile-links">
-            {PORTFOLIO_SECTIONS.map((item) => (
-              <a
-                key={item.id}
-                href={`#${item.id}`}
-                className={`navbar__mobile-link${
-                  item.id === activeSectionId ? ' navbar__mobile-link--active' : ''
-                }`}
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                {item.num} · {item.label}
-              </a>
-            ))}
-          </div>
-          <div className="navbar__mobile-controls">
-            <button
-              type="button"
-              className="navbar__mobile-action"
-              onClick={() => {
-                setMobileMenuOpen(false)
-                onToggleSettings?.()
-              }}
-            >
-              Settings
-            </button>
-          </div>
-        </div>
-      )}
-    </nav>
+    </header>
   )
 }
