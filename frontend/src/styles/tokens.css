@@ -6,39 +6,39 @@
 :root {
   color-scheme: dark;
 
-  /* Core Palette — Obsidian Studio */
-  --bg: #090b10;
+  /* Core Palette — Deep Navy + GradientASCII (#1e3fd8 / #f6f8ff / #a5d8ff / #38bdf8) */
+  --bg: #070d1f;
   --site-bg: var(--bg);
-  --panel: #11151e;
-  --panel-elevated: #171c28;
-  --panel-glass: rgba(17, 21, 30, 0.72);
-  --panel-nav: rgba(9, 11, 16, 0.62);
+  --panel: #0d1734;
+  --panel-elevated: #122046;
+  --panel-glass: rgba(13, 23, 52, 0.78);
+  --panel-nav: rgba(7, 13, 31, 0.72);
 
   /* Lines & Borders */
-  --line: rgba(244, 246, 251, 0.1);
-  --line-subtle: rgba(244, 246, 251, 0.06);
-  --line-strong: rgba(244, 246, 251, 0.2);
-  --line-signal: rgba(99, 102, 241, 0.52);
-  --line-cool: rgba(34, 211, 238, 0.42);
+  --line: rgba(165, 216, 255, 0.16);
+  --line-subtle: rgba(165, 216, 255, 0.08);
+  --line-strong: rgba(165, 216, 255, 0.28);
+  --line-signal: rgba(30, 63, 216, 0.6);
+  --line-cool: rgba(56, 189, 248, 0.45);
 
   /* Text */
-  --text: #f4f6fb;
-  --muted: #98a2b3;
-  --text-dim: rgba(244, 246, 251, 0.64);
+  --text: #f6f8ff;
+  --muted: #a5d8ff;
+  --text-dim: rgba(246, 248, 255, 0.72);
 
-  /* Accents (Electric Indigo + Cyan + Emerald) */
-  --signal: #6366f1;
-  --signal-hover: #818cf8;
-  --signal-ink: #ffffff;
-  --cool: #22d3ee;
-  --status: #10b981;
-  --recon: #f4f6fb;
-  --recon-ink: #090b10;
+  /* Accents */
+  --signal: #1e3fd8;
+  --signal-hover: #2f52eb;
+  --signal-ink: #f6f8ff;
+  --cool: #38bdf8;
+  --status: #38bdf8;
+  --recon: #f6f8ff;
+  --recon-ink: #070d1f;
 
   /* Effects & Textures */
-  --grid-line: rgba(244, 246, 251, 0.04);
-  --shadow-panel: rgba(3, 5, 10, 0.55);
-  --focus-ring: #22d3ee;
+  --grid-line: rgba(165, 216, 255, 0.06);
+  --shadow-panel: rgba(3, 7, 18, 0.6);
+  --focus-ring: #38bdf8;
 
   /* Typography */
   --font-display: 'Geist', system-ui, -apple-system, sans-serif;

@@ -4,11 +4,9 @@
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 68% 45% at 50% 8%, rgba(99, 102, 241, 0.14) 0%, transparent 72%),
-    radial-gradient(ellipse 50% 40% at 82% 72%, rgba(34, 211, 238, 0.07) 0%, transparent 65%),
-    radial-gradient(rgba(244, 246, 251, 0.08) 1px, transparent 1px),
+    radial-gradient(ellipse 72% 48% at 50% 6%, rgba(30, 63, 216, 0.2) 0%, transparent 72%),
+    radial-gradient(ellipse 52% 42% at 82% 76%, rgba(56, 189, 248, 0.08) 0%, transparent 65%),
     var(--bg);
-  background-size: 100% 100%, 100% 100%, 28px 28px, 100% 100%;
 }
 
 .app-content-frame {

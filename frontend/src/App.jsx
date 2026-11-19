@@ -85,7 +85,7 @@ function App() {
             />
           ) : (
             <>
-              <HeroSimple />
+              <HeroSimple reducedMotion={reducedMotion} />
               <AboutSimple />
               <SkillsSimple activeTool={activeTool} onSelectTool={setActiveTool} />
               <ProjectsSimple

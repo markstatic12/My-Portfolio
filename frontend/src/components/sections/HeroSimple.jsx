@@ -1,9 +1,53 @@
+import { useEffect, useState } from 'react'
 import { ArrowDown } from 'lucide-react'
+import GradientASCII from '../GradientASCII'
 import './hero-simple.css'
 
-export default function HeroSimple() {
+const ASCII_COLORS = ['#1e3fd8', '#f6f8ff', '#a5d8ff', '#38bdf8']
+
+export default function HeroSimple({ reducedMotion = false }) {
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 768px)').matches : false
+  )
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 768px)')
+    const onChange = () => setIsMobile(mq.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+
   return (
     <section className="hero-simple" id="home" aria-labelledby="hero-simple-title">
+      <div className="hero-simple__bg" aria-hidden="true">
+        <div className="hero-simple__ascii-wrap">
+          <GradientASCII
+            colors={ASCII_COLORS}
+            shape="horizon"
+            characters=" =+xX0S8#@"
+            cellSize={isMobile ? 22 : 18}
+            density={isMobile ? 0.6 : 0.8}
+            glyphOpacity={0.85}
+            glow={0.2}
+            depthOfField={0}
+            flicker={reducedMotion ? 0 : 0.2}
+            softness={0.5}
+            scale={1}
+            flow={reducedMotion ? 0 : 0.5}
+            speed={1}
+            gradientOpacity={0.9}
+            grain={0.08}
+            variation={0}
+            mouseInteraction={!reducedMotion}
+            scrambleRadius={0.1}
+            clickEffect="wave"
+            intro={!reducedMotion}
+            lightMode={false}
+          />
+        </div>
+        <div className="hero-simple__scrim" />
+      </div>
+
       <div className="hero-simple__inner">
         <a className="hero-simple__status" href="#contact">
           <span className="hero-simple__status-dot" aria-hidden="true" />
