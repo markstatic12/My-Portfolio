@@ -54,7 +54,7 @@
 }
 
 .hero-simple__title-accent {
-  color: var(--signal);
+  color: var(--cool);
 }
 
 .hero-simple__terminal {
@@ -66,7 +66,7 @@
 }
 
 .hero-simple__prompt {
-  color: var(--signal);
+  color: var(--text);
   font-weight: 700;
 }
 
@@ -93,22 +93,22 @@
   justify-content: center;
   min-height: 46px;
   padding: 0 26px;
-  background: var(--signal);
+  border-radius: 8px;
+  background: var(--cool);
   color: var(--signal-ink);
-  clip-path: var(--clip-angle-sm);
   font-family: var(--font-display);
   font-size: 1.05rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   text-decoration: none;
   transition:
-    background-color var(--dur-fast) var(--ease-out),
+    opacity var(--dur-fast) var(--ease-out),
     transform var(--dur-fast) var(--ease-out);
 }
 
 .hero-simple__cta:hover {
-  background: var(--signal-hover);
+  opacity: 0.92;
   transform: translateY(-1px);
 }
 
@@ -119,13 +119,13 @@
   min-height: 46px;
   padding: 0 22px;
   border: 1px solid var(--line-strong);
+  border-radius: 8px;
   background: rgba(23, 33, 43, 0.72);
   color: var(--text);
-  clip-path: var(--clip-angle-sm);
   font-family: var(--font-display);
   font-size: 1rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   text-decoration: none;
   transition:
@@ -145,8 +145,8 @@
   margin-top: 0.35rem;
   padding: 5px 14px;
   border: 1px solid var(--line);
+  border-radius: 999px;
   background: rgba(15, 25, 35, 0.72);
-  clip-path: var(--clip-angle-sm);
   color: var(--muted);
   font-family: var(--font-mono);
   font-size: 0.74rem;
@@ -163,6 +163,7 @@
 .hero-simple__status-dot {
   width: 6px;
   height: 6px;
+  border-radius: 50%;
   background: var(--cool);
 }
 
@@ -176,8 +177,8 @@
   gap: 8px;
   padding: 8px 18px;
   border: 1px solid var(--line);
+  border-radius: 999px;
   background: rgba(15, 25, 35, 0.78);
-  clip-path: var(--clip-angle-sm);
   color: var(--muted);
   font-family: var(--font-mono);
   font-size: 0.72rem;

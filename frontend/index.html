@@ -5,85 +5,25 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0F1923" />
-    <title>Mark Anton Camoro (Avezero) — Frontend Developer &amp; UI/UX Designer</title>
+    <title>Mark Anton Camoro — Frontend Developer &amp; UI/UX Designer</title>
     <meta
       name="description"
-      content="Portfolio of Mark Anton Ledesma Camoro (Avezero), 4th-year IT student at CIT-U specializing in frontend development and UI/UX design."
+      content="Portfolio of Mark Anton Ledesma Camoro, 4th-year IT student at CIT-U specializing in frontend development and UI/UX design."
     />
     <meta
       property="og:title"
-      content="Mark Anton Camoro (Avezero) — Frontend Developer &amp; UI/UX Designer"
+      content="Mark Anton Camoro — Frontend Developer &amp; UI/UX Designer"
     />
     <meta
       property="og:description"
-      content="Frontend-focused developer and UI/UX designer building tactical, purposeful web interfaces."
+      content="Frontend-focused developer and UI/UX designer building clean, purposeful web interfaces."
     />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="/images/me-in-black.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preload" as="image" href="/images/me-in-black.jpg" fetchpriority="high" />
-    <link rel="preload" as="audio" href="/audio/match-found.mp3" />
-    <style>
-      #match-boot-frame {
-        position: fixed;
-        inset: 0;
-        z-index: 90;
-        display: grid;
-        place-items: center;
-        background: #0f1923;
-        color: #ece8e1;
-        font-family: system-ui, sans-serif;
-      }
-      #match-boot-frame .match-boot__card {
-        display: grid;
-        place-items: center;
-        gap: 8px;
-        padding: 24px 40px;
-        border: 1px solid rgba(255, 70, 85, 0.55);
-        background: #17212b;
-        text-align: center;
-      }
-      #match-boot-frame .match-boot__map {
-        color: #3fd1c4;
-        font-size: 0.95rem;
-        font-weight: 700;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-      }
-      #match-boot-frame .match-boot__label {
-        font-size: clamp(1.75rem, 5vw, 3rem);
-        font-weight: 800;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-      }
-      #match-boot-frame[hidden] {
-        display: none;
-      }
-    </style>
-    <noscript>
-      <style>
-        #match-boot-frame {
-          display: none !important;
-        }
-      </style>
-    </noscript>
   </head>
   <body>
-    <div id="match-boot-frame" aria-hidden="true">
-      <div class="match-boot__card">
-        <span class="match-boot__map">CIT-U — Cebu City</span>
-        <div class="match-boot__label">Match Found</div>
-      </div>
-    </div>
-    <script>
-      try {
-        var seen = Number(localStorage.getItem('portfolio-match-seen-at') || 0);
-        if (seen && Date.now() - seen < 7 * 24 * 60 * 60 * 1000) {
-          var el = document.getElementById('match-boot-frame');
-          if (el) el.setAttribute('hidden', '');
-        }
-      } catch (e) {}
-    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

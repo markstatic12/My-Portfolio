@@ -18,7 +18,7 @@
   padding: 1.4rem;
   background: rgba(23, 33, 43, 0.88);
   border: 1px solid var(--line);
-  clip-path: var(--clip-angle-md);
+  border-radius: 12px;
   transition: border-color var(--dur-fast) var(--ease-out);
 }
 
@@ -54,6 +54,7 @@
 .simple-pill {
   padding: 5px 11px;
   border: 1px solid var(--line);
+  border-radius: 6px;
   font-family: var(--font-mono);
   font-size: 0.76rem;
 }
@@ -75,8 +76,8 @@
 }
 
 .simple-pill--active {
-  background: var(--signal);
-  border-color: var(--signal);
+  background: var(--cool);
+  border-color: var(--cool);
   color: var(--signal-ink);
   font-weight: 700;
 }
@@ -89,8 +90,8 @@
   padding: 8px 14px;
   margin-bottom: 1.25rem;
   border: 1px solid var(--line-strong);
+  border-radius: 8px;
   background: rgba(15, 25, 35, 0.88);
-  clip-path: var(--clip-angle-sm);
   font-family: var(--font-mono);
   font-size: 0.8rem;
   color: var(--text);
@@ -102,9 +103,10 @@
 
 .simple-filter-bar__reset {
   padding: 3px 10px;
-  border: 1px solid var(--signal);
+  border: 1px solid var(--cool);
+  border-radius: 6px;
   background: transparent;
-  color: var(--signal);
+  color: var(--cool);
   font-family: var(--font-mono);
   font-size: 0.72rem;
   text-transform: uppercase;
@@ -131,8 +133,9 @@
 
 .simple-project__draft {
   padding: 2px 8px;
-  border: 1px solid var(--line-signal);
-  color: var(--signal);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--muted);
   font-family: var(--font-mono);
   font-size: 0.68rem;
   text-transform: uppercase;
@@ -150,9 +153,9 @@
   min-height: 42px;
   padding: 0 18px;
   border: 0;
-  background: var(--signal);
+  border-radius: 8px;
+  background: var(--cool);
   color: var(--signal-ink);
-  clip-path: var(--clip-angle-sm);
   font-family: var(--font-display);
   font-size: 0.98rem;
   font-weight: 700;
@@ -162,7 +165,7 @@
 }
 
 .simple-project__cta:hover {
-  background: var(--signal-hover);
+  opacity: 0.92;
 }
 
 @media (max-width: 960px) {

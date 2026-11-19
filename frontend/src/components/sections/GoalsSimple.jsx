@@ -12,9 +12,9 @@ export default function GoalsSimple() {
     <section className="section-block" id="goals" aria-labelledby="goals-simple-title">
       <div className="section-block__inner">
         <header className="section-block__header">
-          <p className="section-block__eyebrow">05 / Contracts</p>
+          <p className="section-block__eyebrow">05 / Goals</p>
           <h2 id="goals-simple-title" className="section-block__title">
-            Active Goals
+            Current Focus
           </h2>
         </header>
 
