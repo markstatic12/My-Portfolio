@@ -24,8 +24,8 @@ export default function HeroSimple() {
         </p>
 
         <p className="hero-simple__subcopy">
-          4th-year IT student at CIT-U. Building intentional web interfaces from Figma wireframe to
-          Spring Boot API.
+          4th-year IT student at CIT-U (Avezero). Building intentional web interfaces from Figma
+          wireframe to Spring Boot API.
         </p>
 
         <div className="hero-simple__actions">

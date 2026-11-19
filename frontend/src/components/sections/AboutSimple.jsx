@@ -1,7 +1,8 @@
 import { aboutStory } from '../../data/aboutContent'
+import { agentProfile } from '../../data/agentContent'
 import './about-simple.css'
 
-const STORY_LABELS = ['01 / Approach', '02 / Craft', '03 / Focus']
+const STORY_LABELS = ['01 // Approach', '02 // Craft', '03 // Focus']
 
 export default function AboutSimple() {
   return (
@@ -19,8 +20,8 @@ export default function AboutSimple() {
             <div className="about-simple__media">
               <img
                 className="about-simple__img"
-                src="/images/me-in-black.jpg"
-                alt="Portrait of Mark Anton Ledesma Camoro"
+                src={agentProfile.portraitUrl}
+                alt={`Portrait of ${agentProfile.name}`}
                 width={1538}
                 height={2047}
                 fetchPriority="high"
@@ -28,8 +29,10 @@ export default function AboutSimple() {
               />
             </div>
             <figcaption className="about-simple__caption">
-              <p className="about-simple__name">Mark Anton Ledesma Camoro</p>
-              <p className="about-simple__loc">CIT-U — Cebu City</p>
+              <p className="about-simple__name">{agentProfile.name}</p>
+              <p className="about-simple__loc">
+                {agentProfile.mapName} — {agentProfile.mapSubtitle}
+              </p>
             </figcaption>
           </figure>
 

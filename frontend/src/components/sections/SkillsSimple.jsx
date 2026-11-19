@@ -18,9 +18,9 @@ export default function SkillsSimple({ activeTool = null, onSelectTool }) {
     <section className="section-block" id="skills" aria-labelledby="skills-simple-title">
       <div className="section-block__inner">
         <header className="section-block__header">
-          <p className="section-block__eyebrow">03 / Skills</p>
+          <p className="section-block__eyebrow">03 / Armory</p>
           <h2 id="skills-simple-title" className="section-block__title">
-            Tools &amp; Stack
+            Loadout &amp; Stack
           </h2>
           <p className="section-block__lead">
             Select any highlighted tool to filter Projects below.

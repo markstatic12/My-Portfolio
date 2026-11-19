@@ -1,0 +1,111 @@
+.about-section {
+  position: relative;
+  isolation: isolate;
+  scroll-margin-top: 8rem;
+  padding: var(--space-section-y) var(--space-section-x);
+  background-color: transparent;
+  color: var(--text);
+  overflow: hidden;
+}
+
+.about-section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: linear-gradient(to bottom, transparent, black 12%, black 82%, transparent);
+}
+
+.about-section__inner {
+  width: min(100%, var(--container-max));
+  margin: 0 auto;
+}
+
+.about-section__intro-grid {
+  display: grid;
+  grid-template-columns: minmax(16rem, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(3rem, 6vw, 6rem);
+  align-items: start;
+}
+
+.about-header {
+  max-width: 30rem;
+}
+
+.about-eyebrow {
+  margin: 0 0 0.85rem;
+  color: var(--signal);
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.about-header h2 {
+  margin: 0;
+  max-width: 12ch;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: var(--text-h2);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+.about-header h2 span {
+  display: block;
+  color: var(--muted);
+}
+
+.about-intro {
+  max-width: 28rem;
+  margin: 1.25rem 0 0;
+  color: var(--muted);
+  font-size: var(--text-body);
+  line-height: 1.65;
+}
+
+.about-section__content {
+  max-width: 65ch;
+  min-width: 0;
+}
+
+.about-story {
+  display: grid;
+  gap: 1.4rem;
+}
+
+.about-story p {
+  margin: 0;
+  color: var(--text);
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
+@media (max-width: 980px) {
+  .about-section {
+    padding: 5rem 1.25rem;
+  }
+
+  .about-section__intro-grid {
+    grid-template-columns: 1fr;
+    gap: 2.25rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .about-section {
+    scroll-margin-top: 6rem;
+    padding: 4.5rem 1rem;
+  }
+
+  .about-header h2 {
+    font-size: clamp(2rem, 10vw, 2.85rem);
+  }
+}

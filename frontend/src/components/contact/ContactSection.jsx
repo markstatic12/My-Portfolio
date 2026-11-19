@@ -45,7 +45,7 @@ export default function ContactSection() {
     <section className="contact-section" id="contact" aria-labelledby="contact-title">
       <div className="contact-section__inner">
         <div>
-          <p className="contact-section__label">06 / Contact</p>
+          <p className="contact-section__label">06 / Contact — Party invite</p>
           <h2 id="contact-title" className="contact-section__title">
             Start a conversation.
           </h2>

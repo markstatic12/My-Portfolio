@@ -1,0 +1,243 @@
+.hero-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(320px, 0.72fr);
+  align-items: center;
+  gap: clamp(44px, 6vw, 96px);
+  width: min(100% - 40px, var(--container-max));
+  min-height: inherit;
+  margin: 0 auto;
+  padding: 116px 0 56px;
+}
+
+.hero-section__copy {
+  max-width: 640px;
+}
+
+.hero-badge {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  min-height: 38px;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  color: var(--text);
+  background: var(--panel);
+  font-size: 0.88rem;
+  font-weight: 500;
+  clip-path: var(--clip-angle-sm);
+}
+
+.hero-badge__pulse {
+  width: 8px;
+  height: 8px;
+  background: var(--signal);
+}
+
+.hero-badge__separator {
+  width: 1px;
+  height: 14px;
+  background: var(--line-strong);
+}
+
+.hero-badge__status {
+  color: var(--cool);
+  font-weight: 600;
+  text-decoration: none;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.hero-badge__status:hover {
+  color: var(--text);
+}
+
+.hero-badge__status:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.hero-section h1,
+.hero-heading {
+  max-width: 16ch;
+  margin: 26px 0 0;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: var(--text-hero);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+.hero-heading__secondary {
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.hero-section__description {
+  max-width: 62ch;
+  margin: 22px 0 0;
+  color: var(--muted);
+  font-size: var(--text-lead);
+  line-height: 1.65;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 30px;
+}
+
+.hero-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 24px;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  clip-path: var(--clip-angle-sm);
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+
+.hero-button:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.hero-button--primary {
+  border: 1px solid var(--signal);
+  background: var(--signal);
+  color: var(--signal-ink);
+}
+
+.hero-button--primary:hover {
+  background: var(--signal-hover);
+}
+
+.hero-button--secondary {
+  border: 1px solid var(--line-strong);
+  background: var(--panel);
+  color: var(--text);
+}
+
+.hero-button--secondary:hover {
+  border-color: var(--cool);
+}
+
+.hero-section__stack {
+  margin-top: 32px;
+}
+
+.hero-section__stack > p {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.hero-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hero-skill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 0.86rem;
+  font-weight: 500;
+  white-space: nowrap;
+  clip-path: var(--clip-angle-sm);
+}
+
+.hero-section__preview {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  perspective: 1400px;
+}
+
+.hero-profile-card-area {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  max-width: 400px;
+  margin-left: auto;
+}
+
+.hero-profile-card-shell {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+@media (max-width: 1120px) {
+  .hero-section {
+    grid-template-columns: 1fr;
+    align-content: center;
+    padding-top: 112px;
+  }
+
+  .hero-section__copy,
+  .hero-section h1,
+  .hero-heading,
+  .hero-section__description {
+    max-width: 760px;
+  }
+
+  .hero-section__preview {
+    justify-content: flex-start;
+  }
+
+  .hero-profile-card-area {
+    margin-right: auto;
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero-section {
+    width: min(100% - 28px, var(--container-max));
+    gap: 32px;
+    padding: 96px 0 42px;
+  }
+
+  .hero-badge {
+    max-width: 100%;
+    gap: 6px 8px;
+    font-size: 0.82rem;
+  }
+
+  .hero-badge__separator {
+    display: none;
+  }
+
+  .hero-section h1,
+  .hero-heading {
+    margin-top: 20px;
+    font-size: clamp(2.15rem, 10vw, 3.1rem);
+  }
+
+  .hero-button {
+    flex: 1 1 100%;
+  }
+
+  .hero-profile-card-area {
+    max-width: 340px;
+    margin: 0 auto;
+  }
+}

@@ -19,7 +19,7 @@
 }
 
 .navbar__brand,
-.navbar__cta {
+.navbar__settings {
   pointer-events: auto;
 }
 
@@ -34,7 +34,7 @@
 }
 
 .navbar__brand span {
-  color: var(--cool);
+  color: var(--signal);
 }
 
 .navbar__current {
@@ -51,18 +51,18 @@
   text-transform: uppercase;
 }
 
-.navbar__current-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--cool);
+.navbar__current-diamond {
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--cool);
+  transform: rotate(45deg);
 }
 
 .navbar__actions {
   justify-self: end;
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
 }
 
 .navbar__counter {
@@ -76,39 +76,47 @@
   color: var(--text);
 }
 
-.navbar__cta {
+.navbar__settings {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 34px;
-  padding: 0 14px;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 12px;
   border: 1px solid var(--line);
-  border-radius: 8px;
   background: rgba(15, 25, 35, 0.72);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  color: var(--text);
+  color: var(--muted);
   font-family: var(--font-mono);
   font-size: 0.74rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  text-decoration: none;
-  transition: border-color var(--dur-fast) var(--ease-out);
+  cursor: pointer;
+  clip-path: var(--clip-angle-sm);
+  transition:
+    color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
 }
 
-.navbar__cta:hover,
-.navbar__cta:focus-visible {
+.navbar__settings:hover,
+.navbar__settings:focus-visible {
+  color: var(--text);
   border-color: var(--cool);
 }
 
-.navbar__cta:focus-visible,
+.navbar__settings:focus-visible,
 .navbar__brand:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
 }
 
-@media (max-width: 540px) {
-  .navbar__cta {
+@media (max-width: 600px) {
+  .navbar__settings span {
     display: none;
+  }
+
+  .navbar__settings {
+    padding: 0 10px;
   }
 }

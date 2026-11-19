@@ -1,11 +1,20 @@
+import { SlidersHorizontal } from 'lucide-react'
 import { PORTFOLIO_SECTIONS } from '../../data/sectionsMeta'
 import './navbar.css'
 
 type NavbarProps = {
+  settingsOpen?: boolean
+  onToggleSettings?: () => void
+  settingsTriggerRef?: React.RefObject<HTMLButtonElement | null>
   activeSectionId?: string
 }
 
-export default function Navbar({ activeSectionId = 'home' }: NavbarProps) {
+export default function Navbar({
+  settingsOpen = false,
+  onToggleSettings,
+  settingsTriggerRef,
+  activeSectionId = 'home',
+}: NavbarProps) {
   const activeMeta =
     PORTFOLIO_SECTIONS.find((sec) => sec.id === activeSectionId) ?? PORTFOLIO_SECTIONS[0]
 
@@ -17,7 +26,7 @@ export default function Navbar({ activeSectionId = 'home' }: NavbarProps) {
         </a>
 
         <p className="navbar__current" aria-live="polite">
-          <span className="navbar__current-dot" aria-hidden="true" />
+          <span className="navbar__current-diamond" aria-hidden="true" />
           <span>{activeMeta.label}</span>
         </p>
 
@@ -25,9 +34,19 @@ export default function Navbar({ activeSectionId = 'home' }: NavbarProps) {
           <span className="navbar__counter" aria-hidden="true">
             <strong>{activeMeta.num}</strong> / 0{PORTFOLIO_SECTIONS.length}
           </span>
-          <a className="navbar__cta" href="#contact">
-            Contact
-          </a>
+
+          <button
+            ref={settingsTriggerRef}
+            className="navbar__settings"
+            type="button"
+            onClick={onToggleSettings}
+            aria-expanded={settingsOpen}
+            aria-controls="portfolio-settings-panel"
+            aria-label="Open site settings"
+          >
+            <SlidersHorizontal size={15} aria-hidden="true" />
+            <span>Settings</span>
+          </button>
         </div>
       </div>
     </header>

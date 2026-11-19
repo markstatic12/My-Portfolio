@@ -43,8 +43,8 @@
   height: 9px;
   margin-right: 7px;
   border: 1px solid var(--line-strong);
-  border-radius: 50%;
   background: var(--bg);
+  transform: rotate(45deg);
   transition:
     transform var(--dur-fast) var(--ease-out),
     border-color var(--dur-fast) var(--ease-out),
@@ -55,14 +55,14 @@
 .section-rail__link:hover .section-rail__node,
 .section-rail__link:focus-visible .section-rail__node {
   border-color: var(--cool);
-  transform: scale(1.2);
+  transform: rotate(45deg) scale(1.2);
 }
 
 .section-rail__link--active .section-rail__node {
   border-color: var(--cool);
   background: var(--cool);
   box-shadow: 0 0 0 4px rgba(63, 209, 196, 0.16);
-  transform: scale(1.25);
+  transform: rotate(45deg) scale(1.25);
 }
 
 .section-rail__tooltip {
@@ -70,8 +70,8 @@
   right: 32px;
   padding: 4px 10px;
   border: 1px solid var(--line);
-  border-radius: 6px;
   background: rgba(15, 25, 35, 0.94);
+  clip-path: var(--clip-angle-sm);
   color: var(--text);
   font-family: var(--font-mono);
   font-size: 0.7rem;
