@@ -35,6 +35,14 @@ export default function MatchFlowOverlay({
     if (bootEl) bootEl.remove()
   }, [])
 
+  useEffect(() => {
+    if (!isOpen) return undefined
+    document.documentElement.style.overflow = 'hidden'
+    return () => {
+      document.documentElement.style.overflow = ''
+    }
+  }, [isOpen])
+
   const tryPlayVoice = useCallback(() => {
     if (muted || phaseRef.current !== 'match-found') return
     const playedSynth = playMatchFoundCue({ muted, volume })

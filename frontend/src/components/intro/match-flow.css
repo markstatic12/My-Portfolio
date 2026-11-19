@@ -4,10 +4,12 @@
   z-index: 85;
   display: grid;
   place-items: center;
+  height: 100vh;
+  height: 100svh;
   padding: clamp(14px, 2.5vw, 28px);
   background: var(--bg);
   color: var(--text);
-  overflow-y: auto;
+  overflow: hidden;
   transition: opacity var(--dur-base) var(--ease-out);
 }
 
@@ -196,7 +198,7 @@
   align-items: center;
   justify-content: center;
   width: 168px;
-  height: 296px;
+  height: min(370px, 50svh);
   border: 1px solid var(--line);
   background: rgba(18, 28, 38, 0.92);
   color: var(--muted);
@@ -209,13 +211,13 @@
 }
 
 .mystery-card--outer {
-  height: 266px;
+  height: min(334px, 45svh);
   z-index: 1;
   opacity: 0.72;
 }
 
 .mystery-card--inner {
-  height: 286px;
+  height: min(358px, 48svh);
   z-index: 2;
   opacity: 0.88;
 }
@@ -294,7 +296,7 @@
   display: flex;
   flex-direction: column;
   width: 244px;
-  height: 344px;
+  height: min(440px, 60svh);
   padding: 0;
   border: 0;
   background: var(--panel);
@@ -334,7 +336,7 @@
   display: grid;
   place-items: center;
   width: 100%;
-  height: 192px;
+  height: min(260px, 34svh);
   overflow: hidden;
   background: var(--bg);
 }
@@ -704,17 +706,17 @@
 
 @media (max-width: 640px) {
   .match-flow {
-    align-items: start;
-    padding: 64px 12px 24px;
+    align-items: center;
+    padding: 56px 12px 20px;
   }
 
   .mystery-card {
     width: 58px;
-    height: 210px;
+    height: min(290px, 44svh);
   }
 
   .mystery-card--outer {
-    height: 185px;
+    height: min(260px, 40svh);
   }
 
   .mystery-card--left-outer {
@@ -734,12 +736,12 @@
   }
 
   .center-card {
-    width: 196px;
-    height: 296px;
+    width: 210px;
+    height: min(360px, 56svh);
   }
 
   .center-card__portrait-wrap {
-    height: 150px;
+    height: min(195px, 30svh);
   }
 
   .skills-dock__row--main {
