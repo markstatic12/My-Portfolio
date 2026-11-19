@@ -5,11 +5,12 @@ export default function HeroSimple() {
   return (
     <section className="hero-simple" id="home" aria-labelledby="hero-simple-title">
       <div className="hero-simple__inner">
-        <p className="hero-simple__eyebrow">
-          <span className="hero-simple__rule" aria-hidden="true" />
-          <span>Frontend Developer &amp; UI/UX Designer</span>
-          <span className="hero-simple__rule" aria-hidden="true" />
-        </p>
+        <a className="hero-simple__status" href="#contact">
+          <span className="hero-simple__status-dot" aria-hidden="true" />
+          <span>Available for Internship</span>
+        </a>
+
+        <p className="hero-simple__eyebrow">Frontend Developer &amp; UI/UX Designer</p>
 
         <h1 id="hero-simple-title" className="hero-simple__title">
           Mark Anton
@@ -24,8 +25,8 @@ export default function HeroSimple() {
         </p>
 
         <p className="hero-simple__subcopy">
-          4th-year IT student at CIT-U (Avezero). Building intentional web interfaces from Figma
-          wireframe to Spring Boot API.
+          4th-year IT student at CIT-U crafting responsive React interfaces, design systems, and
+          Spring Boot APIs.
         </p>
 
         <div className="hero-simple__actions">
@@ -33,14 +34,9 @@ export default function HeroSimple() {
             Start a conversation
           </a>
           <a className="hero-simple__secondary" href="#projects">
-            View projects
+            Explore projects
           </a>
         </div>
-
-        <a className="hero-simple__status" href="#contact">
-          <span className="hero-simple__status-dot" aria-hidden="true" />
-          <span>Available for Internship</span>
-        </a>
       </div>
 
       <a className="hero-simple__scroll" href="#about" aria-label="Scroll to About section">

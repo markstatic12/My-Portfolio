@@ -89,11 +89,11 @@ export default function ProjectsSimple({
         <header className="section-block__header">
           <p className="section-block__eyebrow">04 / Projects</p>
           <h2 id="projects-simple-title" className="section-block__title">
-            Match History &amp; Recon
+            Selected Work
           </h2>
           <p className="section-block__lead">
-            Open any build to inspect its architecture decisions, outcomes, and interactive Recon
-            blueprint scan.
+            Open any case study to inspect its architecture decisions, outcomes, and interactive
+            blueprint view.
           </p>
         </header>
 
@@ -145,7 +145,7 @@ export default function ProjectsSimple({
                     onClick={() => openEpisode(ep.slug)}
                   >
                     <Crosshair size={15} aria-hidden="true" />
-                    <span>Open Recon &amp; Case Study</span>
+                    <span>Open Case Study</span>
                   </button>
                 </div>
               </article>

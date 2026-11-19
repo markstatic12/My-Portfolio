@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import './App.css'
-import BackgroundScene from './components/background/BackgroundScene'
 import ContactSection from './components/contact/ContactSection'
-import CrosshairCursor from './components/layout/CrosshairCursor'
 import Navbar from './components/layout/navbar'
 import SectionRail from './components/layout/SectionRail'
 import AboutSimple from './components/sections/AboutSimple'
@@ -64,13 +62,7 @@ function App() {
 
   return (
     <>
-      <CrosshairCursor enabled={!reducedMotion} motion={reducedMotion ? 'reduced' : 'system'} />
-      <BackgroundScene
-        variant="fixed"
-        reducedMotion={reducedMotion}
-        interactive={!reducedMotion}
-      />
-
+      <div className="portfolio-backdrop" aria-hidden="true" />
       <div className="app-content-frame">
         <a className="skip-link" href="#main-content">
           Skip to content
@@ -109,10 +101,7 @@ function App() {
         <footer className="site-footer">
           <div className="site-footer__inner">
             <p className="site-footer__copy">
-              Mark Anton Ledesma Camoro (avzeroo) — Frontend Developer and UI/UX Designer.
-            </p>
-            <p className="site-footer__legal">
-              Fan-inspired design. Not affiliated with Riot Games.
+              Mark Anton Ledesma Camoro (avzeroo) — Frontend Developer &amp; UI/UX Designer.
             </p>
           </div>
         </footer>

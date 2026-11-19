@@ -6,42 +6,43 @@
 :root {
   color-scheme: dark;
 
-  /* Core Palette */
-  --bg: #0f1923;
+  /* Core Palette — Obsidian Studio */
+  --bg: #090b10;
   --site-bg: var(--bg);
-  --panel: #17212b;
-  --panel-elevated: #1c2834;
-  --panel-glass: rgba(23, 33, 43, 0.88);
-  --panel-nav: rgba(15, 25, 35, 0.88);
+  --panel: #11151e;
+  --panel-elevated: #171c28;
+  --panel-glass: rgba(17, 21, 30, 0.72);
+  --panel-nav: rgba(9, 11, 16, 0.62);
 
-  /* Lines & Borders (cream at 14% default) */
-  --line: rgba(236, 232, 225, 0.14);
-  --line-subtle: rgba(236, 232, 225, 0.08);
-  --line-strong: rgba(236, 232, 225, 0.24);
-  --line-signal: rgba(255, 70, 85, 0.52);
-  --line-cool: rgba(63, 209, 196, 0.45);
+  /* Lines & Borders */
+  --line: rgba(244, 246, 251, 0.1);
+  --line-subtle: rgba(244, 246, 251, 0.06);
+  --line-strong: rgba(244, 246, 251, 0.2);
+  --line-signal: rgba(99, 102, 241, 0.52);
+  --line-cool: rgba(34, 211, 238, 0.42);
 
   /* Text */
-  --text: #ece8e1;
-  --muted: #9ba7b2;
-  --text-dim: rgba(236, 232, 225, 0.62);
+  --text: #f4f6fb;
+  --muted: #98a2b3;
+  --text-dim: rgba(244, 246, 251, 0.64);
 
-  /* Tactical Accents (5% combined budget) */
-  --signal: #ff4655;
-  --signal-hover: #ff5c6a;
-  --signal-ink: #0f1923;
-  --cool: #3fd1c4;
-  --recon: #ece8e1;
-  --recon-ink: #0f1923;
+  /* Accents (Electric Indigo + Cyan + Emerald) */
+  --signal: #6366f1;
+  --signal-hover: #818cf8;
+  --signal-ink: #ffffff;
+  --cool: #22d3ee;
+  --status: #10b981;
+  --recon: #f4f6fb;
+  --recon-ink: #090b10;
 
   /* Effects & Textures */
-  --grid-line: rgba(236, 232, 225, 0.06);
-  --shadow-panel: rgba(5, 10, 15, 0.45);
-  --focus-ring: #3fd1c4;
+  --grid-line: rgba(244, 246, 251, 0.04);
+  --shadow-panel: rgba(3, 5, 10, 0.55);
+  --focus-ring: #22d3ee;
 
   /* Typography */
-  --font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-  --font-sans: 'Barlow', system-ui, -apple-system, sans-serif;
+  --font-display: 'Geist', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Geist', system-ui, -apple-system, sans-serif;
   --font-mono: 'Geist Mono', ui-monospace, monospace;
 
   --text-hero: clamp(2.65rem, 5.4vw, 4.5rem);
