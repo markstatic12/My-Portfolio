@@ -95,6 +95,18 @@
   gap: 10px;
 }
 
+.navbar__counter {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  padding-right: 4px;
+}
+
+.navbar__counter strong {
+  color: var(--cool);
+}
+
 .navbar__settings {
   display: inline-flex;
   align-items: center;

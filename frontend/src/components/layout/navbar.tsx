@@ -1,59 +1,23 @@
 import { useEffect, useRef, useState } from 'react'
 import { Menu, SlidersHorizontal, X } from 'lucide-react'
+import { PORTFOLIO_SECTIONS } from '../../data/sectionsMeta'
 import './navbar.css'
-
-const navEntries = [
-  { label: 'Home', href: '#home' },
-  { label: 'About', href: '#about' },
-  { label: 'Skills', href: '#armory' },
-  { label: 'Projects', href: '#matches' },
-  { label: 'Goals', href: '#contracts' },
-  { label: 'Contact', href: '#contact' },
-]
 
 type NavbarProps = {
   settingsOpen?: boolean
   onToggleSettings?: () => void
   settingsTriggerRef?: React.RefObject<HTMLButtonElement | null>
-  activeMapNav?: string | null
+  activeSectionId?: string
 }
 
 export default function Navbar({
   settingsOpen = false,
   onToggleSettings,
   settingsTriggerRef,
-  activeMapNav = null,
+  activeSectionId = 'home',
 }: NavbarProps) {
-  const [edgeSection, setEdgeSection] = useState<'Home' | 'Contact' | null>('Home')
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const menuBtnRef = useRef<HTMLButtonElement>(null)
-
-  useEffect(() => {
-    const homeEl = document.getElementById('home')
-    const contactEl = document.getElementById('contact')
-    const elements = [homeEl, contactEl].filter((el): el is HTMLElement => el !== null)
-    if (elements.length === 0) return undefined
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        let next: 'Home' | 'Contact' | null = null
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            if (entry.target.id === 'contact') next = 'Contact'
-            else if (entry.target.id === 'home' && next !== 'Contact') next = 'Home'
-          }
-        }
-        setEdgeSection(next)
-      },
-      {
-        rootMargin: '-25% 0px -35% 0px',
-        threshold: [0.1, 0.35],
-      }
-    )
-
-    elements.forEach((el) => observer.observe(el))
-    return () => observer.disconnect()
-  }, [])
 
   useEffect(() => {
     if (!mobileMenuOpen) return undefined
@@ -67,7 +31,8 @@ export default function Navbar({
     return () => document.removeEventListener('keydown', handleKey)
   }, [mobileMenuOpen])
 
-  const activeSection = edgeSection ?? activeMapNav ?? 'Home'
+  const activeMeta =
+    PORTFOLIO_SECTIONS.find((sec) => sec.id === activeSectionId) ?? PORTFOLIO_SECTIONS[0]
 
   return (
     <nav className="navbar" aria-label="Primary navigation">
@@ -77,19 +42,26 @@ export default function Navbar({
         </a>
 
         <div className="navbar__links" aria-label="Portfolio sections">
-          {navEntries.map((item) => (
-            <a
-              className={`navbar__link${item.label === activeSection ? ' navbar__link--active' : ''}`}
-              href={item.href}
-              aria-current={item.label === activeSection ? 'page' : undefined}
-              key={item.label}
-            >
-              {item.label}
-            </a>
-          ))}
+          {PORTFOLIO_SECTIONS.map((item) => {
+            const isActive = item.id === activeSectionId
+            return (
+              <a
+                className={`navbar__link${isActive ? ' navbar__link--active' : ''}`}
+                href={`#${item.id}`}
+                aria-current={isActive ? 'page' : undefined}
+                key={item.id}
+              >
+                {item.label}
+              </a>
+            )
+          })}
         </div>
 
         <div className="navbar__actions">
+          <span className="navbar__counter" aria-hidden="true">
+            <strong>{activeMeta.num}</strong> / 0{PORTFOLIO_SECTIONS.length}
+          </span>
+
           <button
             ref={settingsTriggerRef}
             className="navbar__settings"
@@ -116,7 +88,7 @@ export default function Navbar({
           </button>
 
           <a className="navbar__cta" href="#contact">
-            Let's Talk
+            Let&apos;s Talk
           </a>
         </div>
       </div>
@@ -124,16 +96,16 @@ export default function Navbar({
       {mobileMenuOpen && (
         <div id="mobile-nav-panel" className="navbar__mobile-drawer" aria-label="Mobile navigation">
           <div className="navbar__mobile-links">
-            {navEntries.map((item) => (
+            {PORTFOLIO_SECTIONS.map((item) => (
               <a
-                key={item.label}
-                href={item.href}
+                key={item.id}
+                href={`#${item.id}`}
                 className={`navbar__mobile-link${
-                  item.label === activeSection ? ' navbar__mobile-link--active' : ''
+                  item.id === activeSectionId ? ' navbar__mobile-link--active' : ''
                 }`}
                 onClick={() => setMobileMenuOpen(false)}
               >
-                {item.label}
+                {item.num} · {item.label}
               </a>
             ))}
           </div>

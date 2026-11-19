@@ -2,13 +2,18 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import './App.css'
 import BackgroundScene from './components/background/BackgroundScene'
 import ContactSection from './components/contact/ContactSection'
-import ScrollExpandHero from './components/hero/ScrollExpandHero'
 import MatchFlowOverlay from './components/intro/MatchFlowOverlay'
 import CrosshairCursor from './components/layout/CrosshairCursor'
 import Navbar from './components/layout/navbar'
+import SectionRail from './components/layout/SectionRail'
 import SettingsPanel from './components/layout/SettingsPanel'
-import MapSection from './components/map/MapSection'
+import AboutSimple from './components/sections/AboutSimple'
+import GoalsSimple from './components/sections/GoalsSimple'
+import HeroSimple from './components/sections/HeroSimple'
+import ProjectsSimple from './components/sections/ProjectsSimple'
+import SkillsSimple from './components/sections/SkillsSimple'
 import NotFoundState from './components/states/NotFoundState'
+import { PORTFOLIO_SECTIONS } from './data/sectionsMeta'
 import { playUiClick } from './lib/audio'
 import {
   applySettingsToRoot,
@@ -35,20 +40,14 @@ function getSystemMotionReduced() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
-function getSaveDataEnabled() {
-  if (typeof navigator === 'undefined') return false
-  return Boolean(navigator.connection && navigator.connection.saveData)
-}
-
 function App() {
   const [introOpen, setIntroOpen] = useState(() => !hasRecentCompletion())
   const [introRunId, setIntroRunId] = useState(0)
-  const [heroEnterKey, setHeroEnterKey] = useState(0)
   const [wipingToDashboard, setWipingToDashboard] = useState(false)
-  const [orchestrateHero, setOrchestrateHero] = useState(() => hasRecentCompletion())
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [settings, setSettings] = useState(loadSettings)
-  const [activeMapNav, setActiveMapNav] = useState(null)
+  const [activeSectionId, setActiveSectionId] = useState('home')
+  const [activeTool, setActiveTool] = useState(null)
   const [systemReduced, setSystemReduced] = useState(getSystemMotionReduced)
   const [isNotFound, setIsNotFound] = useState(() => {
     if (typeof window === 'undefined') return false
@@ -76,6 +75,32 @@ function App() {
   }, [settings])
 
   useEffect(() => {
+    if (isNotFound) return undefined
+    const elements = PORTFOLIO_SECTIONS.map((sec) => document.getElementById(sec.id)).filter(
+      (el) => el !== null
+    )
+    if (elements.length === 0) return undefined
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)
+        if (visible.length > 0) {
+          setActiveSectionId(visible[0].target.id)
+        }
+      },
+      {
+        rootMargin: '-30% 0px -45% 0px',
+        threshold: [0.1, 0.35, 0.6],
+      }
+    )
+
+    elements.forEach((el) => observer.observe(el))
+    return () => observer.disconnect()
+  }, [isNotFound])
+
+  useEffect(() => {
     if (settings.muted) return undefined
     const handleGlobalClick = (event) => {
       const target = event.target instanceof Element ? event.target.closest('button, a') : null
@@ -98,15 +123,11 @@ function App() {
     }
   }, [introOpen])
 
-  const finishIntro = useCallback((shouldOrchestrate) => {
+  const finishIntro = useCallback(() => {
     try {
       window.localStorage.setItem(MATCH_SEEN_KEY, String(Date.now()))
     } catch {
       // Ignore storage errors
-    }
-    setOrchestrateHero(shouldOrchestrate)
-    if (shouldOrchestrate) {
-      setHeroEnterKey((k) => k + 1)
     }
     setIntroOpen(false)
     requestAnimationFrame(() => {
@@ -114,43 +135,37 @@ function App() {
     })
   }, [])
 
-  const runDashboardTransition = useCallback(
-    (shouldOrchestrate) => {
-      const reduced =
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
-        settings.motion === 'reduced' ||
-        settings.motion === 'off'
+  const runDashboardTransition = useCallback(() => {
+    const reduced =
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      settings.motion === 'reduced' ||
+      settings.motion === 'off'
 
-      if (reduced) {
-        finishIntro(false)
-        return
+    if (reduced) {
+      finishIntro()
+      return
+    }
+    setWipingToDashboard(true)
+    window.setTimeout(() => {
+      if (typeof document !== 'undefined' && 'startViewTransition' in document) {
+        document.startViewTransition(() => {
+          finishIntro()
+        })
+      } else {
+        finishIntro()
       }
-      setWipingToDashboard(true)
-      window.setTimeout(() => {
-        if (typeof document !== 'undefined' && 'startViewTransition' in document) {
-          document.startViewTransition(() => {
-            finishIntro(shouldOrchestrate)
-          })
-        } else {
-          finishIntro(shouldOrchestrate)
-        }
-      }, 330)
-      window.setTimeout(() => {
-        setWipingToDashboard(false)
-      }, 740)
-    },
-    [finishIntro, settings.motion]
-  )
+    }, 330)
+    window.setTimeout(() => {
+      setWipingToDashboard(false)
+    }, 740)
+  }, [finishIntro, settings.motion])
 
-  const handleComplete = useCallback(
-    (shouldOrchestrate) => {
-      runDashboardTransition(shouldOrchestrate)
-    },
-    [runDashboardTransition]
-  )
+  const handleComplete = useCallback(() => {
+    runDashboardTransition()
+  }, [runDashboardTransition])
 
   const handleSkip = useCallback(() => {
-    runDashboardTransition(true)
+    runDashboardTransition()
   }, [runDashboardTransition])
 
   const handleReplayIntro = useCallback(() => {
@@ -159,7 +174,6 @@ function App() {
     } catch {
       // Ignore storage errors
     }
-    setOrchestrateHero(false)
     setIntroRunId((n) => n + 1)
     setIntroOpen(true)
   }, [])
@@ -173,9 +187,6 @@ function App() {
   }, [])
 
   const reducedMotion = systemReduced || settings.motion !== 'system'
-  const saveData = getSaveDataEnabled()
-  const scrollExpandEnabled =
-    !reducedMotion && settings.scrollExperience !== 'standard' && !saveData
 
   return (
     <>
@@ -213,15 +224,16 @@ function App() {
       />
 
       <div ref={shellRef} className="app-content-frame">
-        <a className="skip-link" href="#contact">
-          Skip to contact
+        <a className="skip-link" href="#main-content">
+          Skip to content
         </a>
         <Navbar
           settingsOpen={settingsOpen}
           onToggleSettings={() => setSettingsOpen((prev) => !prev)}
           settingsTriggerRef={settingsTriggerRef}
-          activeMapNav={activeMapNav}
+          activeSectionId={activeSectionId}
         />
+        {!isNotFound && <SectionRail activeId={activeSectionId} />}
         <main
           ref={mainRef}
           id="main-content"
@@ -238,17 +250,15 @@ function App() {
             />
           ) : (
             <>
-              <ScrollExpandHero
-                key={heroEnterKey}
-                enabled={scrollExpandEnabled}
+              <HeroSimple />
+              <AboutSimple />
+              <SkillsSimple activeTool={activeTool} onSelectTool={setActiveTool} />
+              <ProjectsSimple
+                activeTool={activeTool}
+                onClearTool={() => setActiveTool(null)}
                 reducedMotion={reducedMotion}
-                orchestrate={orchestrateHero}
               />
-              <MapSection
-                reducedMotion={reducedMotion}
-                standardView={settings.scrollExperience === 'standard'}
-                onActiveNavChange={setActiveMapNav}
-              />
+              <GoalsSimple />
               <ContactSection />
             </>
           )}
