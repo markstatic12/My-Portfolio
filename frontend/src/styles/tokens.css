@@ -40,8 +40,8 @@
   --focus-ring: #3fd1c4;
 
   /* Typography */
-  --font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-  --font-sans: 'Barlow', system-ui, -apple-system, sans-serif;
+  --font-display: 'Geist Mono', ui-monospace, monospace;
+  --font-sans: 'Geist', system-ui, -apple-system, sans-serif;
   --font-mono: 'Geist Mono', ui-monospace, monospace;
 
   --text-hero: clamp(2.65rem, 5.4vw, 4.5rem);
