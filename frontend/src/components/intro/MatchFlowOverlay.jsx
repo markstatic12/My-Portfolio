@@ -17,7 +17,6 @@ export default function MatchFlowOverlay({
 }) {
   const [phase, setPhase] = useState('match-found')
   const [splashExiting, setSplashExiting] = useState(false)
-  const [fadingOut, setFadingOut] = useState(false)
   const [soundBlocked, setSoundBlocked] = useState(false)
 
   const audioRef = useRef(null)
@@ -128,17 +127,16 @@ export default function MatchFlowOverlay({
       onComplete(false)
       return
     }
-    setFadingOut(true)
     window.setTimeout(() => {
       onComplete(true)
-    }, 320)
+    }, 180)
   }, [muted, onComplete, prefersReduced, volume])
 
   if (!isOpen) return null
 
   return (
     <div
-      className={`match-flow${fadingOut ? ' match-flow--fading' : ''}`}
+      className="match-flow"
       role="dialog"
       aria-modal="true"
       aria-label="Match found and profile select"
