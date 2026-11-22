@@ -1,47 +1,21 @@
-.portfolio-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse 72% 48% at 50% 6%, rgba(30, 63, 216, 0.2) 0%, transparent 72%),
-    radial-gradient(ellipse 52% 42% at 82% 76%, rgba(56, 189, 248, 0.08) 0%, transparent 65%),
-    var(--bg);
-}
-
-.app-content-frame {
-  position: relative;
-  z-index: 2;
-}
-
-.portfolio-shell {
+.starter-page {
   min-height: 100vh;
-  min-height: 100svh;
-  background: transparent;
+  display: grid;
+  place-items: center;
+  padding: 2rem;
 }
 
-.portfolio-shell:focus {
-  outline: none;
+.starter-card {
+  max-width: 560px;
 }
 
-.site-footer {
-  border-top: 1px solid var(--line);
-  background: var(--panel);
-  padding: 2rem var(--space-section-x);
+.starter-card h1 {
+  margin: 0 0 0.5rem;
+  font-size: 2rem;
+  font-weight: 600;
 }
 
-.site-footer__inner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  width: min(100%, var(--container-max));
-  margin: 0 auto;
-}
-
-.site-footer__copy {
+.starter-card p {
   margin: 0;
-  color: var(--muted);
-  font-size: 0.88rem;
+  color: #a1a1aa;
 }
