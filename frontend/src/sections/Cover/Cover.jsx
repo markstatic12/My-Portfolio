@@ -1,27 +1,86 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { useReducedMotion } from 'framer-motion'
+import { useCallback, useEffect, useRef } from 'react'
+import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'framer-motion'
 import IdentityGlyph from '../../components/IdentityGlyph/IdentityGlyph'
 import PillTag from '../../components/PillTag/PillTag'
 import { profile } from '../../data/profile'
 import './Cover.css'
 
-const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v)
-const easeOutCubic = (t) => 1 - Math.pow(1 - clamp01(t), 3)
-const easeInOutCubic = (t) => {
-  const x = clamp01(t)
-  return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2
+function OpeningScene({ wordmarkRef = null, ariaHidden = false, onPillAction = null }) {
+  return (
+    <div className="cover__scene" aria-hidden={ariaHidden || undefined}>
+      <div className="cover__inner">
+        <p className="cover__lockup">
+          <strong className="cover__lockup-bold">{profile.roleBold}</strong>{' '}
+          <em className="cover__lockup-italic">{profile.roleItalic}</em>
+        </p>
+
+        <div ref={wordmarkRef} className="cover__wordmark-wrap">
+          {ariaHidden ? (
+            <span className="cover__wordmark">
+              <span className="cover__wordmark-text">
+                Avzero
+                <IdentityGlyph />
+              </span>
+            </span>
+          ) : (
+            <h1 id="cover-heading" className="cover__wordmark" aria-label="Avzeroo">
+              <span className="cover__wordmark-text" aria-hidden="true">
+                Avzero
+                <IdentityGlyph />
+              </span>
+            </h1>
+          )}
+        </div>
+
+        <PillTag
+          label={profile.year}
+          actionLabel={ariaHidden ? undefined : 'Enter portfolio'}
+          onAction={ariaHidden ? undefined : onPillAction}
+        />
+      </div>
+    </div>
+  )
 }
 
 export default function Cover({ onEnter }) {
   const prefersReduced = useReducedMotion()
-  const [highlighted, setHighlighted] = useState(false)
-  const isHighlighted = Boolean(prefersReduced) || highlighted
   const completedRef = useRef(false)
 
-  const sceneRef = useRef(null)
   const wordmarkRef = useRef(null)
   const marqueeRef = useRef(null)
-  const cursorRef = useRef(null)
+  const boundsRef = useRef({
+    startX: 0,
+    startY: 0,
+    endX: 0,
+    endY: 0,
+    vw: 1200,
+    vh: 800,
+    originX: 800,
+    originY: 600,
+    centerX: 600,
+    centerY: 400,
+  })
+
+  const dragProgress = useMotionValue(prefersReduced ? 1 : 0)
+  const marqueeOpacity = useMotionValue(0)
+  const cursorX = useMotionValue(0)
+  const cursorY = useMotionValue(0)
+  const cursorOpacity = useMotionValue(0)
+  const cursorScale = useMotionValue(1)
+
+  const sharpClipPath = useTransform(dragProgress, (t) => {
+    if (prefersReduced) return 'inset(0px 0px 0px 0px)'
+    const { startX, startY, endX, endY, vw, vh } = boundsRef.current
+    const curX = startX + (endX - startX) * t
+    const curY = startY + (endY - startY) * t
+    const top = Math.max(0, startY)
+    const left = Math.max(0, startX)
+    const right = Math.max(0, vw - curX)
+    const bottom = Math.max(0, vh - curY)
+    return `inset(${top.toFixed(1)}px ${right.toFixed(1)}px ${bottom.toFixed(1)}px ${left.toFixed(1)}px)`
+  })
+
+  const marqueeScale = useTransform(dragProgress, (t) => Math.max(0.001, t))
 
   const finishOpening = useCallback(() => {
     if (completedRef.current) return
@@ -29,13 +88,13 @@ export default function Cover({ onEnter }) {
     onEnter?.()
   }, [onEnter])
 
-  // Real user interruption: Escape, any key press, or any real click ends sequence immediately
+  // Skip on Escape, Enter, any key press (except Tab), or any real pointer click
   useEffect(() => {
     if (prefersReduced) return undefined
 
     const handleKeyDown = (event) => {
       if (event.key === 'Tab') return
-      if (event.key === 'Escape') {
+      if (event.key === 'Escape' || event.key === 'Enter') {
         event.preventDefault()
       }
       finishOpening()
@@ -53,144 +112,134 @@ export default function Cover({ onEnter }) {
     }
   }, [finishOpening, prefersReduced])
 
-  // Single ~4s rAF timeline driving blur clear, curved cursor glide, marquee drag, highlight, and click
+  // Scripted ~4s timeline using framer-motion motion values
   useEffect(() => {
     if (prefersReduced) return undefined
 
-    const sceneEl = sceneRef.current
-    const wordEl = wordmarkRef.current
-    const marqueeEl = marqueeRef.current
-    const cursorEl = cursorRef.current
-    if (!sceneEl || !wordEl || !marqueeEl || !cursorEl) {
+    const measure = () => {
+      const el = wordmarkRef.current
+      const marqueeEl = marqueeRef.current
+      if (!el) return false
+      const rect = el.getBoundingClientRect()
+      const vw = window.innerWidth
+      const vh = window.innerHeight
+      const pad = 20
+      const startX = Math.max(8, rect.left - pad)
+      const startY = Math.max(8, rect.top - pad)
+      const endX = Math.min(vw - 8, rect.right + pad)
+      const endY = Math.min(vh - 8, rect.bottom + pad)
+      const originX = Math.min(vw - 36, endX + 56)
+      const originY = Math.min(vh - 36, endY + 56)
+      const centerX = rect.left + rect.width * 0.52
+      const centerY = rect.top + rect.height * 0.52
+
+      boundsRef.current = { startX, startY, endX, endY, vw, vh, originX, originY, centerX, centerY }
+
+      if (marqueeEl) {
+        marqueeEl.style.left = `${startX.toFixed(1)}px`
+        marqueeEl.style.top = `${startY.toFixed(1)}px`
+        marqueeEl.style.width = `${Math.max(1, endX - startX).toFixed(1)}px`
+        marqueeEl.style.height = `${Math.max(1, endY - startY).toFixed(1)}px`
+      }
+      return true
+    }
+
+    if (!measure()) {
       finishOpening()
       return undefined
     }
 
-    let rects = null
-    const measure = () => {
-      try {
-        const wRect = wordEl.getBoundingClientRect()
-        const padX = Math.max(14, Math.min(28, wRect.width * 0.05))
-        const padY = Math.max(10, Math.min(22, wRect.height * 0.14))
-        const startX = wRect.left - padX
-        const startY = wRect.top - padY
-        const endX = wRect.right + padX
-        const endY = wRect.bottom + padY
-        const boxW = Math.max(1, endX - startX)
-        const boxH = Math.max(1, endY - startY)
-        const originX = Math.min(window.innerWidth - 36, endX + 56)
-        const originY = Math.min(window.innerHeight - 36, endY + 56)
-        const centerX = wRect.left + wRect.width * 0.52
-        const centerY = wRect.top + wRect.height * 0.54
-        rects = { startX, startY, endX, endY, boxW, boxH, originX, originY, centerX, centerY }
-
-        marqueeEl.style.left = `${startX.toFixed(1)}px`
-        marqueeEl.style.top = `${startY.toFixed(1)}px`
-        marqueeEl.style.width = `${boxW.toFixed(1)}px`
-        marqueeEl.style.height = `${boxH.toFixed(1)}px`
-      } catch {
-        finishOpening()
-      }
-    }
-
-    measure()
     window.addEventListener('resize', measure, { passive: true })
 
-    let rafId = 0
-    const startTime = performance.now()
-    let didHighlight = false
+    let cancelled = false
+    const controls = []
 
-    const tick = (now) => {
-      if (completedRef.current || !rects) return
-      const elapsed = now - startTime
-      const { startX, startY, endX, endY, originX, originY, centerX, centerY } = rects
+    const run = async () => {
+      const b = boundsRef.current
+      cursorX.set(b.originX)
+      cursorY.set(b.originY)
 
-      // 1. 0..700ms: blur 14px -> 0px while cursor fades in at lower right
-      const clearT = easeOutCubic(elapsed / 700)
-      sceneEl.style.filter = clearT >= 1 ? 'none' : `blur(${((1 - clearT) * 14).toFixed(2)}px)`
+      // 1. Fade in fake cursor at lower right while scene stays blurred
+      const fadeIn = animate(cursorOpacity, 1, { duration: 0.45, ease: [0.2, 0.8, 0.2, 1] })
+      controls.push(fadeIn)
+      await fadeIn.finished
+      if (cancelled) return
 
-      let cx
-      let cy
-      const cOpacity = clamp01(elapsed / 420)
-      let cScale = 1
-      let mOpacity = 0
-      let mScaleX = 0.001
-      let mScaleY = 0.001
+      // 2. Glide along slight curve to top-left of wordmark
+      const { startX, startY, originX, originY } = boundsRef.current
+      const ctrlX = (originX + startX) * 0.5 - 32
+      const ctrlY = (originY + startY) * 0.5 + 28
+      const glideX = animate(cursorX, [originX, ctrlX, startX], {
+        duration: 0.78,
+        ease: [0.2, 0.8, 0.2, 1],
+      })
+      const glideY = animate(cursorY, [originY, ctrlY, startY], {
+        duration: 0.78,
+        ease: [0.2, 0.8, 0.2, 1],
+      })
+      controls.push(glideX, glideY)
+      await Promise.all([glideX.finished, glideY.finished])
+      if (cancelled) return
 
-      if (elapsed < 700) {
-        cx = originX
-        cy = originY
-      } else if (elapsed < 1450) {
-        // 2. 700..1450ms: glide along a slight quadratic curve to top-left start point
-        const t = easeInOutCubic((elapsed - 700) / 750)
-        const ctrlX = (originX + startX) * 0.5 - 36
-        const ctrlY = (originY + startY) * 0.5 + 32
-        const inv = 1 - t
-        cx = inv * inv * originX + 2 * inv * t * ctrlX + t * t * startX
-        cy = inv * inv * originY + 2 * inv * t * ctrlY + t * t * startY
-      } else if (elapsed < 1650) {
-        // 3a. 1450..1650ms: press pulse at start point
-        const p = (elapsed - 1450) / 200
-        cx = startX
-        cy = startY
-        cScale = 1 - 0.18 * Math.sin(p * Math.PI)
-      } else if (elapsed < 2600) {
-        // 3b. 1650..2600ms: drag diagonally to bottom-right, scaling marquee from origin
-        const t = easeInOutCubic((elapsed - 1650) / 950)
-        cx = startX + (endX - startX) * t
-        cy = startY + (endY - startY) * t
-        mOpacity = 1
-        mScaleX = Math.max(0.01, t)
-        mScaleY = Math.max(0.01, t)
-      } else if (elapsed < 3200) {
-        // 4. 2600..3200ms: release — highlight wordmark and settle marquee into SelectionFrame
-        if (!didHighlight) {
-          didHighlight = true
-          setHighlighted(true)
-        }
-        cx = endX
-        cy = endY
-        mOpacity = 1
-        mScaleX = 1
-        mScaleY = 1
-      } else if (elapsed < 3650) {
-        // 5a. 3200..3650ms: move cursor onto the wordmark
-        const t = easeInOutCubic((elapsed - 3200) / 450)
-        cx = endX + (centerX - endX) * t
-        cy = endY + (centerY - endY) * t
-        mOpacity = 1
-        mScaleX = 1
-        mScaleY = 1
-      } else if (elapsed < 3950) {
-        // 5b. 3650..3950ms: click pulse on the wordmark
-        const p = (elapsed - 3650) / 300
-        cx = centerX
-        cy = centerY
-        cScale = 1 - 0.2 * Math.sin(p * Math.PI)
-        mOpacity = 1
-        mScaleX = 1
-        mScaleY = 1
-      } else {
-        // 5c. ~4000ms: crossfade to dashboard
-        finishOpening()
-        return
-      }
+      // 3a. Press pulse
+      const press = animate(cursorScale, [1, 0.82, 1], { duration: 0.22 })
+      controls.push(press)
+      await press.finished
+      if (cancelled) return
 
-      cursorEl.style.opacity = `${cOpacity.toFixed(3)}`
-      cursorEl.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0) scale(${cScale.toFixed(3)})`
-      marqueeEl.style.opacity = `${mOpacity}`
-      marqueeEl.style.transform = `scale(${mScaleX.toFixed(4)}, ${mScaleY.toFixed(4)})`
+      // 3b. Drag diagonally across wordmark; sharp clip-path & marquee grow together
+      marqueeOpacity.set(1)
+      const { endX, endY, centerX, centerY } = boundsRef.current
+      const dragProg = animate(dragProgress, 1, { duration: 1.05, ease: [0.2, 0.8, 0.2, 1] })
+      const dragX = animate(cursorX, endX, { duration: 1.05, ease: [0.2, 0.8, 0.2, 1] })
+      const dragY = animate(cursorY, endY, { duration: 1.05, ease: [0.2, 0.8, 0.2, 1] })
+      controls.push(dragProg, dragX, dragY)
+      await Promise.all([dragProg.finished, dragX.finished, dragY.finished])
+      if (cancelled) return
 
-      rafId = requestAnimationFrame(tick)
+      // 4. Pause briefly on sharp wordmark inside marquee, then move onto wordmark
+      const moveX = animate(cursorX, centerX, {
+        duration: 0.52,
+        delay: 0.45,
+        ease: [0.2, 0.8, 0.2, 1],
+      })
+      const moveY = animate(cursorY, centerY, {
+        duration: 0.52,
+        delay: 0.45,
+        ease: [0.2, 0.8, 0.2, 1],
+      })
+      controls.push(moveX, moveY)
+      await Promise.all([moveX.finished, moveY.finished])
+      if (cancelled) return
+
+      // 5. Click pulse, then crossfade to dashboard
+      const click = animate(cursorScale, [1, 0.8, 1], { duration: 0.26 })
+      controls.push(click)
+      await click.finished
+      if (cancelled) return
+
+      finishOpening()
     }
 
-    rafId = requestAnimationFrame(tick)
+    run().catch(() => {
+      finishOpening()
+    })
 
     return () => {
-      if (rafId) cancelAnimationFrame(rafId)
+      cancelled = true
+      controls.forEach((ctrl) => ctrl.stop?.())
       window.removeEventListener('resize', measure)
     }
-  }, [finishOpening, prefersReduced])
+  }, [
+    cursorOpacity,
+    cursorScale,
+    cursorX,
+    cursorY,
+    dragProgress,
+    finishOpening,
+    marqueeOpacity,
+    prefersReduced,
+  ])
 
   return (
     <section className="cover" id="cover" aria-labelledby="cover-heading">
@@ -207,49 +256,58 @@ export default function Cover({ onEnter }) {
         </button>
       </div>
 
-      <div ref={sceneRef} className="cover__inner">
-        <p className="cover__lockup">
-          <strong className="cover__lockup-bold">{profile.roleBold}</strong>{' '}
-          <em className="cover__lockup-italic">{profile.roleItalic}</em>
-        </p>
-
-        <div
-          ref={wordmarkRef}
-          className={`cover__wordmark-wrap${
-            isHighlighted ? ' cover__wordmark-wrap--highlighted' : ''
-          }${prefersReduced ? ' cover__wordmark-wrap--framed' : ''}`}
-        >
-          <h1 id="cover-heading" className="cover__wordmark" aria-label="Avzeroo">
-            <span className="cover__wordmark-text" aria-hidden="true">
-              Avzero
-              <IdentityGlyph />
-            </span>
-          </h1>
+      {/* Bottom layer: static 18px blurred scene */}
+      {!prefersReduced && (
+        <div className="cover__layer cover__layer--blurred" aria-hidden="true">
+          <OpeningScene ariaHidden />
         </div>
+      )}
 
-        <PillTag
-          label={profile.year}
-          actionLabel="Enter portfolio"
-          onAction={finishOpening}
-        />
+      {/* Top layer: sharp scene clipped to marquee box */}
+      <motion.div
+        className="cover__layer cover__layer--sharp"
+        style={{ clipPath: sharpClipPath }}
+      >
+        <OpeningScene wordmarkRef={wordmarkRef} onPillAction={finishOpening} />
+      </motion.div>
 
-        {prefersReduced && (
+      {prefersReduced && (
+        <div className="cover__reduced-actions">
           <button type="button" className="cover__enter-btn" onClick={finishOpening}>
             Enter portfolio
           </button>
-        )}
-      </div>
+        </div>
+      )}
 
+      {/* Marquee border & handles synchronized with sharp clip-path */}
       {!prefersReduced && (
         <>
-          <div ref={marqueeRef} className="cover__marquee" aria-hidden="true">
+          <motion.div
+            ref={marqueeRef}
+            className="cover__marquee"
+            style={{
+              opacity: marqueeOpacity,
+              scaleX: marqueeScale,
+              scaleY: marqueeScale,
+            }}
+            aria-hidden="true"
+          >
             <span className="cover__handle cover__handle--tl" />
             <span className="cover__handle cover__handle--tr" />
             <span className="cover__handle cover__handle--bl" />
             <span className="cover__handle cover__handle--br" />
-          </div>
+          </motion.div>
 
-          <div ref={cursorRef} className="cover__cursor" aria-hidden="true">
+          <motion.div
+            className="cover__cursor"
+            style={{
+              x: cursorX,
+              y: cursorY,
+              opacity: cursorOpacity,
+              scale: cursorScale,
+            }}
+            aria-hidden="true"
+          >
             <svg width="20" height="20" viewBox="0 0 18 18" fill="none">
               <path
                 d="M2 2L7.5 16L9.8 9.8L16 7.5L2 2Z"
@@ -259,7 +317,7 @@ export default function Cover({ onEnter }) {
                 strokeLinejoin="round"
               />
             </svg>
-          </div>
+          </motion.div>
         </>
       )}
     </section>
