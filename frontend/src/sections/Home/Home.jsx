@@ -1,7 +1,7 @@
 import HighlighterLabel from '../../components/HighlighterLabel/HighlighterLabel'
 import OvalNote from '../../components/OvalNote/OvalNote'
-import ToolStack from '../../components/ToolStack/ToolStack'
 import { profile } from '../../data/profile'
+import HomeScene from '../../scene3d/HomeScene'
 import './Home.css'
 
 export default function Home() {
@@ -11,6 +11,8 @@ export default function Home() {
       id="home"
       aria-labelledby="home-heading"
     >
+      <HomeScene />
+
       <div className="section-view__inner home__grid">
         <div className="home__left">
           <div className="section-heading-row">
@@ -45,8 +47,9 @@ export default function Home() {
         </div>
 
         <div className="home__right">
-          {/* TODO: Home grand design pending owner idea. */}
-          <ToolStack tools={profile.toolStack} />
+          <OvalNote rotate={2.5} className="home__scene-note">
+            Figma to production
+          </OvalNote>
         </div>
       </div>
     </section>
