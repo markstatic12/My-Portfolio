@@ -41,6 +41,26 @@
   transform-origin: left center;
 }
 
+.rail__replay {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-label);
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: color var(--dur-micro) var(--ease-entrance);
+}
+
+.rail__replay:hover,
+.rail__replay:focus-visible {
+  color: var(--text);
+}
+
 @media (max-width: 640px) {
   .rail__label {
     max-width: 52vw;

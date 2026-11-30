@@ -108,6 +108,19 @@ function App() {
     })
   }, [])
 
+  const replayOpening = useCallback(() => {
+    try {
+      window.sessionStorage.removeItem(OPENING_SESSION_KEY)
+    } catch {
+      // Ignore storage failures
+    }
+    if (typeof window !== 'undefined') {
+      window.history.replaceState(null, '', '/')
+      window.scrollTo({ top: 0, behavior: 'auto' })
+    }
+    setEntered(false)
+  }, [])
+
   useEffect(() => {
     if (!entered) return undefined
 
@@ -263,7 +276,7 @@ function App() {
         </SectionErrorBoundary>
       </main>
 
-      <Rail label={profile.fullName} year={profile.year} />
+      <Rail label={profile.fullName} year={profile.year} onReplayOpening={replayOpening} />
     </SectionContext.Provider>
   )
 }
