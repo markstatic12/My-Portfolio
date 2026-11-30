@@ -80,8 +80,21 @@ a {
   display: grid;
   place-items: center;
   min-height: 100dvh;
-  padding: calc(88px + env(safe-area-inset-top, 0px)) var(--space-section)
-    calc(72px + env(safe-area-inset-bottom, 0px));
+  padding: calc(72px + env(safe-area-inset-top, 0px)) var(--space-section)
+    calc(72px + env(safe-area-inset-bottom, 0px)) calc(150px + 48px + 16px);
+}
+
+@media (max-width: 960px) {
+  .section-view {
+    padding-left: calc(56px + 48px + 16px);
+  }
+}
+
+@media (max-width: 560px) {
+  .section-view {
+    padding: calc(72px + env(safe-area-inset-top, 0px)) var(--space-section)
+      calc(72px + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 .section-view__inner {

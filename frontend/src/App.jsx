@@ -73,8 +73,18 @@ const SECTION_MAP = {
   contact: Contact,
 }
 
+const sectionVariants = {
+  enter: ({ dir, reduced }) => (reduced ? { opacity: 1, y: 0 } : { opacity: 0, y: dir * 12 }),
+  center: { opacity: 1, y: 0 },
+  exit: ({ dir, reduced }) => (reduced ? { opacity: 1, y: 0 } : { opacity: 0, y: dir * -12 }),
+}
+
 function App() {
-  const [activeSection, setActiveSection] = useState(getInitialSection)
+  const [navState, setNavState] = useState(() => ({
+    section: getInitialSection(),
+    direction: 1,
+  }))
+  const activeSection = navState.section
   const prefersReduced = useReducedMotion()
 
   const focusSectionHeading = useCallback((sectionId) => {
@@ -88,8 +98,13 @@ function App() {
 
   const navigateTo = useCallback(
     (sectionId) => {
-      if (!SECTIONS.some((sec) => sec.id === sectionId)) return
-      setActiveSection(sectionId)
+      const nextIndex = SECTIONS.findIndex((sec) => sec.id === sectionId)
+      if (nextIndex < 0) return
+      setNavState((prev) => {
+        const prevIndex = SECTIONS.findIndex((sec) => sec.id === prev.section)
+        const dir = nextIndex >= prevIndex ? 1 : -1
+        return { section: sectionId, direction: dir }
+      })
       if (typeof window !== 'undefined') {
         window.history.pushState(null, '', `#${sectionId}`)
         window.scrollTo({ top: 0, behavior: 'auto' })
@@ -112,7 +127,12 @@ function App() {
 
   useEffect(() => {
     const onHashOrPop = () => {
-      setActiveSection(getInitialSection())
+      const target = getInitialSection()
+      setNavState((prev) => {
+        const prevIndex = SECTIONS.findIndex((sec) => sec.id === prev.section)
+        const nextIndex = SECTIONS.findIndex((sec) => sec.id === target)
+        return { section: target, direction: nextIndex >= prevIndex ? 1 : -1 }
+      })
     }
     window.addEventListener('hashchange', onHashOrPop)
     window.addEventListener('popstate', onHashOrPop)
@@ -158,12 +178,14 @@ function App() {
 
       <main id="main-content" tabIndex={-1}>
         <SectionErrorBoundary key={activeSection}>
-          <AnimatePresence mode="wait">
+          <AnimatePresence mode="wait" custom={{ dir: navState.direction, reduced: Boolean(prefersReduced) }}>
             <motion.div
               key={activeSection}
-              initial={prefersReduced ? false : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={prefersReduced ? undefined : { opacity: 0, y: -12 }}
+              custom={{ dir: navState.direction, reduced: Boolean(prefersReduced) }}
+              variants={sectionVariants}
+              initial="enter"
+              animate="center"
+              exit="exit"
               transition={
                 prefersReduced
                   ? { duration: 0 }

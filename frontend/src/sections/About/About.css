@@ -38,7 +38,7 @@
 }
 
 .about__portrait {
-  width: min(300px, 68vw);
+  width: clamp(190px, 24vw, 290px);
   height: auto;
   aspect-ratio: 3 / 4;
   object-fit: cover;
