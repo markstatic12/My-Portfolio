@@ -1,16 +1,157 @@
+import { Component, useCallback, useEffect, useMemo, useState } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import './App.css'
+import CornerToggles from './components/CornerToggles/CornerToggles'
+import Nav from './components/Nav/Nav'
+import Rail from './components/Rail/Rail'
+import { profile, SECTIONS } from './data/profile'
+import { SectionContext } from './data/SectionContext'
+import About from './sections/About/About'
+import Contact from './sections/Contact/Contact'
 import Cover from './sections/Cover/Cover'
+import Experience from './sections/Experience/Experience'
+import Projects from './sections/Projects/Projects'
+import Skills from './sections/Skills/Skills'
+
+class SectionErrorBoundary extends Component {
+  constructor(props) {
+    super(props)
+    this.state = { hasError: false }
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="section-view">
+          <div className="section-view__inner">
+            <p>Unable to render this section. Please reload the page.</p>
+          </div>
+        </div>
+      )
+    }
+    return this.props.children
+  }
+}
+
+function getSectionFromHash() {
+  if (typeof window === 'undefined') return 'cover'
+  const hash = window.location.hash.replace('#', '')
+  return SECTIONS.some((sec) => sec.id === hash) ? hash : 'cover'
+}
+
+const SECTION_MAP = {
+  cover: Cover,
+  about: About,
+  skills: Skills,
+  projects: Projects,
+  experience: Experience,
+  contact: Contact,
+}
 
 function App() {
+  const [activeSection, setActiveSection] = useState(getSectionFromHash)
+  const prefersReduced = useReducedMotion()
+
+  const focusSectionHeading = useCallback((sectionId) => {
+    requestAnimationFrame(() => {
+      const heading = document.querySelector(`#${sectionId} h1, #${sectionId} h2`)
+      if (heading instanceof HTMLElement) {
+        heading.focus({ preventScroll: true })
+      }
+    })
+  }, [])
+
+  const navigateTo = useCallback(
+    (sectionId) => {
+      if (!SECTIONS.some((sec) => sec.id === sectionId)) return
+      setActiveSection(sectionId)
+      if (typeof window !== 'undefined') {
+        window.history.pushState(null, '', `#${sectionId}`)
+        window.scrollTo({ top: 0, behavior: 'auto' })
+      }
+      focusSectionHeading(sectionId)
+    },
+    [focusSectionHeading]
+  )
+
+  const stepSection = useCallback(
+    (delta) => {
+      const idx = SECTIONS.findIndex((sec) => sec.id === activeSection)
+      const nextIdx = Math.max(0, Math.min(SECTIONS.length - 1, idx + delta))
+      if (nextIdx !== idx) {
+        navigateTo(SECTIONS[nextIdx].id)
+      }
+    },
+    [activeSection, navigateTo]
+  )
+
+  useEffect(() => {
+    const onHashOrPop = () => {
+      setActiveSection(getSectionFromHash())
+    }
+    window.addEventListener('hashchange', onHashOrPop)
+    window.addEventListener('popstate', onHashOrPop)
+    return () => {
+      window.removeEventListener('hashchange', onHashOrPop)
+      window.removeEventListener('popstate', onHashOrPop)
+    }
+  }, [])
+
+  const contextValue = useMemo(
+    () => ({ activeSection, navigateTo, stepSection }),
+    [activeSection, navigateTo, stepSection]
+  )
+
+  const activeIndex = SECTIONS.findIndex((sec) => sec.id === activeSection)
+  const prevSection = activeIndex > 0 ? SECTIONS[activeIndex - 1] : null
+  const nextSection = activeIndex < SECTIONS.length - 1 ? SECTIONS[activeIndex + 1] : null
+  const progress = (activeIndex + 1) / SECTIONS.length
+  const ActiveComponent = SECTION_MAP[activeSection] ?? Cover
+
   return (
-    <>
+    <SectionContext.Provider value={contextValue}>
       <a className="skip-link" href="#main-content">
         Skip to content
       </a>
+
+      <Nav />
+      <CornerToggles
+        canPrev={Boolean(prevSection)}
+        canNext={Boolean(nextSection)}
+        prevLabel={prevSection?.label}
+        nextLabel={nextSection?.label}
+      />
+
       <main id="main-content" tabIndex={-1}>
-        <Cover />
+        <SectionErrorBoundary key={activeSection}>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeSection}
+              initial={prefersReduced ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={prefersReduced ? undefined : { opacity: 0, y: -12 }}
+              transition={
+                prefersReduced
+                  ? { duration: 0 }
+                  : { duration: 0.32, ease: [0.2, 0.8, 0.2, 1] }
+              }
+            >
+              {activeSection === 'cover' ? (
+                <Cover onOpenProjects={() => navigateTo('projects')} />
+              ) : (
+                <ActiveComponent />
+              )}
+            </motion.div>
+          </AnimatePresence>
+        </SectionErrorBoundary>
       </main>
-    </>
+
+      <Rail label={profile.fullName} year={profile.year} progress={progress} />
+    </SectionContext.Provider>
   )
 }
 

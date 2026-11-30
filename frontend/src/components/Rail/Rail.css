@@ -1,0 +1,51 @@
+.rail {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 30;
+  padding: 12px var(--space-section);
+  background: linear-gradient(180deg, transparent 0%, rgba(10, 10, 10, 0.9) 65%);
+  pointer-events: none;
+}
+
+.rail__inner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: min(100%, var(--container-max));
+  margin: 0 auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  color: var(--text-muted);
+}
+
+.rail__label,
+.rail__year {
+  flex: 0 0 auto;
+}
+
+.rail__track {
+  position: relative;
+  flex: 1 1 auto;
+  height: 1px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.rail__fill {
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform-origin: left center;
+  transition: transform var(--dur-transition) var(--ease-entrance);
+}
+
+@media (max-width: 640px) {
+  .rail__label {
+    max-width: 52vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

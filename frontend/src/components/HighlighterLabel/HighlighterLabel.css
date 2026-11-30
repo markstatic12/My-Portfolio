@@ -1,0 +1,11 @@
+.highlighter-label {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: var(--radius-label);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: var(--text-label);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+}
