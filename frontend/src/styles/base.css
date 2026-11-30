@@ -82,14 +82,14 @@ a {
   place-items: center;
   min-height: 100dvh;
   scroll-snap-align: start;
-  padding: calc(72px + env(safe-area-inset-top, 0px)) var(--space-section)
-    calc(72px + env(safe-area-inset-bottom, 0px)) max(var(--space-section), 116px);
+  padding: calc(72px + env(safe-area-inset-top, 0px)) max(var(--space-section), 116px)
+    calc(72px + env(safe-area-inset-bottom, 0px)) var(--space-section);
 }
 
 @media (max-width: 560px) {
   .section-view {
-    padding: calc(64px + env(safe-area-inset-top, 0px)) var(--space-section)
-      calc(72px + env(safe-area-inset-bottom, 0px)) 56px;
+    padding: calc(64px + env(safe-area-inset-top, 0px)) 56px
+      calc(72px + env(safe-area-inset-bottom, 0px)) var(--space-section);
   }
 }
 

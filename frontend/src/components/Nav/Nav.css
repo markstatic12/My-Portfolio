@@ -1,7 +1,7 @@
 .stepper-nav {
   position: fixed;
   top: 50%;
-  left: 24px;
+  right: 24px;
   z-index: 42;
   transform: translateY(-50%);
 }
@@ -10,7 +10,7 @@
   position: absolute;
   top: 22px;
   bottom: 22px;
-  left: 21px;
+  right: 21px;
   width: 2px;
   background: var(--line);
   pointer-events: none;
@@ -75,7 +75,7 @@
 
 .stepper-nav__label {
   position: absolute;
-  left: calc(100% + 6px);
+  right: calc(100% + 6px);
   padding: 4px 10px;
   border: 1px solid var(--line);
   border-radius: var(--radius-label);
@@ -84,6 +84,7 @@
   font-size: 0.875rem;
   font-weight: 600;
   white-space: nowrap;
+  text-align: right;
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--dur-micro) var(--ease-entrance);
@@ -92,7 +93,7 @@
 .stepper-nav__link--active .stepper-nav__label {
   border-color: transparent;
   background: transparent;
-  padding-left: 2px;
+  padding-right: 2px;
   opacity: 1;
 }
 
@@ -103,7 +104,7 @@
 
 @media (max-width: 560px) {
   .stepper-nav {
-    left: 8px;
+    right: 8px;
   }
 
   .stepper-nav__circle {
