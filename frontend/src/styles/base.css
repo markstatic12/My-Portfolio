@@ -14,6 +14,7 @@ html {
   line-height: 1.5;
   overflow-x: clip;
   scroll-behavior: smooth;
+  scroll-snap-type: y proximity;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -80,20 +81,15 @@ a {
   display: grid;
   place-items: center;
   min-height: 100dvh;
+  scroll-snap-align: start;
   padding: calc(72px + env(safe-area-inset-top, 0px)) var(--space-section)
-    calc(72px + env(safe-area-inset-bottom, 0px)) calc(150px + 48px + 16px);
-}
-
-@media (max-width: 960px) {
-  .section-view {
-    padding-left: calc(56px + 48px + 16px);
-  }
+    calc(72px + env(safe-area-inset-bottom, 0px)) max(var(--space-section), 116px);
 }
 
 @media (max-width: 560px) {
   .section-view {
-    padding: calc(72px + env(safe-area-inset-top, 0px)) var(--space-section)
-      calc(72px + env(safe-area-inset-bottom, 0px));
+    padding: calc(64px + env(safe-area-inset-top, 0px)) var(--space-section)
+      calc(72px + env(safe-area-inset-bottom, 0px)) 56px;
   }
 }
 

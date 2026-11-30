@@ -37,8 +37,8 @@
   position: absolute;
   inset: 0;
   background: var(--accent);
+  transform: scaleX(var(--scroll-progress, 0));
   transform-origin: left center;
-  transition: transform var(--dur-transition) var(--ease-entrance);
 }
 
 @media (max-width: 640px) {

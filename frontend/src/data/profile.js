@@ -1,5 +1,5 @@
 export const SECTIONS = [
-  { id: 'cover', num: '01', label: 'Cover' },
+  { id: 'home', num: '01', label: 'Home' },
   { id: 'about', num: '02', label: 'About' },
   { id: 'skills', num: '03', label: 'Skills' },
   { id: 'projects', num: '04', label: 'Projects' },
@@ -27,6 +27,14 @@ export const profile = {
   aboutParagraphs: [
     'I am a 4th-year IT student at Cebu Institute of Technology - University focused on frontend development and UI/UX design. My work started with Java game logic and Kotlin mobile flows before moving into React, Vite, and Spring Boot web applications.',
     'I design and build interfaces where every element has a clear job, and I am looking for a frontend or UI/UX internship where I can ship accessible product work from Figma to production.',
+  ],
+  aboutFacts: [
+    { label: 'University', value: 'Cebu Institute of Technology - University' },
+    { label: 'Location', value: 'Cebu City' },
+    { label: 'Year', value: '4th-year IT student' },
+    { label: 'Focus', value: 'Frontend development and UI/UX design' },
+    { label: 'Stack', value: 'Java, Kotlin, React, Vite, Spring Boot' },
+    { label: 'Availability', value: 'Open for internship' },
   ],
   capabilityGroups: [
     {

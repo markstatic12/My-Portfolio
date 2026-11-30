@@ -1,34 +1,21 @@
-import { useEffect, useRef, useState } from 'react'
-import { Menu, X } from 'lucide-react'
+import { useRef } from 'react'
+import { Briefcase, CodeXml, Folder, Home, Mail, User } from 'lucide-react'
 import { SECTIONS } from '../../data/profile'
-import { useSectionNav } from '../../data/SectionContext'
 import './Nav.css'
 
-export default function Nav() {
-  const { activeSection, navigateTo } = useSectionNav()
-  const [drawerOpen, setDrawerOpen] = useState(false)
+const SECTION_ICONS = {
+  home: Home,
+  about: User,
+  skills: CodeXml,
+  projects: Folder,
+  experience: Briefcase,
+  contact: Mail,
+}
+
+export default function Nav({ activeIndex = 0, reachedIndex = 0, onSelectSection }) {
   const linkRefs = useRef([])
-  const menuBtnRef = useRef(null)
 
-  const activeIndex = Math.max(
-    0,
-    SECTIONS.findIndex((sec) => sec.id === activeSection)
-  )
-
-  useEffect(() => {
-    if (!drawerOpen) return undefined
-    const onKeyDown = (event) => {
-      if (event.key === 'Escape') {
-        event.preventDefault()
-        setDrawerOpen(false)
-        menuBtnRef.current?.focus()
-      }
-    }
-    document.addEventListener('keydown', onKeyDown)
-    return () => document.removeEventListener('keydown', onKeyDown)
-  }, [drawerOpen])
-
-  const handleListKeyDown = (event, index) => {
+  const handleKeyDown = (event, index) => {
     let nextIndex = null
     if (event.key === 'ArrowDown') {
       nextIndex = (index + 1) % SECTIONS.length
@@ -47,64 +34,45 @@ export default function Nav() {
   }
 
   return (
-    <>
-      <button
-        ref={menuBtnRef}
-        type="button"
-        className="vertical-nav__menu-btn"
-        aria-expanded={drawerOpen}
-        aria-controls="vertical-nav-drawer"
-        onClick={() => setDrawerOpen((prev) => !prev)}
-      >
-        {drawerOpen ? <X size={16} aria-hidden="true" /> : <Menu size={16} aria-hidden="true" />}
-        <span>{drawerOpen ? 'Close' : 'Menu'}</span>
-      </button>
+    <nav className="stepper-nav" aria-label="Sections">
+      <div className="stepper-nav__track" aria-hidden="true">
+        <span className="stepper-nav__fill" />
+      </div>
 
-      {drawerOpen && (
-        <div
-          className="vertical-nav__backdrop"
-          aria-hidden="true"
-          onClick={() => setDrawerOpen(false)}
-        />
-      )}
-
-      <nav
-        id="vertical-nav-drawer"
-        className={`vertical-nav${drawerOpen ? ' vertical-nav--open' : ''}`}
-        aria-label="Sections"
-        style={{ '--active-index': activeIndex }}
-      >
-        <div className="vertical-nav__track">
-          <span className="vertical-nav__pill" aria-hidden="true" />
-          <ul className="vertical-nav__list">
-            {SECTIONS.map((sec, index) => {
-              const isActive = sec.id === activeSection
-              return (
-                <li key={sec.id} className="vertical-nav__item">
-                  <a
-                    ref={(el) => {
-                      linkRefs.current[index] = el
-                    }}
-                    href={`#${sec.id}`}
-                    className={`vertical-nav__link${isActive ? ' vertical-nav__link--active' : ''}`}
-                    aria-current={isActive ? 'page' : undefined}
-                    aria-label={`${sec.num} ${sec.label}`}
-                    onKeyDown={(event) => handleListKeyDown(event, index)}
-                    onClick={(event) => {
-                      event.preventDefault()
-                      setDrawerOpen(false)
-                      navigateTo(sec.id)
-                    }}
-                  >
-                    <span className="vertical-nav__num">{sec.num}</span>
-                    <span className="vertical-nav__label">{sec.label}</span>
-                  </a>
-                </li>
-              )
-            })}
-          </ul>
-        </div>
-      </nav>
-    </>
+      <ul className="stepper-nav__list">
+        {SECTIONS.map((sec, index) => {
+          const Icon = SECTION_ICONS[sec.id] ?? Home
+          const isActive = index === activeIndex
+          const isReached = index === 0 || index <= reachedIndex
+          return (
+            <li key={sec.id} className="stepper-nav__item">
+              <a
+                ref={(el) => {
+                  linkRefs.current[index] = el
+                }}
+                href={`#${sec.id}`}
+                className={`stepper-nav__link${isReached ? ' stepper-nav__link--reached' : ''}${
+                  isActive ? ' stepper-nav__link--active' : ''
+                }`}
+                aria-label={`${sec.label}, section ${index + 1} of ${SECTIONS.length}`}
+                aria-current={isActive ? 'step' : undefined}
+                onKeyDown={(event) => handleKeyDown(event, index)}
+                onClick={(event) => {
+                  event.preventDefault()
+                  onSelectSection?.(sec.id)
+                }}
+              >
+                <span className="stepper-nav__circle" aria-hidden="true">
+                  <Icon size={20} strokeWidth={1.75} />
+                </span>
+                <span className="stepper-nav__label">
+                  {sec.num} {sec.label}
+                </span>
+              </a>
+            </li>
+          )
+        })}
+      </ul>
+    </nav>
   )
 }

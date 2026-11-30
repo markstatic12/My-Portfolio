@@ -1,7 +1,5 @@
 import GlassCard from '../../components/GlassCard/GlassCard'
 import HighlighterLabel from '../../components/HighlighterLabel/HighlighterLabel'
-import SelectionFrame from '../../components/SelectionFrame/SelectionFrame'
-import ToolStack from '../../components/ToolStack/ToolStack'
 import { profile } from '../../data/profile'
 import './About.css'
 
@@ -17,7 +15,7 @@ export default function About() {
             <HighlighterLabel>About</HighlighterLabel>
           </div>
           <h2 id="about-heading" className="section-view__title" tabIndex={-1}>
-            {profile.fullName}
+            Background and approach.
           </h2>
 
           <GlassCard label="About me">
@@ -26,24 +24,20 @@ export default function About() {
                 {para}
               </p>
             ))}
-            <p className="about__meta">
-              {profile.location} — {profile.city}
-            </p>
           </GlassCard>
         </div>
 
         <div className="about__right">
-          <SelectionFrame className="about__portrait-frame">
-            <img
-              className="about__portrait"
-              src={profile.portrait.src}
-              alt={profile.portrait.alt}
-              width={profile.portrait.width}
-              height={profile.portrait.height}
-              loading="lazy"
-            />
-          </SelectionFrame>
-          <ToolStack tools={profile.toolStack} />
+          <GlassCard label="Facts" className="about__facts-card">
+            <dl className="about__facts">
+              {profile.aboutFacts.map((fact) => (
+                <div className="about__fact" key={fact.label}>
+                  <dt className="about__fact-label">{fact.label}</dt>
+                  <dd className="about__fact-value">{fact.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </GlassCard>
         </div>
       </div>
     </section>
