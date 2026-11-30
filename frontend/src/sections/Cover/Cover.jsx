@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'framer-motion'
-import IdentityGlyph from '../../components/IdentityGlyph/IdentityGlyph'
 import PillTag from '../../components/PillTag/PillTag'
 import { profile } from '../../data/profile'
 import './Cover.css'
@@ -17,16 +16,12 @@ function OpeningScene({ contentRef = null, ariaHidden = false, onPillAction = nu
         <div className="cover__wordmark-wrap">
           {ariaHidden ? (
             <span className="cover__wordmark">
-              <span className="cover__wordmark-text">
-                Avzero
-                <IdentityGlyph />
-              </span>
+              <span className="cover__wordmark-text">Avzeroo</span>
             </span>
           ) : (
             <h1 id="cover-heading" className="cover__wordmark" aria-label="Avzeroo">
               <span className="cover__wordmark-text" aria-hidden="true">
-                Avzero
-                <IdentityGlyph />
+                Avzeroo
               </span>
             </h1>
           )}
