@@ -112,19 +112,23 @@ function App() {
   const progress = (activeIndex + 1) / SECTIONS.length
   const ActiveComponent = SECTION_MAP[activeSection] ?? Cover
 
+  const isOpening = activeSection === 'cover'
+
   return (
     <SectionContext.Provider value={contextValue}>
       <a className="skip-link" href="#main-content">
         Skip to content
       </a>
 
-      <Nav />
-      <CornerToggles
-        canPrev={Boolean(prevSection)}
-        canNext={Boolean(nextSection)}
-        prevLabel={prevSection?.label}
-        nextLabel={nextSection?.label}
-      />
+      {!isOpening && <Nav />}
+      {!isOpening && (
+        <CornerToggles
+          canPrev={Boolean(prevSection)}
+          canNext={Boolean(nextSection)}
+          prevLabel={prevSection?.label}
+          nextLabel={nextSection?.label}
+        />
+      )}
 
       <main id="main-content" tabIndex={-1}>
         <SectionErrorBoundary key={activeSection}>
@@ -137,11 +141,11 @@ function App() {
               transition={
                 prefersReduced
                   ? { duration: 0 }
-                  : { duration: 0.32, ease: [0.2, 0.8, 0.2, 1] }
+                  : { duration: 0.34, ease: [0.2, 0.8, 0.2, 1] }
               }
             >
-              {activeSection === 'cover' ? (
-                <Cover onOpenProjects={() => navigateTo('projects')} />
+              {isOpening ? (
+                <Cover onEnter={() => navigateTo('about')} />
               ) : (
                 <ActiveComponent />
               )}
@@ -150,7 +154,7 @@ function App() {
         </SectionErrorBoundary>
       </main>
 
-      <Rail label={profile.fullName} year={profile.year} progress={progress} />
+      {!isOpening && <Rail label={profile.fullName} year={profile.year} progress={progress} />}
     </SectionContext.Provider>
   )
 }

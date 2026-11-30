@@ -1,28 +1,29 @@
 import { motion, useReducedMotion } from 'framer-motion'
 import './SelectionFrame.css'
 
-const HANDLE_POSITIONS = [
-  'tl',
-  'tm',
-  'tr',
-  'mr',
-  'br',
-  'bm',
-  'bl',
-  'ml',
-]
+const HANDLE_POSITIONS = ['tl', 'tm', 'tr', 'mr', 'br', 'bm', 'bl', 'ml']
 
 export default function SelectionFrame({
   children,
   animateEntrance = false,
   showCursor = false,
+  onSelect,
+  ariaLabel,
   className = '',
 }) {
   const prefersReduced = useReducedMotion()
   const shouldAnimate = animateEntrance && !prefersReduced
+  const Tag = onSelect ? 'button' : 'div'
 
   return (
-    <div className={`selection-frame${className ? ` ${className}` : ''}`}>
+    <Tag
+      type={onSelect ? 'button' : undefined}
+      onClick={onSelect}
+      aria-label={onSelect ? ariaLabel : undefined}
+      className={`selection-frame${onSelect ? ' selection-frame--interactive' : ''}${
+        className ? ` ${className}` : ''
+      }`}
+    >
       <svg className="selection-frame__border" aria-hidden="true">
         <motion.rect
           x="0.5"
@@ -53,8 +54,8 @@ export default function SelectionFrame({
           transition={
             shouldAnimate
               ? {
-                  duration: 0.16,
-                  delay: 0.35 + index * 0.06,
+                  duration: 0.14,
+                  delay: 0.34 + index * 0.06,
                   ease: [0.2, 0.8, 0.2, 1],
                 }
               : { duration: 0 }
@@ -66,21 +67,21 @@ export default function SelectionFrame({
         <motion.span
           className="selection-frame__cursor"
           aria-hidden="true"
-          initial={shouldAnimate ? { x: 26, y: 26, opacity: 0, scale: 1 } : false}
+          initial={shouldAnimate ? { x: 24, y: 24, opacity: 0, scale: 1 } : false}
           animate={
             shouldAnimate
               ? {
-                  x: [26, 0, 0, 0],
-                  y: [26, 0, 0, 0],
+                  x: [24, 0, 0, 0],
+                  y: [24, 0, 0, 0],
                   opacity: [0, 1, 1, 1],
-                  scale: [1, 1, 0.86, 1],
+                  scale: [1, 1, 0.84, 1],
                 }
               : { x: 0, y: 0, opacity: 1, scale: 1 }
           }
           transition={
             shouldAnimate
               ? {
-                  duration: 0.55,
+                  duration: 0.5,
                   delay: 0.72,
                   times: [0, 0.55, 0.78, 1],
                   ease: [0.2, 0.8, 0.2, 1],
@@ -100,7 +101,7 @@ export default function SelectionFrame({
         </motion.span>
       )}
 
-      <div className="selection-frame__content">{children}</div>
-    </div>
+      <span className="selection-frame__content">{children}</span>
+    </Tag>
   )
 }

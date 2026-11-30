@@ -9,7 +9,7 @@ export const SECTIONS = [
 
 export const profile = {
   fullName: 'Mark Anton Ledesma Camoro',
-  shortName: 'Avezero',
+  shortName: 'Avzeroo',
   initials: 'MC',
   roleBold: 'Frontend',
   roleItalic: 'developer',
