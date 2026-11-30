@@ -1,6 +1,5 @@
 import HighlighterLabel from '../../components/HighlighterLabel/HighlighterLabel'
 import OvalNote from '../../components/OvalNote/OvalNote'
-import SelectionFrame from '../../components/SelectionFrame/SelectionFrame'
 import ToolStack from '../../components/ToolStack/ToolStack'
 import { profile } from '../../data/profile'
 import './Home.css'
@@ -46,17 +45,7 @@ export default function Home() {
         </div>
 
         <div className="home__right">
-          <SelectionFrame className="home__portrait-frame">
-            <div className="home__portrait-clip">
-              <img
-                className="home__portrait"
-                src={profile.portrait.src}
-                alt={profile.portrait.alt}
-                width={profile.portrait.width}
-                height={profile.portrait.height}
-              />
-            </div>
-          </SelectionFrame>
+          {/* TODO: Home grand design pending owner idea. */}
           <ToolStack tools={profile.toolStack} />
         </div>
       </div>

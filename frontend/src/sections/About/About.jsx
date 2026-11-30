@@ -1,5 +1,6 @@
 import GlassCard from '../../components/GlassCard/GlassCard'
 import HighlighterLabel from '../../components/HighlighterLabel/HighlighterLabel'
+import SelectionFrame from '../../components/SelectionFrame/SelectionFrame'
 import { profile } from '../../data/profile'
 import './About.css'
 
@@ -14,8 +15,9 @@ export default function About() {
             </span>
             <HighlighterLabel>About</HighlighterLabel>
           </div>
-          <h2 id="about-heading" className="section-view__title" tabIndex={-1}>
-            Background and approach.
+
+          <h2 id="about-heading" className="sr-only" tabIndex={-1}>
+            About me
           </h2>
 
           <GlassCard label="About me">
@@ -24,20 +26,25 @@ export default function About() {
                 {para}
               </p>
             ))}
+            <p className="about__school">
+              {profile.location} — {profile.city}
+            </p>
           </GlassCard>
         </div>
 
         <div className="about__right">
-          <GlassCard label="Facts" className="about__facts-card">
-            <dl className="about__facts">
-              {profile.aboutFacts.map((fact) => (
-                <div className="about__fact" key={fact.label}>
-                  <dt className="about__fact-label">{fact.label}</dt>
-                  <dd className="about__fact-value">{fact.value}</dd>
-                </div>
-              ))}
-            </dl>
-          </GlassCard>
+          <SelectionFrame className="about__portrait-frame">
+            <div className="about__portrait-clip">
+              <img
+                className="about__portrait"
+                src={profile.portrait.src}
+                alt={profile.portrait.alt}
+                width={profile.portrait.width}
+                height={profile.portrait.height}
+                loading="lazy"
+              />
+            </div>
+          </SelectionFrame>
         </div>
       </div>
     </section>

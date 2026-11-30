@@ -32,11 +32,6 @@ export const projects = [
       live: null,
       repo: null,
     },
-    images: [
-      {
-        src: '/images/me-in-black.jpg',
-        alt: 'Portrait asset integrated in the portfolio About section',
-      },
-    ],
+    images: [],
   },
 ]
