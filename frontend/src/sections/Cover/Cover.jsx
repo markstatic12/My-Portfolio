@@ -5,16 +5,16 @@ import PillTag from '../../components/PillTag/PillTag'
 import { profile } from '../../data/profile'
 import './Cover.css'
 
-function OpeningScene({ wordmarkRef = null, ariaHidden = false, onPillAction = null }) {
+function OpeningScene({ contentRef = null, ariaHidden = false, onPillAction = null }) {
   return (
     <div className="cover__scene" aria-hidden={ariaHidden || undefined}>
-      <div className="cover__inner">
+      <div ref={contentRef} className="cover__inner">
         <p className="cover__lockup">
           <strong className="cover__lockup-bold">{profile.roleBold}</strong>{' '}
           <em className="cover__lockup-italic">{profile.roleItalic}</em>
         </p>
 
-        <div ref={wordmarkRef} className="cover__wordmark-wrap">
+        <div className="cover__wordmark-wrap">
           {ariaHidden ? (
             <span className="cover__wordmark">
               <span className="cover__wordmark-text">
@@ -46,7 +46,7 @@ export default function Cover({ onEnter }) {
   const prefersReduced = useReducedMotion()
   const completedRef = useRef(false)
 
-  const wordmarkRef = useRef(null)
+  const contentRef = useRef(null)
   const marqueeRef = useRef(null)
   const boundsRef = useRef({
     startX: 0,
@@ -112,25 +112,29 @@ export default function Cover({ onEnter }) {
     }
   }, [finishOpening, prefersReduced])
 
-  // Scripted ~4s timeline using framer-motion motion values
+  // Scripted ~4s timeline using framer-motion motion values (measured once after fonts ready)
   useEffect(() => {
     if (prefersReduced) return undefined
 
-    const measure = () => {
-      const el = wordmarkRef.current
+    let cancelled = false
+    const controls = []
+
+    const measureOnce = () => {
+      const el = contentRef.current
       const marqueeEl = marqueeRef.current
       if (!el) return false
       const rect = el.getBoundingClientRect()
       const vw = window.innerWidth
       const vh = window.innerHeight
-      const pad = 20
+      const pad = vw < 480 ? 16 : 32
+      const glyphExtra = vw < 480 ? 8 : 16
       const startX = Math.max(8, rect.left - pad)
       const startY = Math.max(8, rect.top - pad)
-      const endX = Math.min(vw - 8, rect.right + pad)
+      const endX = Math.min(vw - 8, rect.right + pad + glyphExtra)
       const endY = Math.min(vh - 8, rect.bottom + pad)
-      const originX = Math.min(vw - 36, endX + 56)
-      const originY = Math.min(vh - 36, endY + 56)
-      const centerX = rect.left + rect.width * 0.52
+      const originX = Math.min(vw - 28, endX + 48)
+      const originY = Math.min(vh - 28, endY + 48)
+      const centerX = rect.left + rect.width * 0.5
       const centerY = rect.top + rect.height * 0.52
 
       boundsRef.current = { startX, startY, endX, endY, vw, vh, originX, originY, centerX, centerY }
@@ -144,17 +148,17 @@ export default function Cover({ onEnter }) {
       return true
     }
 
-    if (!measure()) {
-      finishOpening()
-      return undefined
-    }
-
-    window.addEventListener('resize', measure, { passive: true })
-
-    let cancelled = false
-    const controls = []
-
     const run = async () => {
+      if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready
+      }
+      if (cancelled) return
+
+      if (!measureOnce()) {
+        finishOpening()
+        return
+      }
+
       const b = boundsRef.current
       cursorX.set(b.originX)
       cursorY.set(b.originY)
@@ -165,7 +169,7 @@ export default function Cover({ onEnter }) {
       await fadeIn.finished
       if (cancelled) return
 
-      // 2. Glide along slight curve to top-left of wordmark
+      // 2. Glide along slight curve to top-left of box
       const { startX, startY, originX, originY } = boundsRef.current
       const ctrlX = (originX + startX) * 0.5 - 32
       const ctrlY = (originY + startY) * 0.5 + 28
@@ -187,7 +191,7 @@ export default function Cover({ onEnter }) {
       await press.finished
       if (cancelled) return
 
-      // 3b. Drag diagonally across wordmark; sharp clip-path & marquee grow together
+      // 3b. Drag diagonally across full composition; sharp clip-path & marquee grow together
       marqueeOpacity.set(1)
       const { endX, endY, centerX, centerY } = boundsRef.current
       const dragProg = animate(dragProgress, 1, { duration: 1.05, ease: [0.2, 0.8, 0.2, 1] })
@@ -197,7 +201,7 @@ export default function Cover({ onEnter }) {
       await Promise.all([dragProg.finished, dragX.finished, dragY.finished])
       if (cancelled) return
 
-      // 4. Pause briefly on sharp wordmark inside marquee, then move onto wordmark
+      // 4. Pause briefly on sharp composition inside marquee, then move onto wordmark
       const moveX = animate(cursorX, centerX, {
         duration: 0.52,
         delay: 0.45,
@@ -228,7 +232,6 @@ export default function Cover({ onEnter }) {
     return () => {
       cancelled = true
       controls.forEach((ctrl) => ctrl.stop?.())
-      window.removeEventListener('resize', measure)
     }
   }, [
     cursorOpacity,
@@ -268,7 +271,7 @@ export default function Cover({ onEnter }) {
         className="cover__layer cover__layer--sharp"
         style={{ clipPath: sharpClipPath }}
       >
-        <OpeningScene wordmarkRef={wordmarkRef} onPillAction={finishOpening} />
+        <OpeningScene contentRef={contentRef} onPillAction={finishOpening} />
       </motion.div>
 
       {prefersReduced && (
