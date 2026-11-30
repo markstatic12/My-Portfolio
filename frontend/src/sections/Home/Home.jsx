@@ -1,4 +1,5 @@
 import HighlighterLabel from '../../components/HighlighterLabel/HighlighterLabel'
+import OvalNote from '../../components/OvalNote/OvalNote'
 import SelectionFrame from '../../components/SelectionFrame/SelectionFrame'
 import ToolStack from '../../components/ToolStack/ToolStack'
 import { profile } from '../../data/profile'
@@ -6,7 +7,11 @@ import './Home.css'
 
 export default function Home() {
   return (
-    <section className="section-view home" id="home" aria-labelledby="home-heading">
+    <section
+      className="section-view section-view--atmosphere home"
+      id="home"
+      aria-labelledby="home-heading"
+    >
       <div className="section-view__inner home__grid">
         <div className="home__left">
           <div className="section-heading-row">
@@ -14,6 +19,9 @@ export default function Home() {
               01
             </span>
             <HighlighterLabel>Home</HighlighterLabel>
+            <OvalNote rotate={-2.5} className="home__oval-note">
+              Open to internships
+            </OvalNote>
           </div>
 
           <p className="home__lockup">
@@ -25,7 +33,10 @@ export default function Home() {
             {profile.fullName}
           </h1>
 
-          <p className="home__headline">{profile.headline}</p>
+          <p className="home__headline">
+            Frontend systems and UI/UX built from wireframe to{' '}
+            <em className="home__serif-accent">Spring Boot API.</em>
+          </p>
 
           <div className="home__actions">
             <a className="home__cta" href="#projects">

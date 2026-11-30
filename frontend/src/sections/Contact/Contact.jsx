@@ -1,4 +1,3 @@
-import GlassCard from '../../components/GlassCard/GlassCard'
 import HighlighterLabel from '../../components/HighlighterLabel/HighlighterLabel'
 import { profile } from '../../data/profile'
 import { useSectionNav } from '../../data/SectionContext'
@@ -10,8 +9,12 @@ export default function Contact() {
   const hasAnyLink = Boolean(email || github || linkedin)
 
   return (
-    <section className="section-view contact" id="contact" aria-labelledby="contact-heading">
-      <div className="section-view__inner">
+    <section
+      className="section-view section-view--atmosphere contact"
+      id="contact"
+      aria-labelledby="contact-heading"
+    >
+      <div className="section-view__inner contact__inner">
         <div className="section-heading-row">
           <span className="section-heading-num" aria-hidden="true">
             06
@@ -22,27 +25,10 @@ export default function Contact() {
           Start a conversation.
         </h2>
 
-        <div className="contact__grid">
-          <GlassCard label="Availability">
-            <p className="contact__text">{availability}</p>
-            <div className="contact__actions">
-              {email ? (
-                <a className="contact__primary" href={`mailto:${email}`}>
-                  Send email
-                </a>
-              ) : (
-                <button
-                  type="button"
-                  className="contact__primary"
-                  onClick={() => navigateTo('projects')}
-                >
-                  View projects
-                </button>
-              )}
-            </div>
-          </GlassCard>
+        <div className="contact__sheet">
+          <p className="contact__availability">{availability}</p>
 
-          <GlassCard label="Direct links">
+          <div className="contact__sheet-row">
             {hasAnyLink ? (
               <ul className="contact__links">
                 {email && (
@@ -72,7 +58,23 @@ export default function Contact() {
                 Content needed: email address, GitHub profile URL, and LinkedIn profile URL.
               </p>
             )}
-          </GlassCard>
+
+            <div className="contact__actions">
+              {email ? (
+                <a className="contact__primary" href={`mailto:${email}`}>
+                  Send email
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  className="contact__primary"
+                  onClick={() => navigateTo('projects')}
+                >
+                  View projects
+                </button>
+              )}
+            </div>
+          </div>
         </div>
       </div>
     </section>

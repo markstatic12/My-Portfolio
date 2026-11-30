@@ -226,6 +226,15 @@ function App() {
 
   return (
     <SectionContext.Provider value={contextValue}>
+      <div className="grain-overlay" aria-hidden="true">
+        <svg className="grain-overlay__svg" xmlns="http://www.w3.org/2000/svg">
+          <filter id="portfolio-grain">
+            <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch" />
+          </filter>
+          <rect width="100%" height="100%" filter="url(#portfolio-grain)" />
+        </svg>
+      </div>
+
       <a className="skip-link" href="#main-content">
         Skip to content
       </a>
