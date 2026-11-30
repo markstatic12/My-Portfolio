@@ -1,19 +1,15 @@
 .identity-glyph {
-  display: inline-grid;
-  place-items: center;
-  width: 0.72em;
-  height: 0.72em;
-  margin-left: 0.02em;
+  display: inline-block;
+  width: 0.56em;
+  height: 0.56em;
+  margin-left: 0.015em;
   border-radius: var(--radius-pill);
-  border: 2px solid var(--text);
-  background: radial-gradient(circle at 50% 45%, var(--glow) 0%, transparent 72%);
-  box-shadow: 0 0 24px var(--glow);
-  color: var(--text);
-  vertical-align: -0.04em;
+  box-shadow: 0 0 40px rgba(255, 255, 255, 0.55);
+  vertical-align: -0.02em;
 }
 
-.identity-glyph__crosshair {
-  width: 48%;
-  height: 48%;
-  color: var(--text);
+.identity-glyph__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
