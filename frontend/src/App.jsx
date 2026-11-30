@@ -37,10 +37,31 @@ class SectionErrorBoundary extends Component {
   }
 }
 
-function getSectionFromHash() {
-  if (typeof window === 'undefined') return 'cover'
+const OPENING_SESSION_KEY = 'portfolio-opening-seen'
+
+function hasSeenOpeningThisSession() {
+  if (typeof window === 'undefined') return true
+  try {
+    return window.sessionStorage.getItem(OPENING_SESSION_KEY) === '1'
+  } catch {
+    return true
+  }
+}
+
+function markOpeningSeen() {
+  if (typeof window === 'undefined') return
+  try {
+    window.sessionStorage.setItem(OPENING_SESSION_KEY, '1')
+  } catch {
+    // Ignore storage failures
+  }
+}
+
+function getInitialSection() {
+  if (typeof window === 'undefined') return 'about'
   const hash = window.location.hash.replace('#', '')
-  return SECTIONS.some((sec) => sec.id === hash) ? hash : 'cover'
+  if (SECTIONS.some((sec) => sec.id === hash)) return hash
+  return hasSeenOpeningThisSession() ? 'about' : 'cover'
 }
 
 const SECTION_MAP = {
@@ -53,7 +74,7 @@ const SECTION_MAP = {
 }
 
 function App() {
-  const [activeSection, setActiveSection] = useState(getSectionFromHash)
+  const [activeSection, setActiveSection] = useState(getInitialSection)
   const prefersReduced = useReducedMotion()
 
   const focusSectionHeading = useCallback((sectionId) => {
@@ -91,7 +112,7 @@ function App() {
 
   useEffect(() => {
     const onHashOrPop = () => {
-      setActiveSection(getSectionFromHash())
+      setActiveSection(getInitialSection())
     }
     window.addEventListener('hashchange', onHashOrPop)
     window.addEventListener('popstate', onHashOrPop)
@@ -100,6 +121,11 @@ function App() {
       window.removeEventListener('popstate', onHashOrPop)
     }
   }, [])
+
+  const enterDashboard = useCallback(() => {
+    markOpeningSeen()
+    navigateTo('about')
+  }, [navigateTo])
 
   const contextValue = useMemo(
     () => ({ activeSection, navigateTo, stepSection }),
@@ -145,7 +171,7 @@ function App() {
               }
             >
               {isOpening ? (
-                <Cover onEnter={() => navigateTo('about')} />
+                <Cover onEnter={enterDashboard} />
               ) : (
                 <ActiveComponent />
               )}
