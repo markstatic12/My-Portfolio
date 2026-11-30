@@ -1,0 +1,21 @@
+.identity-glyph {
+  display: inline-grid;
+  place-items: center;
+  width: 0.74em;
+  height: 0.74em;
+  margin-left: 0.03em;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--text);
+  background: radial-gradient(circle at 50% 40%, var(--glow) 0%, rgba(255, 255, 255, 0.08) 70%);
+  vertical-align: -0.04em;
+}
+
+.identity-glyph__mark {
+  font-family: var(--font-mono);
+  font-size: 0.32em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--text);
+  line-height: 1;
+  -webkit-text-fill-color: var(--text);
+}

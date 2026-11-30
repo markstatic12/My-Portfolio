@@ -1,13 +1,16 @@
 import './App.css'
+import Cover from './sections/Cover/Cover'
 
 function App() {
   return (
-    <main className="starter-page">
-      <div className="starter-card">
-        <h1>Mark Anton Ledesma Camoro</h1>
-        <p>Clean starter — ready to build from scratch.</p>
-      </div>
-    </main>
+    <>
+      <a className="skip-link" href="#main-content">
+        Skip to content
+      </a>
+      <main id="main-content" tabIndex={-1}>
+        <Cover />
+      </main>
+    </>
   )
 }
 
