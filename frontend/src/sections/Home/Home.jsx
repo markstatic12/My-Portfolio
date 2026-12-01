@@ -20,20 +20,20 @@ export default function Home() {
       <GradientASCII
         className="home__ascii-bg"
         aria-hidden="true"
-        colors={['#0a0a0a', '#0f1a05', '#2a4707', '#c8ff00']}
+        colors={['#0a0a0a', '#0f1a05', '#2a4707', '#2a4707', '#c8ff00']}
         shape="horizon"
         characters=" =+xX0S8#@"
         cellSize={18}
         density={0.8}
-        glyphOpacity={0.85}
-        glow={0.2}
+        glyphOpacity={0.6}
+        glow={0.1}
         depthOfField={0}
         flicker={0.2}
         softness={0.5}
         scale={1}
         flow={0.8}
         speed={1.8}
-        gradientOpacity={0.9}
+        gradientOpacity={0.5}
         grain={0.08}
         variation={0}
         mouseInteraction
