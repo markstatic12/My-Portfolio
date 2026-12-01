@@ -7,6 +7,11 @@ import HomeScene from '../../scene3d/HomeScene'
 import './Home.css'
 
 const DEV_POSES = ['ready', 'typing', 'presenting', 'handsUp']
+const HOME_KEYFRAMES = [
+  { at: 0, pose: 'typing' },
+  { at: 0.65, pose: 'presenting' },
+  { at: 1, pose: 'presenting' },
+]
 
 export default function Home() {
   const sceneRef = useRef(null)
@@ -42,7 +47,13 @@ export default function Home() {
         intro
         lightMode={false}
       />
-      <HomeScene ref={sceneRef} hands="human" tone={0x8d5a3b} pose="typing" interactive={false} />
+      <HomeScene
+        ref={sceneRef}
+        hands="human"
+        tone={0x8d5a3b}
+        keyframes={HOME_KEYFRAMES}
+        interactive={false}
+      />
 
       <div className="section-view__inner home__grid">
         <div className="home__left">

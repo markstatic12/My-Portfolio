@@ -63,6 +63,7 @@ function Parallax({ enabled, children }) {
 function ProceduralRig({ hands, tone, pose, progressRef, keyframes, reduced, onRig }) {
   const invalidate = useThree((s) => s.invalidate);
   const rig = useMemo(() => buildRig({ hands, tone }), [hands, tone]);
+  const stageRef = useRef(null);
   const current = useRef(clonePose(POSES.ready));
 
   useEffect(() => {
@@ -80,12 +81,25 @@ function ProceduralRig({ hands, tone, pose, progressRef, keyframes, reduced, onR
 
   useFrame((state, dt) => {
     if (reduced) return;
+    const step = Math.min(dt, 0.05);
+    if (stageRef.current) {
+      const scrollP = pose == null ? THREE.MathUtils.smoothstep(progressRef?.current ?? 0, 0, 0.75) : 0;
+      stageRef.current.rotation.y = THREE.MathUtils.damp(stageRef.current.rotation.y, -0.36 * scrollP, 5, step);
+      stageRef.current.rotation.x = THREE.MathUtils.damp(stageRef.current.rotation.x, 0.06 * scrollP, 5, step);
+      stageRef.current.position.x = THREE.MathUtils.damp(stageRef.current.position.x, -0.32 * scrollP, 5, step);
+      stageRef.current.position.y = THREE.MathUtils.damp(stageRef.current.position.y, -0.15 * scrollP, 5, step);
+    }
+
     const target = pose != null ? resolvePose(pose) : poseAt(progressRef?.current ?? 0, keyframes);
-    dampPose(current.current, target, 5, Math.min(dt, 0.05));
+    dampPose(current.current, target, 5, step);
     rig.apply(current.current, state.clock.elapsedTime);
   });
 
-  return <primitive object={rig.group} />;
+  return (
+    <group ref={stageRef}>
+      <primitive object={rig.group} />
+    </group>
+  );
 }
 
 function GLBRig({ url }) {
