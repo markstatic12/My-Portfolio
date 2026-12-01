@@ -34,7 +34,7 @@ const HomeScene = forwardRef(function HomeScene(
 ) {
   const el = useRef(null);
   const progressRef = useRef(0);
-  const [visible, setVisible] = useState(false);
+  const [visible, setVisible] = useState(true);
   const [ready, setReady] = useState(false);
   const [supported] = useState(hasWebGL);
   const [reduced, setReduced] = useState(false);
@@ -54,23 +54,30 @@ const HomeScene = forwardRef(function HomeScene(
     return () => mq.removeEventListener('change', update);
   }, []);
 
-  useEffect(() => {
-    if (!el.current) return undefined;
-    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0.02 });
-    io.observe(el.current);
-    return () => io.disconnect();
-  }, []);
-
-  // Scroll progress of the Home section: 0 at the top, 1 once ~85 percent has scrolled away.
+  // Scroll progress across Home -> About: 0 at top of Home, 1 at About, then fades out past About.
   useEffect(() => {
     const target = scrollTarget || window;
     let raf = 0;
     const update = () => {
       raf = 0;
-      const section = el.current?.offsetParent || el.current?.parentElement;
+      const section = el.current?.parentElement;
       if (!section) return;
       const r = section.getBoundingClientRect();
-      progressRef.current = Math.min(1, Math.max(0, -r.top / (r.height * 0.85)));
+      const span = Math.max(1, r.height);
+      progressRef.current = Math.min(1, Math.max(0, -r.top / span));
+
+      const aboutEl = document.getElementById('about');
+      let fade = 1;
+      if (aboutEl) {
+        const ar = aboutEl.getBoundingClientRect();
+        if (ar.top < 0) {
+          fade = Math.min(1, Math.max(0, 1 + ar.top / Math.max(1, ar.height * 0.45)));
+        }
+      } else {
+        fade = Math.min(1, Math.max(0, 1 + (r.top + r.height) / Math.max(1, r.height * 0.45)));
+      }
+      el.current?.style.setProperty('--scene-fade', fade.toFixed(3));
+      setVisible(fade > 0.02);
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
     target.addEventListener('scroll', onScroll, { passive: true });

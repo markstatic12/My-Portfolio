@@ -83,11 +83,13 @@ function ProceduralRig({ hands, tone, pose, progressRef, keyframes, reduced, onR
     if (reduced) return;
     const step = Math.min(dt, 0.05);
     if (stageRef.current) {
-      const scrollP = pose == null ? THREE.MathUtils.smoothstep(progressRef?.current ?? 0, 0, 0.75) : 0;
-      stageRef.current.rotation.y = THREE.MathUtils.damp(stageRef.current.rotation.y, -0.36 * scrollP, 5, step);
-      stageRef.current.rotation.x = THREE.MathUtils.damp(stageRef.current.rotation.x, 0.06 * scrollP, 5, step);
-      stageRef.current.position.x = THREE.MathUtils.damp(stageRef.current.position.x, -0.32 * scrollP, 5, step);
-      stageRef.current.position.y = THREE.MathUtils.damp(stageRef.current.position.y, -0.15 * scrollP, 5, step);
+      const scrollP = pose == null ? THREE.MathUtils.smoothstep(progressRef?.current ?? 0, 0, 0.85) : 0;
+      const s = THREE.MathUtils.damp(stageRef.current.scale.x, 1 - 0.22 * scrollP, 5, step);
+      stageRef.current.scale.setScalar(s);
+      stageRef.current.rotation.y = THREE.MathUtils.damp(stageRef.current.rotation.y, -0.42 * scrollP, 5, step);
+      stageRef.current.rotation.x = THREE.MathUtils.damp(stageRef.current.rotation.x, 0.08 * scrollP, 5, step);
+      stageRef.current.position.x = THREE.MathUtils.damp(stageRef.current.position.x, -0.2 * scrollP, 5, step);
+      stageRef.current.position.y = THREE.MathUtils.damp(stageRef.current.position.y, -0.68 * scrollP, 5, step);
     }
 
     const target = pose != null ? resolvePose(pose) : poseAt(progressRef?.current ?? 0, keyframes);

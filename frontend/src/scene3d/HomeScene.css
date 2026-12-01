@@ -1,9 +1,10 @@
-/* Sits on the right of the Home section and bleeds off the bottom edge.
+/* Follows from Home into About on the right and bleeds off the bottom edge.
    Decorative only: no pointer events, hidden from assistive tech. */
 .home-scene {
-  position: absolute;
+  position: fixed;
   right: 0;
   bottom: 0;
+  z-index: 1;
   width: min(64vw, 1040px);
   height: min(84dvh, 840px);
   pointer-events: none;
@@ -21,7 +22,7 @@
     linear-gradient(to top, transparent 0, #000 14%);
   mask-composite: intersect;
 }
-.home-scene.is-ready { opacity: 1; }
+.home-scene.is-ready { opacity: var(--scene-fade, 1); }
 
 @media (max-width: 900px) {
   .home-scene { width: 100%; height: 46dvh; }
