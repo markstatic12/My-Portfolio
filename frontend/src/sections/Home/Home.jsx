@@ -1,4 +1,3 @@
-import { useRef } from 'react'
 import GradientASCII from '../../components/GradientASCII'
 import HighlighterLabel from '../../components/HighlighterLabel/HighlighterLabel'
 import OvalNote from '../../components/OvalNote/OvalNote'
@@ -6,15 +5,7 @@ import { profile } from '../../data/profile'
 import HomeScene from '../../scene3d/HomeScene'
 import './Home.css'
 
-const DEV_POSES = ['ready', 'typing', 'presenting', 'handsUp']
-const HOME_KEYFRAMES = [
-  { at: 0, pose: 'typing' },
-  { at: 0.65, pose: 'presenting' },
-  { at: 1, pose: 'presenting' },
-]
-
 export default function Home() {
-  const sceneRef = useRef(null)
 
   return (
     <section
@@ -48,10 +39,9 @@ export default function Home() {
         lightMode={false}
       />
       <HomeScene
-        ref={sceneRef}
         hands="human"
         tone={0x8d5a3b}
-        keyframes={HOME_KEYFRAMES}
+        pose="typing"
         interactive={false}
       />
 
@@ -86,28 +76,6 @@ export default function Home() {
               {profile.ctaLabel}
             </a>
           </div>
-
-          {import.meta.env.DEV && (
-            <div className="home__dev-poses" role="group" aria-label="Dev 3D pose tester">
-              {DEV_POSES.map((poseName) => (
-                <button
-                  key={poseName}
-                  type="button"
-                  className="home__dev-pose-btn"
-                  onClick={() => sceneRef.current?.setPose(poseName)}
-                >
-                  {poseName}
-                </button>
-              ))}
-              <button
-                type="button"
-                className="home__dev-pose-btn home__dev-pose-btn--clear"
-                onClick={() => sceneRef.current?.clearPose()}
-              >
-                scroll
-              </button>
-            </div>
-          )}
         </div>
 
         <div className="home__right">
