@@ -31,8 +31,8 @@ export default function Home() {
         flicker={0.2}
         softness={0.5}
         scale={1}
-        flow={0.5}
-        speed={1}
+        flow={0.8}
+        speed={1.8}
         gradientOpacity={0.55}
         grain={0.08}
         variation={0}

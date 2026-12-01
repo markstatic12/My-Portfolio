@@ -9,7 +9,7 @@ const MAX_TRAIL = 24;
 const CLICK_LIFE = 1.2;
 const TRAIL_LIFE = 0.7;
 const TRAIL_STEP = 0.015;
-const INTRO_SECONDS = 2.4;
+const INTRO_SECONDS = 0.95;
 const ATLAS_CELL_W = 60;
 const ATLAS_CELL_H = 100;
 const ATLAS_COLUMNS = 16;
@@ -100,12 +100,10 @@ vec3 horizon(vec2 p, float time, out float order) {
   float arch = -0.17 - 0.2 * x * x + 0.02 * sin(time * 0.6);
   float soft = mix(0.05, 0.22, uSoftness);
   float edge = p.y - arch;
-  float rim = 0.38 * smoothstep(-soft, 0.42, edge);
-  vec2 sun = vec2(0.08 * sin(time * 0.31) * span, 0.58);
-  float spread = length((p - sun) / vec2(0.95 * span, 0.75));
-  float sky = mix(0.55, 1.0, smoothstep(0.2, 0.95, spread));
-  order = clamp(edge * 1.3, 0.0, 1.0);
-  return vec3(rim, sky, smoothstep(0.18, 0.62, edge));
+  float rim = mix(0.28, 0.72, smoothstep(-soft - 0.35, 0.45, edge));
+  float sky = mix(0.55, 1.0, smoothstep(-0.35, 0.55, p.y));
+  order = clamp(length(p) * 0.85, 0.0, 1.0);
+  return vec3(rim, sky, smoothstep(-0.15, 0.55, edge));
 }
 
 vec3 pinch(vec2 p, float time, out float order) {
