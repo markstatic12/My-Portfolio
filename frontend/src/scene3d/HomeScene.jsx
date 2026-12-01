@@ -1,6 +1,13 @@
 // Lazy-loaded wrapper: the 3D code (three + R3F) is only downloaded on Home, only when
 // WebGL exists, and renders only while the section is on screen.
-import { Component, lazy, Suspense, useEffect, useRef, useState } from 'react';
+//
+// Controlling the hands (the scene is versatile):
+//   1. Scroll (default): the Home section scrolling away drives progress 0..1 through
+//      `keyframes` (ready -> handsUp). Pass your own keyframes to change the story.
+//   2. A decision / event: pass `pose="presenting"` (or any pose object), or use the ref:
+//        const scene = useRef();   <HomeScene ref={scene} />
+//        scene.current.setPose('handsUp');   scene.current.clearPose();  // back to scroll
+import { Component, forwardRef, lazy, Suspense, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import './HomeScene.css';
 
 const RobotLaptopScene = lazy(() => import('./RobotLaptopScene.jsx'));
@@ -21,12 +28,23 @@ class SceneBoundary extends Component {
   render() { return this.state.failed ? null : this.props.children; }
 }
 
-export default function HomeScene({ modelUrl }) {
-  const ref = useRef(null);
+const HomeScene = forwardRef(function HomeScene(
+  { modelUrl, hands = 'human', tone = 0x8d5a3b, pose, keyframes, scrollTarget, onRig },
+  ref,
+) {
+  const el = useRef(null);
+  const progressRef = useRef(0);
   const [visible, setVisible] = useState(false);
   const [ready, setReady] = useState(false);
   const [supported] = useState(hasWebGL);
   const [reduced, setReduced] = useState(false);
+  const [override, setOverride] = useState(null);
+
+  useImperativeHandle(ref, () => ({
+    setPose: (p) => setOverride(p),
+    clearPose: () => setOverride(null),
+    get progress() { return progressRef.current; },
+  }), []);
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -37,21 +55,46 @@ export default function HomeScene({ modelUrl }) {
   }, []);
 
   useEffect(() => {
-    if (!ref.current) return undefined;
-    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0.05 });
-    io.observe(ref.current);
+    if (!el.current) return undefined;
+    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0.02 });
+    io.observe(el.current);
     return () => io.disconnect();
   }, []);
 
+  // Scroll progress of the Home section: 0 at the top, 1 once ~85 percent has scrolled away.
+  useEffect(() => {
+    const target = scrollTarget || window;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const section = el.current?.offsetParent || el.current?.parentElement;
+      if (!section) return;
+      const r = section.getBoundingClientRect();
+      progressRef.current = Math.min(1, Math.max(0, -r.top / (r.height * 0.85)));
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+    target.addEventListener('scroll', onScroll, { passive: true });
+    update();
+    return () => { target.removeEventListener('scroll', onScroll); if (raf) cancelAnimationFrame(raf); };
+  }, [scrollTarget]);
+
+  const activePose = override ?? pose;
+
   return (
-    <div ref={ref} className={`home-scene${ready ? ' is-ready' : ''}`} aria-hidden="true">
+    <div ref={el} className={`home-scene${ready ? ' is-ready' : ''}`} aria-hidden="true">
       {supported && (
         <SceneBoundary>
           <Suspense fallback={null}>
-            <RobotLaptopScene active={visible} reduced={reduced} modelUrl={modelUrl} onReady={() => setReady(true)} />
+            <RobotLaptopScene
+              active={visible} reduced={reduced} modelUrl={modelUrl}
+              hands={hands} tone={tone} pose={activePose} progressRef={progressRef}
+              keyframes={keyframes} onRig={onRig} onReady={() => setReady(true)}
+            />
           </Suspense>
         </SceneBoundary>
       )}
     </div>
   );
-}
+});
+
+export default HomeScene;

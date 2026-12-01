@@ -1,13 +1,22 @@
-// Real-time 3D hero: glossy black robot hands typing on a laptop (React Three Fiber).
-// Procedural by default; pass `modelUrl` (a .glb) to swap in a sculpted model later.
+// Real-time 3D hero (React Three Fiber): a detailed laptop with rigged hands.
+// Everything moves from ONE pose object: pass `pose`, or let scroll `progressRef` drive a
+// keyframe timeline. Procedural by default; `modelUrl` swaps in a static .glb instead.
 import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber';
 import { Suspense, useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { buildRig, buildLights, buildStudioEnv, CAMERA } from './buildRig.js';
+import {
+  buildRig, buildLights, buildStudioEnv, CAMERA,
+  POSES, clonePose, dampPose, poseAt, resolvePose,
+} from './buildRig.js';
 
-// Reflections for the glossy black material: a tiny studio (lime strips + white softbox)
-// rendered once into an environment map.
+// Default timeline: hands on the keys at the top of Home, hands up once you scroll away.
+const DEFAULT_KEYFRAMES = [
+  { at: 0, pose: 'ready' },
+  { at: 0.6, pose: 'handsUp' },
+  { at: 1, pose: 'handsUp' },
+];
+
 function StudioEnvironment() {
   const { gl, scene } = useThree();
   useEffect(() => {
@@ -25,14 +34,12 @@ function StudioEnvironment() {
   return null;
 }
 
-// Re-render once when the scene becomes visible (needed for frameloop="demand").
 function Invalidate({ active }) {
   const invalidate = useThree((s) => s.invalidate);
   useEffect(() => { if (active) invalidate(); }, [active, invalidate]);
   return null;
 }
 
-// Gentle pointer parallax: the whole rig turns a few degrees toward the cursor.
 function Parallax({ enabled, children }) {
   const ref = useRef(null);
   const target = useRef({ x: 0, y: 0 });
@@ -53,14 +60,34 @@ function Parallax({ enabled, children }) {
   return <group ref={ref}>{children}</group>;
 }
 
-function ProceduralRig() {
-  const rig = useMemo(() => buildRig(), []);
-  useEffect(() => () => rig.dispose(), [rig]);
+function ProceduralRig({ hands, tone, pose, progressRef, keyframes, reduced, onRig }) {
+  const invalidate = useThree((s) => s.invalidate);
+  const rig = useMemo(() => buildRig({ hands, tone }), [hands, tone]);
+  const current = useRef(clonePose(POSES.ready));
+
+  useEffect(() => {
+    onRig?.(rig);
+    return () => rig.dispose();
+  }, [rig, onRig]);
+
+  // Reduced motion: no animation. Show the requested pose (or ready) once.
+  useEffect(() => {
+    if (!reduced) return;
+    current.current = clonePose(resolvePose(pose ?? 'ready'));
+    rig.apply(current.current, 0);
+    invalidate();
+  }, [reduced, pose, rig, invalidate]);
+
+  useFrame((state, dt) => {
+    if (reduced) return;
+    const target = pose != null ? resolvePose(pose) : poseAt(progressRef?.current ?? 0, keyframes);
+    dampPose(current.current, target, 5, Math.min(dt, 0.05));
+    rig.apply(current.current, state.clock.elapsedTime);
+  });
+
   return <primitive object={rig.group} />;
 }
 
-// Optional: a sculpted .glb (hands + laptop) replaces the procedural rig.
-// It is scaled to the same footprint and sits on y = 0.
 function GLBRig({ url }) {
   const gltf = useLoader(GLTFLoader, url);
   const object = useMemo(() => {
@@ -77,8 +104,18 @@ function GLBRig({ url }) {
   return <primitive object={object} />;
 }
 
-export default function RobotLaptopScene({ active = true, reduced = false, modelUrl, onReady }) {
-  const lights = useMemo(() => buildLights(), []);
+// Props
+//   hands: 'human' (default) | 'robot'      tone: 'black' | 'porcelain' | hex number (human only)
+//   pose: a name from POSES or a pose object. When set it wins and the hands move to it.
+//   progressRef + keyframes: scroll-driven timeline (used when `pose` is not set)
+//   onRig(rig): receive the rig to call rig.parts / rig.setScreenTexture yourself
+export default function RobotLaptopScene({
+  active = true, reduced = false, modelUrl, onReady, onRig,
+  hands = 'human', tone = 0x8d5a3b,
+  pose, progressRef, keyframes = DEFAULT_KEYFRAMES,
+}) {
+  const lime = hands === 'human' && tone !== 'black' ? 0.35 : 1;
+  const lights = useMemo(() => buildLights({ lime }), [lime]);
   const frameloop = !active ? 'never' : reduced ? 'demand' : 'always';
   return (
     <Canvas
@@ -101,7 +138,10 @@ export default function RobotLaptopScene({ active = true, reduced = false, model
         {modelUrl ? (
           <Suspense fallback={null}><GLBRig url={modelUrl} /></Suspense>
         ) : (
-          <ProceduralRig />
+          <ProceduralRig
+            hands={hands} tone={tone} pose={pose} progressRef={progressRef}
+            keyframes={keyframes} reduced={reduced} onRig={onRig}
+          />
         )}
       </Parallax>
     </Canvas>
