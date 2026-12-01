@@ -112,7 +112,7 @@ function GLBRig({ url }) {
 export default function RobotLaptopScene({
   active = true, reduced = false, modelUrl, onReady, onRig,
   hands = 'human', tone = 0x8d5a3b,
-  pose, progressRef, keyframes = DEFAULT_KEYFRAMES,
+  pose, progressRef, keyframes = DEFAULT_KEYFRAMES, interactive = true,
 }) {
   const lime = hands === 'human' && tone !== 'black' ? 0.35 : 1;
   const lights = useMemo(() => buildLights({ lime }), [lime]);
@@ -134,7 +134,7 @@ export default function RobotLaptopScene({
       <Invalidate active={active} />
       <StudioEnvironment />
       <primitive object={lights} />
-      <Parallax enabled={!reduced && active}>
+      <Parallax enabled={!reduced && active && interactive}>
         {modelUrl ? (
           <Suspense fallback={null}><GLBRig url={modelUrl} /></Suspense>
         ) : (

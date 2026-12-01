@@ -20,29 +20,29 @@ export default function Home() {
       <GradientASCII
         className="home__ascii-bg"
         aria-hidden="true"
-        colors={['#0a0a0a', '#0f1a05', '#2a4707', '#c8ff00']}
+        colors={['#2a4707']}
         shape="horizon"
         characters=" =+xX0S8#@"
         cellSize={18}
         density={0.8}
-        glyphOpacity={0.55}
-        glow={0.15}
+        glyphOpacity={0.35}
+        glow={0.08}
         depthOfField={0}
         flicker={0.2}
         softness={0.5}
         scale={1}
         flow={0.8}
         speed={1.8}
-        gradientOpacity={0.55}
-        grain={0.08}
+        gradientOpacity={0}
+        grain={0.04}
         variation={0}
-        mouseInteraction
+        mouseInteraction={false}
         scrambleRadius={0.1}
-        clickEffect="wave"
+        clickEffect="none"
         intro
         lightMode={false}
       />
-      <HomeScene ref={sceneRef} hands="human" tone={0x8d5a3b} />
+      <HomeScene ref={sceneRef} hands="human" tone={0x8d5a3b} pose="typing" interactive={false} />
 
       <div className="section-view__inner home__grid">
         <div className="home__left">

@@ -12,11 +12,13 @@
   /* melt the canvas edges into the page */
   -webkit-mask-image:
     linear-gradient(to right, transparent 0, #000 18%),
-    linear-gradient(to bottom, transparent 0, #000 12%);
+    linear-gradient(to bottom, transparent 0, #000 12%),
+    linear-gradient(to top, transparent 0, #000 14%);
   -webkit-mask-composite: source-in;
   mask-image:
     linear-gradient(to right, transparent 0, #000 18%),
-    linear-gradient(to bottom, transparent 0, #000 12%);
+    linear-gradient(to bottom, transparent 0, #000 12%),
+    linear-gradient(to top, transparent 0, #000 14%);
   mask-composite: intersect;
 }
 .home-scene.is-ready { opacity: 1; }

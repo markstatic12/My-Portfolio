@@ -29,7 +29,7 @@ class SceneBoundary extends Component {
 }
 
 const HomeScene = forwardRef(function HomeScene(
-  { modelUrl, hands = 'human', tone = 0x8d5a3b, pose, keyframes, scrollTarget, onRig },
+  { modelUrl, hands = 'human', tone = 0x8d5a3b, pose, keyframes, scrollTarget, onRig, interactive = true },
   ref,
 ) {
   const el = useRef(null);
@@ -88,7 +88,7 @@ const HomeScene = forwardRef(function HomeScene(
             <RobotLaptopScene
               active={visible} reduced={reduced} modelUrl={modelUrl}
               hands={hands} tone={tone} pose={activePose} progressRef={progressRef}
-              keyframes={keyframes} onRig={onRig} onReady={() => setReady(true)}
+              keyframes={keyframes} onRig={onRig} interactive={interactive} onReady={() => setReady(true)}
             />
           </Suspense>
         </SceneBoundary>
