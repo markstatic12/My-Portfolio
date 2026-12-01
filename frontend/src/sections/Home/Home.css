@@ -3,6 +3,13 @@
   overflow: hidden;
 }
 
+.home__ascii-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
 .home__grid {
   position: relative;
   z-index: 2;

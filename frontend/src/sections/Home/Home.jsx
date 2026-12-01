@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import GradientASCII from '../../components/GradientASCII'
 import HighlighterLabel from '../../components/HighlighterLabel/HighlighterLabel'
 import OvalNote from '../../components/OvalNote/OvalNote'
 import { profile } from '../../data/profile'
@@ -16,6 +17,31 @@ export default function Home() {
       id="home"
       aria-labelledby="home-heading"
     >
+      <GradientASCII
+        className="home__ascii-bg"
+        aria-hidden="true"
+        colors={['#0a0a0a', '#0f1a05', '#2a4707', '#c8ff00']}
+        shape="horizon"
+        characters=" =+xX0S8#@"
+        cellSize={18}
+        density={0.8}
+        glyphOpacity={0.55}
+        glow={0.15}
+        depthOfField={0}
+        flicker={0.2}
+        softness={0.5}
+        scale={1}
+        flow={0.5}
+        speed={1}
+        gradientOpacity={0.55}
+        grain={0.08}
+        variation={0}
+        mouseInteraction
+        scrambleRadius={0.1}
+        clickEffect="wave"
+        intro
+        lightMode={false}
+      />
       <HomeScene ref={sceneRef} hands="human" tone={0x8d5a3b} />
 
       <div className="section-view__inner home__grid">
