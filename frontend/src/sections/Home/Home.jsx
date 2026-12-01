@@ -13,7 +13,7 @@ export default function Home() {
 
   return (
     <section
-      className="section-view section-view--atmosphere home"
+      className="section-view home"
       id="home"
       aria-labelledby="home-heading"
     >
