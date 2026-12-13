@@ -33,10 +33,10 @@ const FRAME_BEATS = {
     second: { selector: '#about .about__phrase', showGuides: true },
     handoff: 0.82,
   },
-  skills: { first: { selector: '#skills .section-heading-row' }, handoff: 0.82 },
-  projects: { first: { selector: '#projects .section-heading-row' }, handoff: 0.86 },
-  experience: { first: { selector: '#experience .section-heading-row' }, handoff: 0.86 },
-  contact: { first: { selector: '#contact .section-heading-row' }, handoff: 1 },
+  skills: { first: { selector: '#skills .highlighter-label' }, handoff: 0.82 },
+  projects: { first: { selector: '#projects .highlighter-label' }, handoff: 0.86 },
+  experience: { first: { selector: '#experience .highlighter-label' }, handoff: 0.86 },
+  contact: { first: { selector: '#contact .highlighter-label' }, handoff: 1 },
 };
 
 let handoffPlayed = false;
@@ -114,6 +114,17 @@ export default function DesignCanvas({ windows }) {
     const container = scrollRef.current;
     const target = container?.querySelector(`[data-section-id="${id}"]`);
     if (target) {
+      // Lead the scroll with the traveling frame so the dock icons visibly
+      // "pull" the selection to the destination section's lead element.
+      const beat = FRAME_BEATS[id];
+      if (beat) {
+        travelingFrame.setDom(beat.first.selector, {
+          reason: `dock-${id}`,
+          label: 'Mark',
+          showCursor: true,
+          showGuides: !!beat.first.showGuides,
+        });
+      }
       target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   }, []);
