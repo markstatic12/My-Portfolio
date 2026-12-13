@@ -1,46 +1,99 @@
-.skills__showcase {
+/* Skills: one-screen centred column with a decorative 3D icon corridor
+   (SkillsCorridor) filling the section behind it. */
+
+.skills.section-view {
   position: relative;
-  margin-top: 20px;
+  isolation: isolate;
 }
 
-.skills__streak {
+.dc__section .skills.section-view {
+  min-height: calc(100dvh - 176px);
+}
+
+/* Matches the content box of the stand-alone section so icons stay clear of
+   the fixed rail; inside the design canvas the section has no padding. */
+.skills__stage {
   position: absolute;
-  inset: 50% auto auto 50%;
-  width: min(100%, 640px);
-  transform: translate(-50%, -50%);
+  inset: 0 max(var(--space-section), 116px) 0 var(--space-section);
+  z-index: 0;
   pointer-events: none;
 }
 
-.skills__grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
-  margin: 24px 0 0;
+.dc__section .skills__stage {
+  inset: 0;
+}
+
+.skills__stage canvas {
+  display: block;
+}
+
+.skills__column {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 33rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.skills[data-corridor='band'] .skills__column {
+  padding-top: clamp(156px, 42vw, 212px);
+}
+
+.skills__column .section-heading-row {
+  justify-content: center;
+}
+
+.skills__title {
+  max-width: 22ch;
+  text-wrap: balance;
+}
+
+.skills__groups {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(16px, 2.6dvh, 28px);
+  width: 100%;
+  margin: clamp(20px, 3.6dvh, 40px) 0 0;
   padding: 0;
   list-style: none;
 }
 
-.skills__item {
+.skills__group {
   display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
 }
 
-.skills__item > .glass-card {
-  width: 100%;
+.skills__group-label {
+  margin: 0;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-transform: uppercase;
 }
 
 .skills__desc {
   margin: 0;
-  max-width: 60ch;
-  color: var(--text);
+  max-width: 46ch;
+  color: var(--text-muted);
   font-size: var(--text-body);
+  line-height: 1.5;
+  text-wrap: pretty;
 }
 
 .skills__tools {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 8px;
-  margin: auto 0 0;
-  padding: 8px 0 0;
+  margin: 0;
+  padding: 2px 0 0;
   list-style: none;
 }
 
@@ -53,17 +106,12 @@
   font-size: var(--text-label);
 }
 
-.glass-card--light .skills__desc {
-  color: var(--accent-ink);
-}
+@media (max-width: 560px) {
+  .skills__stage {
+    inset: 0 56px 0 var(--space-section);
+  }
 
-.glass-card--light .skills__tool {
-  border-color: rgba(10, 10, 10, 0.16);
-  color: var(--accent-ink);
-}
-
-@media (max-width: 768px) {
-  .skills__grid {
-    grid-template-columns: 1fr;
+  .dc__section .skills__stage {
+    inset: 0;
   }
 }

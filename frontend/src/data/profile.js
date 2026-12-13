@@ -62,13 +62,6 @@ export const profile = {
       tools: ['Spring Boot', 'Java', 'MySQL'],
     },
   ],
-  toolStack: [
-    { id: 'figma', name: 'Figma', color: '#A259FF', short: 'Fg' },
-    { id: 'react', name: 'React', color: '#61DAFB', short: 'Re' },
-    { id: 'ts', name: 'TypeScript', color: '#3178C6', short: 'TS' },
-    { id: 'vite', name: 'Vite', color: '#646CFF', short: 'Vi' },
-    { id: 'spring', name: 'Spring Boot', color: '#6DB33F', short: 'SB' },
-  ],
   experienceNote:
     'Coursework spans Java foundations, Kotlin mobile UI exploration, and full-stack web applications with React, Vite, and Spring Boot.',
   contact: {
