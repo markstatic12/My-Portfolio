@@ -175,6 +175,34 @@ export default function DesignCanvas({ windows }) {
     }
   }, []);
 
+  // Lime position cursors inside the rulers that track pointer x/y like a
+  // real design tool. One raf write per pointermove, no re-render.
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return undefined;
+    const hCursor = root.querySelector('.dc-ruler__cursor--h');
+    const vCursor = root.querySelector('.dc-ruler__cursor--v');
+    if (!hCursor || !vCursor) return undefined;
+    let pending = false;
+    let lx = 0;
+    let ly = 0;
+    const flush = () => {
+      pending = false;
+      hCursor.style.transform = `translate3d(${lx.toFixed(1)}px, 0, 0)`;
+      vCursor.style.transform = `translate3d(0, ${ly.toFixed(1)}px, 0)`;
+    };
+    const onMove = (e) => {
+      lx = e.clientX;
+      ly = e.clientY;
+      if (!pending) {
+        pending = true;
+        requestAnimationFrame(flush);
+      }
+    };
+    root.addEventListener('pointermove', onMove, { passive: true });
+    return () => root.removeEventListener('pointermove', onMove);
+  }, []);
+
   // Top & left adaptive rulers
   useEffect(() => {
     const container = scrollRef.current;
@@ -429,8 +457,14 @@ export default function DesignCanvas({ windows }) {
       onPointerMove={(e) => recordPointer(e.clientX, e.clientY)}
     >
       <div className="dc__splash" aria-hidden="true" />
-      <div ref={hRulerRef} className="dc-ruler dc-ruler--h" aria-hidden="true" />
-      <div ref={vRulerRef} className="dc-ruler dc-ruler--v" aria-hidden="true" />
+      <div className="dc-ruler dc-ruler--h" aria-hidden="true">
+        <div ref={hRulerRef} className="dc-ruler__ticks" />
+        <span className="dc-ruler__cursor dc-ruler__cursor--h" />
+      </div>
+      <div className="dc-ruler dc-ruler--v" aria-hidden="true">
+        <div ref={vRulerRef} className="dc-ruler__ticks" />
+        <span className="dc-ruler__cursor dc-ruler__cursor--v" />
+      </div>
 
       {/* Main centered scroll stage */}
       <div ref={scrollRef} className="dc__scroll">
