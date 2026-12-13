@@ -7,6 +7,7 @@ import {
   LIME_CURSOR_POINTER,
   recordPointer,
 } from '../components/LimeCursor/limeCursor.js';
+import { travelingFrame } from '../components/TravelingFrame/travelingFrameStore.js';
 import { projects as realProjects } from '../data/projectsContent.js';
 import { journeyStore, useJourney } from './journeyStore.js';
 import './DesignCanvas.css';
@@ -17,6 +18,25 @@ const SECTION_ICONS = {
   projects: Folder,
   experience: Briefcase,
   contact: Mail,
+};
+
+// Per-section beat machine for the traveling selection frame. Each entry
+// defines scroll-progress thresholds within that section: at 0..split the
+// frame sits on `first`, from split..handoff on `second`, beyond handoff it
+// jumps to the next section's lead element. The About section has two in-
+// section beats (portrait -> phrase); every other section just holds its
+// lead and hands off at the tail.
+const FRAME_BEATS = {
+  about: {
+    first: { selector: '#about .about__portrait-frame', showGuides: false },
+    split: 0.38,
+    second: { selector: '#about .about__phrase', showGuides: true },
+    handoff: 0.82,
+  },
+  skills: { first: { selector: '#skills .section-heading-row' }, handoff: 0.82 },
+  projects: { first: { selector: '#projects .section-heading-row' }, handoff: 0.86 },
+  experience: { first: { selector: '#experience .section-heading-row' }, handoff: 0.86 },
+  contact: { first: { selector: '#contact .section-heading-row' }, handoff: 1 },
 };
 
 let handoffPlayed = false;
@@ -305,6 +325,89 @@ export default function DesignCanvas({ windows }) {
 
     container.addEventListener('wheel', onWheel, { passive: true });
     return () => container.removeEventListener('wheel', onWheel);
+  }, []);
+
+  // Drive the persistent traveling frame from DC scroll position. The frame
+  // is already visible from the 3D laptop screen when we mount; we take over
+  // here and keep it pinned to section targets as the user scrolls.
+  useEffect(() => {
+    const container = scrollRef.current;
+    if (!container) return undefined;
+
+    const pickTarget = () => {
+      const sections = Array.from(container.querySelectorAll('[data-section-id]'));
+      if (!sections.length) return null;
+      const scrollTop = container.scrollTop;
+      const viewportH = container.clientHeight;
+      let current = sections[0];
+      let currentIdx = 0;
+      for (let i = 0; i < sections.length; i++) {
+        if (sections[i].offsetTop <= scrollTop + viewportH * 0.35) {
+          current = sections[i];
+          currentIdx = i;
+        }
+      }
+      const sectionTop = current.offsetTop;
+      const sectionH = current.offsetHeight;
+      // Each section is roughly one viewport tall, so the 0..1 fraction here
+      // tracks how far the user has scrolled through this section's own body
+      // (not the window position of its bottom).
+      const localProgress = Math.min(
+        1,
+        Math.max(0, (scrollTop - sectionTop) / Math.max(1, sectionH)),
+      );
+      const id = current.dataset.sectionId;
+      const beat = FRAME_BEATS[id];
+      if (!beat) return null;
+
+      // Hand off to the next section's lead element toward the tail of this one.
+      if (beat.handoff != null && localProgress > beat.handoff) {
+        const nextIdx = currentIdx + 1;
+        if (nextIdx < sections.length) {
+          const nextId = sections[nextIdx].dataset.sectionId;
+          const nextBeat = FRAME_BEATS[nextId];
+          if (nextBeat) {
+            return {
+              selector: nextBeat.first.selector,
+              showGuides: !!nextBeat.first.showGuides,
+            };
+          }
+        }
+      }
+      if (beat.second && localProgress > beat.split) {
+        return {
+          selector: beat.second.selector,
+          showGuides: !!beat.second.showGuides,
+        };
+      }
+      return {
+        selector: beat.first.selector,
+        showGuides: !!beat.first.showGuides,
+      };
+    };
+
+    const sync = () => {
+      const t = pickTarget();
+      if (!t) return;
+      travelingFrame.setDom(t.selector, {
+        reason: t.selector,
+        label: 'Mark',
+        showCursor: true,
+        showGuides: t.showGuides,
+      });
+    };
+
+    // Give the first section a frame to lay out before taking over from the
+    // scene projection, otherwise the measurement can race.
+    const raf = requestAnimationFrame(sync);
+    container.addEventListener('scroll', sync, { passive: true });
+    window.addEventListener('resize', sync);
+    return () => {
+      cancelAnimationFrame(raf);
+      container.removeEventListener('scroll', sync);
+      window.removeEventListener('resize', sync);
+      travelingFrame.hide();
+    };
   }, []);
 
   const handlePointerDown = (e) => {

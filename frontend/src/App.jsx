@@ -2,6 +2,7 @@ import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useState } 
 import { useReducedMotion } from 'framer-motion'
 import './App.css'
 import Rail from './components/Rail/Rail'
+import TravelingFrame from './components/TravelingFrame/TravelingFrame'
 import { profile, SECTIONS } from './data/profile'
 import { SectionContext } from './data/SectionContext'
 import { journeyStore, useJourney } from './scene3d/journeyStore'
@@ -189,6 +190,8 @@ function App() {
       {mode !== 'overview' && mode !== 'focused' && (
         <Rail label={profile.fullName} year={profile.year} onReplayOpening={replayOpening} />
       )}
+
+      <TravelingFrame />
     </SectionContext.Provider>
   )
 }

@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import GradientASCII from '../components/GradientASCII.jsx';
 import { recordPointer } from '../components/LimeCursor/limeCursor.js';
+import { travelingFrame } from '../components/TravelingFrame/travelingFrameStore.js';
 import { buildLights, buildRig, CAMERA, clonePose, dampPose, POSES } from './buildRig.js';
 import StudioEnvironment from './StudioEnvironment.jsx';
 import { Journey } from './journeyPath.js';
@@ -14,6 +15,29 @@ import DesignCanvas from './DesignCanvas.jsx';
 import './LaptopJourney.css';
 
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
+
+// UV sub-rect of the portrait placeholder drawn on the laptop screen texture
+// (see createScreenTexture in buildRig.js: 512x320 data texture, portrait at
+// x [292..410], UI y [74..230] - converted to plane local coords below).
+const SCREEN_W = 3.12;
+const SCREEN_H = 1.95;
+const PORTRAIT_U0 = 292 / 512;
+const PORTRAIT_U1 = 410 / 512;
+// UV v=0 reads the bottom of the drawn UI because createScreenTexture writes
+// rows bottom-up and DataTexture does not flip Y.
+const PORTRAIT_V0 = (320 - 230) / 320;
+const PORTRAIT_V1 = (320 - 74) / 320;
+
+const PORTRAIT_LOCAL = [
+  new THREE.Vector3((PORTRAIT_U0 - 0.5) * SCREEN_W, (PORTRAIT_V1 - 0.5) * SCREEN_H, 0.001),
+  new THREE.Vector3((PORTRAIT_U1 - 0.5) * SCREEN_W, (PORTRAIT_V1 - 0.5) * SCREEN_H, 0.001),
+  new THREE.Vector3((PORTRAIT_U1 - 0.5) * SCREEN_W, (PORTRAIT_V0 - 0.5) * SCREEN_H, 0.001),
+  new THREE.Vector3((PORTRAIT_U0 - 0.5) * SCREEN_W, (PORTRAIT_V0 - 0.5) * SCREEN_H, 0.001),
+];
+const PORTRAIT_NDC_TMP = new THREE.Vector3();
+
+const PORTRAIT_P_START = 0.72; // fade in as we near the screen
+const PORTRAIT_P_END = 0.995; // hand off to DOM target just before DesignCanvas mounts
 
 function detectMode() {
   try {
@@ -25,7 +49,7 @@ function detectMode() {
   }
 }
 
-function EntryScene({ journey, progressRef, homeRef, atmosRef, onEnteredChange, hands, tone }) {
+function EntryScene({ journey, progressRef, homeRef, atmosRef, onEnteredChange, onPortraitRect, hands, tone }) {
   const rig = useMemo(() => buildRig({ hands, tone }), [hands, tone]);
   const lights = useMemo(
     () => buildLights({ lime: hands === 'human' && tone !== 'black' ? 0.35 : 1 }),
@@ -68,6 +92,39 @@ function EntryScene({ journey, progressRef, homeRef, atmosRef, onEnteredChange, 
     }
     if (atmosRef.current) atmosRef.current.style.opacity = st.homeOpacity.toFixed(3);
     document.documentElement.style.setProperty('--journey', p.toFixed(4));
+
+    // Project the "selection box on screen" portrait sub-rect to viewport
+    // pixels so the traveling frame overlay can ride the 3D screen as it
+    // dollies in. Done only while the entry animation is still in range to
+    // avoid work after the DOM takes over.
+    if (p >= PORTRAIT_P_START && !lastEntered.current) {
+      const screenMesh = rig.parts.screen;
+      screenMesh.updateWorldMatrix(true, false);
+      let minX = Infinity;
+      let minY = Infinity;
+      let maxX = -Infinity;
+      let maxY = -Infinity;
+      for (const corner of PORTRAIT_LOCAL) {
+        PORTRAIT_NDC_TMP.copy(corner).applyMatrix4(screenMesh.matrixWorld).project(cam);
+        const sx = (PORTRAIT_NDC_TMP.x * 0.5 + 0.5) * vw;
+        const sy = (-PORTRAIT_NDC_TMP.y * 0.5 + 0.5) * vh;
+        if (sx < minX) minX = sx;
+        if (sy < minY) minY = sy;
+        if (sx > maxX) maxX = sx;
+        if (sy > maxY) maxY = sy;
+      }
+      if (Number.isFinite(minX) && maxX > minX) {
+        onPortraitRect({
+          x: minX,
+          y: minY,
+          w: maxX - minX,
+          h: maxY - minY,
+          progress: p,
+        });
+      }
+    } else if (lastEntered.current) {
+      onPortraitRect(null);
+    }
 
     if (lastEntered.current !== st.entered) {
       lastEntered.current = st.entered;
@@ -230,6 +287,25 @@ export default function LaptopJourney({
     };
   }, [mode, enteredLaptop]);
 
+  const handlePortraitRect = (rect) => {
+    if (!rect) {
+      // leave travelingFrame to whatever the current section controls once
+      // the laptop has fully opened; DesignCanvas and About take over.
+      return;
+    }
+    // Fade in across PORTRAIT_P_START..PORTRAIT_P_END and let the overlay
+    // damp to the new rect each frame.
+    const t = clamp01((rect.progress - PORTRAIT_P_START) / (PORTRAIT_P_END - PORTRAIT_P_START));
+    if (t <= 0) {
+      travelingFrame.hide();
+      return;
+    }
+    travelingFrame.setVirtual(
+      { x: rect.x, y: rect.y, w: rect.w, h: rect.h },
+      { reason: 'laptop-screen', label: 'Mark', showCursor: t > 0.25, showGuides: false },
+    );
+  };
+
   const handleEnteredChange = (nextEntered) => {
     setEnteredLaptop(nextEntered);
     if (nextEntered) {
@@ -330,6 +406,7 @@ export default function LaptopJourney({
               homeRef={homeRef}
               atmosRef={atmosRef}
               onEnteredChange={handleEnteredChange}
+              onPortraitRect={handlePortraitRect}
               hands={hands}
               tone={tone}
             />

@@ -1,0 +1,91 @@
+.tf {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  contain: layout style;
+}
+
+.tf__box {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  border: 1px solid var(--accent);
+  box-shadow:
+    0 0 0 1px rgba(200, 255, 0, 0.08),
+    0 6px 24px rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  will-change: transform, width, height, opacity;
+}
+
+.tf__handle {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: var(--accent);
+  border-radius: var(--radius-handle);
+  pointer-events: none;
+}
+
+.tf__handle--tl { top: -4px; left: -4px; }
+.tf__handle--tm { top: -4px; left: calc(50% - 4px); }
+.tf__handle--tr { top: -4px; right: -4px; }
+.tf__handle--mr { top: calc(50% - 4px); right: -4px; }
+.tf__handle--br { right: -4px; bottom: -4px; }
+.tf__handle--bm { bottom: -4px; left: calc(50% - 4px); }
+.tf__handle--bl { bottom: -4px; left: -4px; }
+.tf__handle--ml { top: calc(50% - 4px); left: -4px; }
+
+.tf__cursor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  opacity: 0;
+  transform: translate3d(-9999px, -9999px, 0);
+  will-change: transform, opacity;
+}
+
+.tf__cursor svg {
+  display: block;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+}
+
+.tf__cursor-tag {
+  margin-top: 10px;
+  padding: 2px 6px;
+  border-radius: var(--radius-label);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .tf__handle { width: 6px; height: 6px; }
+  .tf__handle--tl { top: -3px; left: -3px; }
+  .tf__handle--tm { top: -3px; left: calc(50% - 3px); }
+  .tf__handle--tr { top: -3px; right: -3px; }
+  .tf__handle--mr { top: calc(50% - 3px); right: -3px; }
+  .tf__handle--br { right: -3px; bottom: -3px; }
+  .tf__handle--bm { bottom: -3px; left: calc(50% - 3px); }
+  .tf__handle--bl { bottom: -3px; left: -3px; }
+  .tf__handle--ml { top: calc(50% - 3px); left: -3px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tf,
+  .tf__box,
+  .tf__cursor {
+    display: none;
+  }
+}

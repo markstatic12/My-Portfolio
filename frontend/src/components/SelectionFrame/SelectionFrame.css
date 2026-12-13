@@ -28,6 +28,12 @@
   height: 100%;
   overflow: visible;
   pointer-events: none;
+  transition: opacity 180ms var(--ease-entrance);
+}
+
+.selection-frame[data-tf-covered] .selection-frame__border,
+.selection-frame[data-tf-covered] .selection-frame__handle {
+  opacity: 0;
 }
 
 .selection-frame__handle {

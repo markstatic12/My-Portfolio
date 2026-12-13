@@ -42,7 +42,15 @@
   padding: 0 8px 2px;
   border: 1px solid var(--accent);
   color: var(--text);
-  transition: background-color var(--dur-micro) var(--ease-entrance);
+  transition: background-color var(--dur-micro) var(--ease-entrance), border-color var(--dur-micro) var(--ease-entrance);
+}
+
+.about__phrase[data-tf-covered] {
+  border-color: transparent;
+}
+
+.about__phrase[data-tf-covered] .about__handle {
+  opacity: 0;
 }
 
 .about__phrase:hover,
