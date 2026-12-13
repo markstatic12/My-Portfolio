@@ -1,7 +1,7 @@
-// Decorative 3D icon corridor behind the Skills text column.
-// One canvas, shared tile geometry and materials, a single depth-of-field pass
-// (near tiles blurred, far tiles sharp). Renders only while on screen; under
-// reduced motion it renders a still frame with no float or parallax.
+// Decorative 3D icon corridor around the Skills text.
+// One canvas with shared tile geometry and materials. Renders only while on
+// screen; under reduced motion it renders a still frame with no float or
+// parallax.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
@@ -15,7 +15,6 @@ import {
 import {
   computeCorridorLayout,
   CORRIDOR_CAMERA,
-  DEPTHS,
   FLOAT,
   PARALLAX,
 } from './corridorLayout.js';
@@ -26,10 +25,6 @@ const LIME = 0xc8ff00;
 const INK = 0x0a0a0a;
 const GLYPH_LIGHT = 0xd6d6d6;
 
-// Depth of field: full blur at or nearer than FOCUS_NEAR, sharp from FOCUS_FAR.
-const FOCUS_NEAR = 4.4;
-const FOCUS_FAR = 6.8;
-const MAX_BLUR_PX = 10;
 
 function relRect(el, ancestor) {
   let left = 0;
@@ -79,183 +74,6 @@ function Environment() {
       });
     };
   }, [gl, scene]);
-  return null;
-}
-
-const DOF_VERT = /* glsl */ `
-  varying vec2 vUv;
-  void main() {
-    vUv = uv;
-    gl_Position = vec4(position.xy, 0.0, 1.0);
-  }
-`;
-
-// Scatter-as-gather blur: a sample contributes when its own circle of
-// confusion reaches this pixel, so blurred near tiles bleed past their
-// silhouettes instead of keeping a hard edge.
-const DOF_FRAG = /* glsl */ `
-  #include <packing>
-  uniform sampler2D tColor;
-  uniform sampler2D tDepth;
-  uniform vec2 texel;
-  uniform float cameraNear;
-  uniform float cameraFar;
-  uniform float maxR;
-  uniform float focusNear;
-  uniform float focusFar;
-  varying vec2 vUv;
-
-  float cocAt(vec2 uv) {
-    float d = texture2D(tDepth, uv).x;
-    if (d >= 1.0) return 0.0;
-    float dist = -perspectiveDepthToViewZ(d, cameraNear, cameraFar);
-    return maxR * (1.0 - smoothstep(focusNear, focusFar, dist));
-  }
-
-  void main() {
-    vec4 centre = texture2D(tColor, vUv);
-  #ifdef DOF_BLUR
-    float cc = cocAt(vUv);
-  #endif
-  #ifdef DOF_BLUR
-    vec4 acc = centre;
-    float wsum = 1.0;
-    const int N = 48;
-    const float GOLDEN = 2.39996323;
-    // Per-pixel rotation of the sample spiral turns ring artefacts into
-    // fine grain that matches the page's grain overlay.
-    float jitter = 6.2831853 * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
-    for (int i = 0; i < N; i++) {
-      float fi = float(i) + 0.5;
-      float r = sqrt(fi / float(N)) * maxR;
-      float a = fi * GOLDEN + jitter;
-      vec2 o = vec2(cos(a), sin(a)) * r;
-      vec2 suv = vUv + o * texel;
-      float sc = cocAt(suv);
-      float w = smoothstep(r - 1.0, r + 1.0, max(sc, cc));
-      acc += texture2D(tColor, suv) * w;
-      wsum += w;
-    }
-    vec4 c = acc / wsum;
-  #else
-    vec4 c = centre;
-  #endif
-    float alpha = c.a;
-    gl_FragColor = vec4(c.rgb / max(alpha, 1e-4), 1.0);
-    #include <tonemapping_fragment>
-    #include <colorspace_fragment>
-    gl_FragColor = vec4(gl_FragColor.rgb * alpha, alpha);
-  }
-`;
-
-function createDof() {
-  const target = new THREE.WebGLRenderTarget(1, 1, {
-    type: THREE.HalfFloatType,
-    samples: 4,
-    depthTexture: new THREE.DepthTexture(1, 1),
-  });
-  const uniforms = {
-      tColor: { value: target.texture },
-      tDepth: { value: target.depthTexture },
-      texel: { value: new THREE.Vector2(1, 1) },
-      cameraNear: { value: CORRIDOR_CAMERA.near },
-      cameraFar: { value: CORRIDOR_CAMERA.far },
-      maxR: { value: MAX_BLUR_PX },
-      focusNear: { value: FOCUS_NEAR },
-      focusFar: { value: FOCUS_FAR },
-  };
-  const makeMaterial = (defines) =>
-    new THREE.ShaderMaterial({
-      vertexShader: DOF_VERT,
-      fragmentShader: DOF_FRAG,
-      uniforms,
-      defines,
-      depthTest: false,
-      depthWrite: false,
-      blending: THREE.NoBlending,
-    });
-  // Plain copy for the whole canvas; the blur only runs inside scissor
-  // rects around tiles that are actually out of focus.
-  const copy = makeMaterial({});
-  const blur = makeMaterial({ DOF_BLUR: '' });
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), copy);
-  mesh.frustumCulled = false;
-  const scene = new THREE.Scene();
-  scene.add(mesh);
-  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  return { target, uniforms, copy, blur, mesh, scene, camera, w: 0, h: 0 };
-}
-
-function disposeDof(r) {
-  r.target.depthTexture?.dispose();
-  r.target.dispose();
-  r.mesh.geometry.dispose();
-  r.copy.dispose();
-  r.blur.dispose();
-}
-
-// Takes over rendering (priority 1): scene into an MSAA target with depth,
-// a full-screen copy to the canvas, then the blur pass scissored to the
-// screen rects of out-of-focus tiles. Layout rects already cover every pose
-// a tile can take, so the scissor never clips a blurred edge.
-function DepthOfField({ items }) {
-  const res = useRef(null);
-  const regions = useRef([]);
-
-  useEffect(() => {
-    const pad = MAX_BLUR_PX + 2;
-    regions.current = items
-      .filter((it) => DEPTHS[it.rank] < FOCUS_FAR)
-      .map(({ rect }) => ({
-        x: rect.left - pad,
-        y: rect.top - pad,
-        w: rect.right - rect.left + pad * 2,
-        h: rect.bottom - rect.top + pad * 2,
-      }));
-  }, [items]);
-
-  useEffect(() => {
-    const r = createDof();
-    res.current = r;
-    return () => {
-      res.current = null;
-      disposeDof(r);
-    };
-  }, []);
-
-  useFrame((state) => {
-    const r = res.current;
-    if (!r) return;
-    const { gl, scene, camera, size, viewport } = state;
-    const w = Math.max(1, Math.round(size.width * viewport.dpr));
-    const h = Math.max(1, Math.round(size.height * viewport.dpr));
-    if (w !== r.w || h !== r.h) {
-      r.w = w;
-      r.h = h;
-      r.target.setSize(w, h);
-      r.uniforms.texel.value.set(1 / w, 1 / h);
-      r.uniforms.maxR.value = MAX_BLUR_PX * viewport.dpr;
-    }
-    gl.setRenderTarget(r.target);
-    gl.clear();
-    gl.render(scene, camera);
-    gl.setRenderTarget(null);
-    r.mesh.material = r.copy;
-    gl.render(r.scene, r.camera);
-    if (regions.current.length) {
-      const autoClear = gl.autoClear;
-      gl.autoClear = false;
-      r.mesh.material = r.blur;
-      gl.setScissorTest(true);
-      for (const g of regions.current) {
-        gl.setScissor(g.x, size.height - g.y - g.h, g.w, g.h);
-        gl.render(r.scene, r.camera);
-      }
-      gl.setScissorTest(false);
-      gl.autoClear = autoClear;
-    }
-  }, 1);
-
   return null;
 }
 
@@ -373,7 +191,7 @@ function Invalidator({ deps }) {
   return null;
 }
 
-export default function SkillsCorridor({ protectRef, onModeChange, reducedMotion }) {
+export default function SkillsCorridor({ protectRef, headRef, onModeChange, reducedMotion }) {
   const stageRef = useRef(null);
   const [layout, setLayout] = useState({ mode: 'none', items: [], parallax: false });
   const [inView, setInView] = useState(false);
@@ -394,20 +212,19 @@ export default function SkillsCorridor({ protectRef, onModeChange, reducedMotion
     let raf = 0;
     const measure = () => {
       raf = 0;
-      const col = relRect(column, host);
-      // Protect the column's content, not the band padding reserved above it.
-      col.top += parseFloat(getComputedStyle(column).paddingTop) || 0;
       const ox = stage.offsetLeft;
       const oy = stage.offsetTop;
+      const toStage = (r) => ({
+        left: r.left - ox,
+        top: r.top - oy,
+        right: r.right - ox,
+        bottom: r.bottom - oy,
+      });
       const next = computeCorridorLayout({
         width: stage.clientWidth,
         height: stage.clientHeight,
-        protect: {
-          left: col.left - ox,
-          top: col.top - oy,
-          right: col.right - ox,
-          bottom: col.bottom - oy,
-        },
+        protect: toStage(relRect(column, host)),
+        head: headRef?.current ? toStage(relRect(headRef.current, host)) : undefined,
         float: motion,
         parallax,
       });
@@ -420,11 +237,12 @@ export default function SkillsCorridor({ protectRef, onModeChange, reducedMotion
     const ro = new ResizeObserver(schedule);
     ro.observe(stage);
     ro.observe(column);
+    if (headRef?.current) ro.observe(headRef.current);
     return () => {
       ro.disconnect();
       if (raf) cancelAnimationFrame(raf);
     };
-  }, [protectRef, motion, parallax]);
+  }, [protectRef, headRef, motion, parallax]);
 
   useEffect(() => {
     onModeChange?.(layout.mode);
@@ -454,7 +272,12 @@ export default function SkillsCorridor({ protectRef, onModeChange, reducedMotion
             far: CORRIDOR_CAMERA.far,
             position: [0, 0, 0],
           }}
-          gl={{ antialias: false, alpha: true, powerPreference: 'high-performance' }}
+          gl={{
+            antialias: true,
+            alpha: true,
+            powerPreference: 'high-performance',
+            toneMapping: THREE.NeutralToneMapping,
+          }}
           onCreated={({ gl }) => {
             gl.setClearColor(0x000000, 0);
             gl.toneMapping = THREE.NeutralToneMapping;
@@ -464,7 +287,6 @@ export default function SkillsCorridor({ protectRef, onModeChange, reducedMotion
           <Environment />
           <Lights />
           <Tiles items={layout.items} motion={motion} parallax={layout.parallax} />
-          <DepthOfField items={layout.items} />
           <Invalidator deps={layout} />
         </Canvas>
       )}

@@ -391,3 +391,24 @@
     transition: none;
   }
 }
+
+/* Scripted intro: the photo is revealed inside the traveling frame's
+   marquee as the cursor drags it open (progress in --portrait-reveal). */
+.about.is-scripted .about__portrait {
+  clip-path: inset(
+    0 calc(100% - var(--portrait-reveal, 0) * 100%) calc(100% - var(--portrait-reveal, 0) * 100%) 0
+  );
+  transform: scale(1.1);
+  transition: none;
+}
+
+.about.is-scripted .about__wire-portrait {
+  opacity: 1;
+}
+
+/* The marquee being dragged is the only frame on the portrait mid-script. */
+.about.is-scripted .about__portrait-frame .selection-frame__border,
+.about.is-scripted .about__portrait-frame .selection-frame__handle {
+  /* visibility, not opacity: framer-motion writes inline opacity on handles */
+  visibility: hidden;
+}

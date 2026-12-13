@@ -11,13 +11,26 @@ import { useSyncExternalStore } from 'react'
 const listeners = new Set()
 
 const state = {
-  mode: 'hidden', // 'hidden' | 'virtual' | 'dom'
+  mode: 'hidden', // 'hidden' | 'virtual' | 'dom' | 'script'
   virtualRect: null, // { x, y, w, h } in viewport CSS pixels
   domSelector: null, // CSS selector to measure each tick
   label: 'Mark', // name tag on the cursor
   showCursor: true,
   showGuides: false,
   reason: null, // optional annotation for debugging ('portrait', 'phrase', ...)
+}
+
+// Per-frame values for 'script' mode. Written every animation frame by a
+// scripted sequence (e.g. the About intro) without notifying React; the
+// overlay reads them directly in its own rAF loop and applies them as-is.
+const script = {
+  rect: { x: 0, y: 0, w: 0, h: 0 },
+  alpha: 0,
+  cursor: { x: 0, y: 0, scale: 1 },
+}
+
+export function getScriptFrame() {
+  return script
 }
 
 function emit() {
@@ -47,17 +60,41 @@ export const travelingFrame = {
     return () => listeners.delete(l)
   },
   hide() {
-    if (state.mode === 'hidden') return
+    if (state.mode === 'hidden' || state.mode === 'script') return
     set({ mode: 'hidden', virtualRect: null, domSelector: null, reason: null })
   },
   setVirtual(rect, { reason = 'virtual', label, showCursor, showGuides } = {}) {
+    if (state.mode === 'script') return
     const patch = { mode: 'virtual', virtualRect: rect, reason }
     if (label !== undefined) patch.label = label
     if (showCursor !== undefined) patch.showCursor = showCursor
     if (showGuides !== undefined) patch.showGuides = showGuides
     set(patch)
   },
+  // Starts a scripted sequence. While it runs, setDom / setVirtual / hide
+  // from scroll handlers are ignored so they cannot fight the timeline.
+  beginScript({ label, reason = 'script' } = {}) {
+    const patch = { mode: 'script', reason, showCursor: true, showGuides: false }
+    if (label !== undefined) patch.label = label
+    set(patch)
+  },
+  updateScript({ rect, alpha, cursor } = {}) {
+    if (rect) Object.assign(script.rect, rect)
+    if (alpha !== undefined) script.alpha = alpha
+    if (cursor) Object.assign(script.cursor, cursor)
+  },
+  // Ends the script and hands the frame to a DOM target (or hides it).
+  endScript(selector, opts = {}) {
+    if (state.mode !== 'script') return
+    state.mode = 'hidden'
+    if (selector) travelingFrame.setDom(selector, opts)
+    else emit()
+  },
+  isScripted() {
+    return state.mode === 'script'
+  },
   setDom(selector, { reason = 'dom', label, showCursor, showGuides } = {}) {
+    if (state.mode === 'script') return
     if (!selector) {
       travelingFrame.hide()
       return

@@ -10,10 +10,11 @@ import * as THREE from 'three';
 import { TILE, TILE_FRONT_Z, GLYPH_HALF_DEPTH } from './skillGlyphs.js';
 
 export const CORRIDOR_CAMERA = { fov: 32, near: 0.5, far: 40, lookDist: 8 };
-export const PARALLAX = { x: 0.2, y: 0.11 };
+export const PARALLAX = { x: 0.16, y: 0.09 };
 export const FLOAT = { amp: 0.06, sway: 0.035 };
-// Distance from the camera for each depth rank (0 = nearest, blurred).
-export const DEPTHS = [4.2, 6.2, 8.6, 12];
+// Distance from the camera for each depth rank (0 = nearest). Kept fairly
+// close together so the far tiles stay large enough to read.
+export const DEPTHS = [5.2, 6.2, 7.4, 8.8];
 // Inward angle of the tiles on each wall (about 47 degrees).
 const WALL_ANGLE = 0.82;
 
@@ -25,17 +26,17 @@ const FRONT = TILE_FRONT_Z + GLYPH_HALF_DEPTH * 2;
 // u: 0 = outer edge of the region, 1 = inner edge. v: 0 = top, 1 = bottom.
 export const SLOTS = {
   sides: [
-    { icon: 'figma', side: 'left', rank: 1, u: 0.3, v: 0.18, lime: true },
-    { icon: 'react', side: 'right', rank: 1, u: 0.3, v: 0.8, lime: true },
-    { icon: 'java', side: 'left', rank: 0, u: 0, v: 0.86 },
-    { icon: 'mysql', side: 'right', rank: 0, u: 0, v: 0.12 },
-    { icon: 'vite', side: 'left', rank: 2, u: 0.9, v: 0.46 },
-    { icon: 'ts', side: 'right', rank: 2, u: 0.9, v: 0.52 },
-    { icon: 'framer', side: 'left', rank: 3, u: 0.35, v: 0.56 },
-    { icon: 'spring', side: 'right', rank: 3, u: 0.35, v: 0.42 },
+    { icon: 'figma', side: 'left', rank: 1, u: 0.6, v: 0, lime: true },
+    { icon: 'react', side: 'right', rank: 1, u: 0.45, v: 0.66, lime: true },
+    { icon: 'java', side: 'left', rank: 0, u: 0, v: 1 },
+    { icon: 'mysql', side: 'right', rank: 0, u: 0, v: 0 },
+    { icon: 'ts', side: 'right', rank: 2, u: 1, v: 0.36 },
+    { icon: 'vite', side: 'left', rank: 2, u: 1, v: 0.53 },
+    { icon: 'spring', side: 'right', rank: 3, u: 0.85, v: 1 },
+    { icon: 'framer', side: 'left', rank: 3, u: 0, v: 0.5 },
   ],
   band: [
-    { icon: 'figma', side: 'left', rank: 1, u: 1, v: 0.3, lime: true },
+    { icon: 'figma', side: 'left', rank: 1, u: 0.6, v: 0.3, lime: true },
     { icon: 'react', side: 'right', rank: 1, u: 1, v: 0.7, lime: true },
     { icon: 'java', side: 'left', rank: 0, u: 0, v: 0.8 },
     { icon: 'mysql', side: 'right', rank: 0, u: 0, v: 0.2 },
@@ -86,11 +87,11 @@ for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [0, 1]) CORNER
  * @param {number} p.width  stage width in CSS px
  * @param {number} p.height stage height in CSS px
  * @param {{left:number, top:number, right:number, bottom:number}} p.protect text column rect (stage coords)
- * @param {Array} [p.blockers] extra rects icons must stay clear of (stage coords)
+ * @param {object} [p.head] section header rect; tiles in its columns start below it
  * @param {boolean} p.float  include float amplitude in the safety rects
  * @param {boolean} p.parallax parallax wanted; only kept in 'sides' mode
  */
-export function computeCorridorLayout({ width, height, protect, blockers = [], float, parallax: wantParallax }) {
+export function computeCorridorLayout({ width, height, protect, head, float, parallax: wantParallax }) {
   const empty = { mode: 'none', items: [], parallax: false };
   if (!width || !height || !protect) return empty;
 
@@ -98,7 +99,8 @@ export function computeCorridorLayout({ width, height, protect, blockers = [], f
   const gap = 20;
   const pad = clamp(width * 0.035, 28, 56);
   const col = inflate(protect, pad);
-  const blocked = [col, ...blockers];
+  const header = head ? inflate(head, pad) : null;
+  const blocked = header ? [col, header] : [col];
 
   let mode;
   let regions;
@@ -109,9 +111,15 @@ export function computeCorridorLayout({ width, height, protect, blockers = [], f
       left: { x0: margin, x1: col.left, y0: margin, y1: height - margin },
       right: { x0: col.right, x1: width - margin, y0: margin, y1: height - margin },
     };
+    // A side whose columns the header covers starts below the header.
+    if (header) {
+      for (const r of Object.values(regions)) {
+        if (header.left < r.x1 && header.right > r.x0) r.y0 = Math.max(r.y0, header.bottom);
+      }
+    }
   } else {
     mode = 'band';
-    const y1 = Math.max(margin, col.top);
+    const y1 = Math.max(margin, Math.min(col.top, header ? header.top : Infinity));
     regions = {
       left: { x0: margin, x1: width / 2 - gap / 2, y0: margin, y1 },
       right: { x0: width / 2 + gap / 2, x1: width - margin, y0: margin, y1 },
@@ -125,13 +133,13 @@ export function computeCorridorLayout({ width, height, protect, blockers = [], f
   const tanHalf = Math.tan(THREE.MathUtils.degToRad(CORRIDOR_CAMERA.fov / 2));
   const pxPerUnit = (d) => height / (2 * d * tanHalf);
 
-  const reg = regions.left;
+  const reg = regions.right;
   const regW = reg.x1 - reg.x0;
   const regH = reg.y1 - reg.y0;
   const targetNear =
     mode === 'sides'
-      ? Math.min(regW * 0.55, regH * 0.2, 160)
-      : Math.min(regH * 0.85, regW * 0.5, 130);
+      ? Math.min(regW * 0.62, regH * 0.26, 200)
+      : Math.min(regH * 0.9, regW * 0.55, 150);
   const baseScale = targetNear / (pxPerUnit(DEPTHS[0]) * HALF * 2);
 
   const camStates = parallax
@@ -232,8 +240,10 @@ export function computeCorridorLayout({ width, height, protect, blockers = [], f
     return list.every((o) => !intersects(a, inflate(o.rect, gap / 2)));
   };
 
+  // Prefer large tiles: take the biggest size that still holds all but one
+  // slot, then all but two, before falling back to whatever fits.
   const slots = SLOTS[mode];
-  let best = [];
+  const runs = [];
   for (let k = 1; k >= 0.5 - 1e-6; k -= 0.05) {
     const scale = baseScale * k;
     const items = [];
@@ -241,8 +251,11 @@ export function computeCorridorLayout({ width, height, protect, blockers = [], f
       const it = fitSlot(slot, scale);
       if (it && clear(it, items)) items.push(it);
     }
-    if (items.length === slots.length) return { mode, items, parallax };
-    if (items.length > best.length) best = items;
+    runs.push({ k, items });
   }
-  return { mode, items: best, parallax };
+  const pick =
+    runs.find((r) => r.items.length >= slots.length - 1) ??
+    runs.find((r) => r.items.length >= slots.length - 2) ??
+    runs.reduce((a, b) => (b.items.length > a.items.length ? b : a));
+  return { mode, items: pick.items, parallax };
 }

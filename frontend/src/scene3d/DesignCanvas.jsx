@@ -7,6 +7,7 @@ import {
   LIME_CURSOR_POINTER,
   recordPointer,
 } from '../components/LimeCursor/limeCursor.js';
+import { aboutIntroPlayed } from '../components/TravelingFrame/aboutIntro.js';
 import { travelingFrame } from '../components/TravelingFrame/travelingFrameStore.js';
 import { projects as realProjects } from '../data/projectsContent.js';
 import { journeyStore, useJourney } from './journeyStore.js';
@@ -20,24 +21,16 @@ const SECTION_ICONS = {
   contact: Mail,
 };
 
-// Per-section beat machine for the traveling selection frame. Each entry
-// defines scroll-progress thresholds within that section: at 0..split the
-// frame sits on `first`, from split..handoff on `second`, beyond handoff it
-// jumps to the next section's lead element. The About section has two in-
-// section beats (portrait -> phrase); every other section just holds its
-// lead and hands off at the tail.
-const FRAME_BEATS = {
-  about: {
-    first: { selector: '#about .about__portrait-frame', showGuides: false },
-    split: 0.38,
-    second: { selector: '#about .about__phrase', showGuides: true },
-    handoff: 0.82,
-  },
-  skills: { first: { selector: '#skills .highlighter-label' }, handoff: 0.82 },
-  projects: { first: { selector: '#projects .highlighter-label' }, handoff: 0.86 },
-  experience: { first: { selector: '#experience .highlighter-label' }, handoff: 0.86 },
-  contact: { first: { selector: '#contact .highlighter-label' }, handoff: 1 },
-};
+// The traveling selection frame and its "Mark" cursor live on About only.
+// Before the scripted About intro has played the frame waits on the
+// portrait (the intro takes it from there); afterwards it holds the phrase.
+// Every other section hides the frame.
+const ABOUT_PORTRAIT = { selector: '#about .about__portrait-frame', showGuides: false };
+const ABOUT_PHRASE = { selector: '#about .about__phrase', showGuides: true };
+
+function aboutFrameTarget() {
+  return aboutIntroPlayed() ? ABOUT_PHRASE : ABOUT_PORTRAIT;
+}
 
 let handoffPlayed = false;
 
@@ -114,16 +107,18 @@ export default function DesignCanvas({ windows }) {
     const container = scrollRef.current;
     const target = container?.querySelector(`[data-section-id="${id}"]`);
     if (target) {
-      // Lead the scroll with the traveling frame so the dock icons visibly
-      // "pull" the selection to the destination section's lead element.
-      const beat = FRAME_BEATS[id];
-      if (beat) {
-        travelingFrame.setDom(beat.first.selector, {
-          reason: `dock-${id}`,
+      // Jumping to About leads with the frame so the selection is pulled
+      // there; jumping anywhere else drops it.
+      if (id === 'about') {
+        const t = aboutFrameTarget();
+        travelingFrame.setDom(t.selector, {
+          reason: 'dock-about',
           label: 'Mark',
           showCursor: true,
-          showGuides: !!beat.first.showGuides,
+          showGuides: t.showGuides,
         });
+      } else {
+        travelingFrame.hide();
       }
       target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -376,58 +371,20 @@ export default function DesignCanvas({ windows }) {
     const pickTarget = () => {
       const sections = Array.from(container.querySelectorAll('[data-section-id]'));
       if (!sections.length) return null;
-      const scrollTop = container.scrollTop;
-      const viewportH = container.clientHeight;
+      const limit = container.scrollTop + container.clientHeight * 0.35;
       let current = sections[0];
-      let currentIdx = 0;
-      for (let i = 0; i < sections.length; i++) {
-        if (sections[i].offsetTop <= scrollTop + viewportH * 0.35) {
-          current = sections[i];
-          currentIdx = i;
-        }
+      for (const sec of sections) {
+        if (sec.offsetTop <= limit) current = sec;
       }
-      const sectionTop = current.offsetTop;
-      const sectionH = current.offsetHeight;
-      // Each section is roughly one viewport tall, so the 0..1 fraction here
-      // tracks how far the user has scrolled through this section's own body
-      // (not the window position of its bottom).
-      const localProgress = Math.min(
-        1,
-        Math.max(0, (scrollTop - sectionTop) / Math.max(1, sectionH)),
-      );
-      const id = current.dataset.sectionId;
-      const beat = FRAME_BEATS[id];
-      if (!beat) return null;
-
-      // Hand off to the next section's lead element toward the tail of this one.
-      if (beat.handoff != null && localProgress > beat.handoff) {
-        const nextIdx = currentIdx + 1;
-        if (nextIdx < sections.length) {
-          const nextId = sections[nextIdx].dataset.sectionId;
-          const nextBeat = FRAME_BEATS[nextId];
-          if (nextBeat) {
-            return {
-              selector: nextBeat.first.selector,
-              showGuides: !!nextBeat.first.showGuides,
-            };
-          }
-        }
-      }
-      if (beat.second && localProgress > beat.split) {
-        return {
-          selector: beat.second.selector,
-          showGuides: !!beat.second.showGuides,
-        };
-      }
-      return {
-        selector: beat.first.selector,
-        showGuides: !!beat.first.showGuides,
-      };
+      return current.dataset.sectionId === 'about' ? aboutFrameTarget() : null;
     };
 
     const sync = () => {
       const t = pickTarget();
-      if (!t) return;
+      if (!t) {
+        travelingFrame.hide();
+        return;
+      }
       travelingFrame.setDom(t.selector, {
         reason: t.selector,
         label: 'Mark',

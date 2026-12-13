@@ -9,7 +9,7 @@
 // with a small spring-like lag, as if the visitor were dragging the frame.
 
 import { useEffect, useRef } from 'react'
-import { travelingFrame, useTravelingFrame } from './travelingFrameStore'
+import { getScriptFrame, travelingFrame, useTravelingFrame } from './travelingFrameStore'
 import './TravelingFrame.css'
 
 const DEFAULT_RECT = { x: -9999, y: -9999, w: 0, h: 0, alpha: 0 }
@@ -36,6 +36,8 @@ function damp(cur, target, lambda, dt) {
   return cur + (target - cur) * (1 - Math.exp(-lambda * dt))
 }
 
+// Re-exported from TravelingFrame.jsx would break Fast Refresh - callers
+// import travelingFrame directly from ./travelingFrameStore.
 export default function TravelingFrame() {
   const state = useTravelingFrame()
   const boxRef = useRef(null)
@@ -67,6 +69,11 @@ export default function TravelingFrame() {
       if (s.mode === 'hidden') {
         setCovered(null)
         return { ...DEFAULT_RECT, alpha: 0 }
+      }
+      if (s.mode === 'script') {
+        setCovered(null)
+        const f = getScriptFrame()
+        return { ...f.rect, alpha: f.alpha, snap: true }
       }
       if (s.mode === 'virtual' && s.virtualRect) {
         setCovered(null)
@@ -122,7 +129,14 @@ export default function TravelingFrame() {
 
       // When the goal is hidden and we've already faded out, snap size to zero
       // to avoid an occasional one-frame visual flash when a new target arrives.
-      if (goal.alpha === 0 && cur.alpha < 0.02) {
+      if (goal.snap) {
+        // Scripted: the timeline already eases, so follow it exactly.
+        cur.x = goal.x
+        cur.y = goal.y
+        cur.w = goal.w
+        cur.h = goal.h
+        cur.alpha = goal.alpha
+      } else if (goal.alpha === 0 && cur.alpha < 0.02) {
         cur.x = goal.x
         cur.y = goal.y
         cur.w = goal.w
@@ -133,7 +147,7 @@ export default function TravelingFrame() {
         cur.w = damp(cur.w, goal.w, rate, dt)
         cur.h = damp(cur.h, goal.h, rate, dt)
       }
-      cur.alpha = damp(cur.alpha, goal.alpha, rate * 1.3, dt)
+      if (!goal.snap) cur.alpha = damp(cur.alpha, goal.alpha, rate * 1.3, dt)
 
       const box = boxRef.current
       if (box) {
@@ -145,16 +159,25 @@ export default function TravelingFrame() {
 
 
       const cur2 = cursorRef2.current
-      // cursor lags behind bottom-right corner
-      const targetCx = cur.x + cur.w
-      const targetCy = cur.y + cur.h
-      cur2.x = damp(cur2.x, targetCx, CURSOR_DAMP, dt)
-      cur2.y = damp(cur2.y, targetCy, CURSOR_DAMP, dt)
+      const scripted = travelingFrame.isScripted()
+      let scale = 1
+      if (scripted) {
+        // Scripted cursor drives the frame, not the other way round.
+        const c = getScriptFrame().cursor
+        cur2.x = c.x
+        cur2.y = c.y
+        scale = c.scale
+      } else {
+        // cursor lags behind bottom-right corner
+        cur2.x = damp(cur2.x, cur.x + cur.w, CURSOR_DAMP, dt)
+        cur2.y = damp(cur2.y, cur.y + cur.h, CURSOR_DAMP, dt)
+      }
       const cursor = cursorRef.current
       if (cursor) {
-        const show = state.showCursor && cur.alpha > 0.5 && !mobile && !reduced
-        cursor.style.opacity = show ? cur.alpha.toFixed(3) : '0'
-        cursor.style.transform = `translate3d(${cur2.x.toFixed(2)}px, ${cur2.y.toFixed(2)}px, 0)`
+        const visible = scripted ? 1 : cur.alpha > 0.5 ? cur.alpha : 0
+        const show = state.showCursor && !mobile && !reduced
+        cursor.style.opacity = show ? visible.toFixed(3) : '0'
+        cursor.style.transform = `translate3d(${cur2.x.toFixed(2)}px, ${cur2.y.toFixed(2)}px, 0) scale(${scale.toFixed(3)})`
       }
     }
     rafRef.current = requestAnimationFrame(tick)
@@ -180,11 +203,13 @@ export default function TravelingFrame() {
     return () => cancelAnimationFrame(id)
   }, [state.mode, state.domSelector, state.virtualRect])
 
-  // Hide entirely when reduced motion is on (static alternatives live in the
-  // sections themselves).
+  // Hide entirely when reduced motion is on or on narrow mobile viewports.
+  // Each section keeps its own static selection decoration as the fallback,
+  // so hiding this overlay cleanly reveals those.
   const reduced = prefersReducedMotion()
+  const mobile = isMobile()
   const fine = hasFinePointer()
-  if (reduced) return null
+  if (reduced || mobile) return null
 
   return (
     <div className="tf" aria-hidden="true">
@@ -216,4 +241,3 @@ export default function TravelingFrame() {
   )
 }
 
-export { travelingFrame }

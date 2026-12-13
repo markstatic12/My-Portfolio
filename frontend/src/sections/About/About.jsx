@@ -3,51 +3,83 @@ import HighlighterLabel from '../../components/HighlighterLabel/HighlighterLabel
 import SelectionFrame from '../../components/SelectionFrame/SelectionFrame'
 import { profile } from '../../data/profile'
 import { journeyStore, useJourney } from '../../scene3d/journeyStore'
+import { aboutIntroPlayed, playAboutIntro } from '../../components/TravelingFrame/aboutIntro'
 import './About.css'
 
 export default function About() {
   const { workflowFocus } = useJourney()
   const sectionRef = useRef(null)
-  const [revealState, setRevealState] = useState('wire') // 'wire' | 'revealing' | 'revealed'
+  const [revealState, setRevealState] = useState(() => {
+    if (typeof window === 'undefined') return 'wire'
+    return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+      ? 'revealed'
+      : 'wire'
+  }) // 'wire' | 'revealing' | 'revealed'
+  const initialReveal = useRef(revealState)
+  const [scripted, setScripted] = useState(false)
+  const introCancel = useRef(null)
 
+  // Start the reveal the first time the section scrolls into view.
   useEffect(() => {
     const el = sectionRef.current
-    if (!el) return undefined
-    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    if (reduced) {
-      setRevealState('revealed')
-      return undefined
-    }
-    let timers = []
-    const trigger = () => {
-      setRevealState('revealing')
-      // Timed to complete while the traveling frame is still sitting on the
-      // portrait (~1500ms), before the user usually scrolls far enough to move
-      // the frame to the headline highlight box.
-      timers.push(window.setTimeout(() => setRevealState('revealed'), 1800))
-    }
+    if (!el || initialReveal.current !== 'wire') return undefined
     // The DesignCanvas owns the scroll container, so use an intersection
     // observer against that root; fall back to the viewport if it's absent.
     const root = document.querySelector('.dc__scroll') ?? null
     const io = new IntersectionObserver(
       (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            trigger()
-            io.disconnect()
-            return
-          }
+        if (entries.some((entry) => entry.isIntersecting)) {
+          io.disconnect()
+          setRevealState('revealing')
         }
       },
       { root, threshold: 0.2 },
     )
     io.observe(el)
-    return () => {
-      io.disconnect()
-      timers.forEach((t) => window.clearTimeout(t))
-      timers = []
-    }
+    return () => io.disconnect()
   }, [])
+
+  useEffect(() => {
+    if (revealState !== 'revealing') return undefined
+    const t = window.setTimeout(() => setRevealState('revealed'), 1800)
+    return () => window.clearTimeout(t)
+  }, [revealState])
+
+  // Scripted intro (once per page load): the Mark cursor drags a marquee
+  // over the portrait, revealing the photo inside it, then clicks the
+  // phrase. Same overlay conditions as TravelingFrame (not on mobile or
+  // under reduced motion).
+  useEffect(() => {
+    if (revealState !== 'revealing' || aboutIntroPlayed()) return undefined
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    const mobile = window.matchMedia?.('(max-width: 768px)').matches
+    const el = sectionRef.current
+    const portrait = el?.querySelector('.about__portrait-frame')
+    const phrase = el?.querySelector('.about__phrase')
+    if (reduced || mobile || !portrait || !phrase) return undefined
+
+    setScripted(true)
+    el.style.setProperty('--portrait-reveal', '0')
+    // Let the frame land on the portrait before the cursor takes it over.
+    const delay = window.setTimeout(() => {
+      introCancel.current = playAboutIntro({
+        portrait,
+        phrase,
+        phraseSelector: '#about .about__phrase',
+        onDrag: (p) => el.style.setProperty('--portrait-reveal', p.toFixed(4)),
+        isVisible: () => {
+          const r = el.getBoundingClientRect()
+          return r.bottom > 80 && r.top < window.innerHeight - 80
+        },
+        onDone: () => setScripted(false),
+      })
+    }, 300)
+    return () => window.clearTimeout(delay)
+    // Runs once when the reveal starts; the sequence owns itself after that.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [revealState === 'revealing'])
+
+  useEffect(() => () => introCancel.current?.(), [])
 
   // Measure real spacing between the headline/portrait/copy once the layout
   // has settled so the guide chips show live px values rather than hardcoded
@@ -81,7 +113,7 @@ export default function About() {
   return (
     <section
       ref={sectionRef}
-      className={`section-view about is-${revealState}`}
+      className={`section-view about is-${revealState}${scripted ? ' is-scripted' : ''}`}
       id="about"
       aria-labelledby="about-heading"
     >

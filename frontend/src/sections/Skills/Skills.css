@@ -27,37 +27,58 @@
   display: block;
 }
 
-.skills__column {
+.skills__inner {
   position: relative;
   z-index: 1;
-  width: min(100%, 33rem);
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
+  gap: clamp(20px, 3.4dvh, 36px);
 }
 
-.skills[data-corridor='band'] .skills__column {
-  padding-top: clamp(156px, 42vw, 212px);
+.skills[data-corridor='band'] .skills__inner {
+  padding-top: clamp(170px, 46vw, 230px);
 }
 
-.skills__column .section-heading-row {
-  justify-content: center;
+/* Header sits on the left like About: label row, a rule, then the headline. */
+.skills__head {
+  align-self: flex-start;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(100%, 40rem);
+}
+
+.skills__head .section-heading-row {
+  margin-bottom: 0;
 }
 
 .skills__title {
-  max-width: 22ch;
+  margin: 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3.2vw, 3.5rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
+.skills__title:focus {
+  outline: none;
+}
+
 .skills__groups {
+  align-self: center;
   display: flex;
   flex-direction: column;
-  gap: clamp(16px, 2.6dvh, 28px);
-  width: 100%;
-  margin: clamp(20px, 3.6dvh, 40px) 0 0;
+  gap: clamp(14px, 2.4dvh, 26px);
+  width: min(100%, 33rem);
+  margin: 0;
   padding: 0;
   list-style: none;
+  text-align: center;
 }
 
 .skills__group {

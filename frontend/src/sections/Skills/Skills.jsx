@@ -22,6 +22,7 @@ function canUseWebGL() {
 }
 
 export default function Skills() {
+  const headRef = useRef(null)
   const columnRef = useRef(null)
   const [corridorMode, setCorridorMode] = useState('none')
   const [hasWebGL] = useState(() => typeof window !== 'undefined' && canUseWebGL())
@@ -34,18 +35,20 @@ export default function Skills() {
       aria-labelledby="skills-heading"
       data-corridor={corridorMode}
     >
-      <div ref={columnRef} className="section-view__inner skills__column">
-        <div className="section-heading-row">
-          <span className="section-heading-num" aria-hidden="true">
-            03
-          </span>
-          <HighlighterLabel>Skills</HighlighterLabel>
-        </div>
-        <h2 id="skills-heading" className="section-view__title skills__title" tabIndex={-1}>
-          Capabilities across design, frontend, and API integration.
-        </h2>
+      <div className="section-view__inner skills__inner">
+        <header ref={headRef} className="skills__head">
+          <div className="section-heading-row">
+            <span className="section-heading-num" aria-hidden="true">
+              03
+            </span>
+            <HighlighterLabel>Skills</HighlighterLabel>
+          </div>
+          <h2 id="skills-heading" className="skills__title" tabIndex={-1}>
+            Capabilities across design, frontend, and API integration.
+          </h2>
+        </header>
 
-        <ul className="skills__groups">
+        <ul ref={columnRef} className="skills__groups">
           {profile.capabilityGroups.map((group) => (
             <li key={group.id} className="skills__group">
               <h3 className="skills__group-label">{group.label}</h3>
@@ -62,11 +65,12 @@ export default function Skills() {
         </ul>
       </div>
 
-      {/* After the column so its ref is attached before the corridor measures it. */}
+      {/* After the text so its ref is attached before the corridor measures it. */}
       {hasWebGL && (
         <Suspense fallback={null}>
           <SkillsCorridor
             protectRef={columnRef}
+            headRef={headRef}
             onModeChange={setCorridorMode}
             reducedMotion={!!prefersReduced}
           />
