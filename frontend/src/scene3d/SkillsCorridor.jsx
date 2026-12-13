@@ -77,9 +77,17 @@ function Environment() {
   return null;
 }
 
-function Tiles({ items, motion, parallax }) {
+// Entrance: each tile flies out of the screen toward the viewer along its
+// own camera ray, so it grows in place and never crosses the text. Staggered
+// in slot priority order, the lime leads first.
+const ENTER = { from: 28, duration: 1.0, stagger: 0.09, spin: 2.6 };
+const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+
+function Tiles({ items, motion, parallax, entered }) {
   const groups = useRef([]);
   const pointer = useRef({ x: 0, y: 0 });
+  // Clock time the entrance started; null until the section is in view.
+  const enterStart = useRef(null);
 
   const assets = useMemo(() => {
     const tile = buildTileGeometry();
@@ -135,16 +143,32 @@ function Tiles({ items, motion, parallax }) {
     }
     camera.lookAt(0, 0, -CORRIDOR_CAMERA.lookDist);
 
+    if (motion && entered && enterStart.current === null) enterStart.current = t;
+
     items.forEach((it, i) => {
       const g = groups.current[i];
       if (!g) return;
+      let e = 1;
+      if (motion) {
+        if (enterStart.current === null) {
+          g.visible = false;
+          return;
+        }
+        const p = (t - enterStart.current - i * ENTER.stagger) / ENTER.duration;
+        e = easeOut(Math.min(1, Math.max(0, p)));
+      }
+      g.visible = true;
       const ph = i * 1.7;
       const bob = motion ? Math.sin(t * 0.45 + ph) * FLOAT.amp * it.scale : 0;
       const sway = motion ? FLOAT.sway : 0;
-      g.position.set(it.position[0], it.position[1] + bob, it.position[2]);
+      // Scale the position along the camera ray: same screen point, deeper.
+      const depth = -it.position[2];
+      const k = 1 + (ENTER.from / depth - 1) * (1 - e);
+      g.position.set(it.position[0] * k, (it.position[1] + bob) * k, it.position[2] * k);
+      const spin = (1 - e) * ENTER.spin;
       g.rotation.set(
-        it.rotation[0] + Math.sin(t * 0.33 + ph) * sway * 0.6,
-        it.rotation[1] + Math.sin(t * 0.27 + ph * 1.3) * sway,
+        it.rotation[0] + Math.sin(t * 0.33 + ph) * sway * 0.6 + spin * 0.25,
+        it.rotation[1] + Math.sin(t * 0.27 + ph * 1.3) * sway + (it.side === 'left' ? spin : -spin),
         Math.sin(t * 0.3 + ph * 0.7) * sway * 0.5,
       );
     });
@@ -158,6 +182,7 @@ function Tiles({ items, motion, parallax }) {
       ref={(el) => {
         groups.current[i] = el;
       }}
+      visible={!motion}
       position={it.position}
       rotation={it.rotation}
       scale={it.scale}
@@ -195,6 +220,7 @@ export default function SkillsCorridor({ protectRef, headRef, onModeChange, redu
   const stageRef = useRef(null);
   const [layout, setLayout] = useState({ mode: 'none', items: [], parallax: false });
   const [inView, setInView] = useState(false);
+  const [entered, setEntered] = useState(false);
 
   const finePointer = useMemo(
     () => typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: fine)').matches,
@@ -255,7 +281,21 @@ export default function SkillsCorridor({ protectRef, headRef, onModeChange, redu
       rootMargin: '80px 0px',
     });
     io.observe(stage);
-    return () => io.disconnect();
+    // Start the fly-out once a good part of the section is on screen.
+    const enterIo = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setEntered(true);
+          enterIo.disconnect();
+        }
+      },
+      { threshold: 0.3 },
+    );
+    enterIo.observe(stage);
+    return () => {
+      io.disconnect();
+      enterIo.disconnect();
+    };
   }, []);
 
   const frameloop = !inView ? 'never' : motion ? 'always' : 'demand';
@@ -286,7 +326,12 @@ export default function SkillsCorridor({ protectRef, headRef, onModeChange, redu
         >
           <Environment />
           <Lights />
-          <Tiles items={layout.items} motion={motion} parallax={layout.parallax} />
+          <Tiles
+            items={layout.items}
+            motion={motion}
+            parallax={layout.parallax}
+            entered={entered}
+          />
           <Invalidator deps={layout} />
         </Canvas>
       )}

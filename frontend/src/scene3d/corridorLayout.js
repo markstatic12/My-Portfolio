@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import { TILE, TILE_FRONT_Z, GLYPH_HALF_DEPTH } from './skillGlyphs.js';
 
 export const CORRIDOR_CAMERA = { fov: 32, near: 0.5, far: 40, lookDist: 8 };
-export const PARALLAX = { x: 0.16, y: 0.09 };
+export const PARALLAX = { x: 0.13, y: 0.08 };
 export const FLOAT = { amp: 0.06, sway: 0.035 };
 // Distance from the camera for each depth rank (0 = nearest). Kept fairly
 // close together so the far tiles stay large enough to read.
@@ -97,7 +97,7 @@ export function computeCorridorLayout({ width, height, protect, head, float, par
 
   const margin = 16;
   const gap = 20;
-  const pad = clamp(width * 0.035, 28, 56);
+  const pad = clamp(width * 0.025, 24, 40);
   const col = inflate(protect, pad);
   const header = head ? inflate(head, pad) : null;
   const blocked = header ? [col, header] : [col];
@@ -240,8 +240,8 @@ export function computeCorridorLayout({ width, height, protect, head, float, par
     return list.every((o) => !intersects(a, inflate(o.rect, gap / 2)));
   };
 
-  // Prefer large tiles: take the biggest size that still holds all but one
-  // slot, then all but two, before falling back to whatever fits.
+  // Prefer large tiles: take the biggest size that still holds all but two
+  // slots (all but one in the small mobile band) before falling back.
   const slots = SLOTS[mode];
   const runs = [];
   for (let k = 1; k >= 0.5 - 1e-6; k -= 0.05) {
@@ -254,8 +254,7 @@ export function computeCorridorLayout({ width, height, protect, head, float, par
     runs.push({ k, items });
   }
   const pick =
-    runs.find((r) => r.items.length >= slots.length - 1) ??
-    runs.find((r) => r.items.length >= slots.length - 2) ??
+    runs.find((r) => r.items.length >= slots.length - (mode === 'sides' ? 2 : 1)) ??
     runs.reduce((a, b) => (b.items.length > a.items.length ? b : a));
   return { mode, items: pick.items, parallax };
 }

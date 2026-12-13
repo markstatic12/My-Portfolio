@@ -44,22 +44,30 @@ export default function Skills() {
             <HighlighterLabel>Skills</HighlighterLabel>
           </div>
           <h2 id="skills-heading" className="skills__title" tabIndex={-1}>
-            Capabilities across design, frontend, and API integration.
+            <span className="skills__title-line">Capabilities across design,</span>{' '}
+            <span className="skills__title-line">frontend, and API integration.</span>
           </h2>
         </header>
 
         <ul ref={columnRef} className="skills__groups">
-          {profile.capabilityGroups.map((group) => (
+          {profile.capabilityGroups.map((group, index) => (
             <li key={group.id} className="skills__group">
-              <h3 className="skills__group-label">{group.label}</h3>
+              <div className="skills__group-top">
+                <h3 className="skills__group-label">
+                  <span className="skills__group-index" aria-hidden="true">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  {group.label}
+                </h3>
+                <ul className="skills__tools" aria-label={`${group.label} tools`}>
+                  {group.tools.map((tool) => (
+                    <li key={tool} className="skills__tool">
+                      {tool}
+                    </li>
+                  ))}
+                </ul>
+              </div>
               <p className="skills__desc">{group.description}</p>
-              <ul className="skills__tools" aria-label={`${group.label} tools`}>
-                {group.tools.map((tool) => (
-                  <li key={tool} className="skills__tool">
-                    {tool}
-                  </li>
-                ))}
-              </ul>
             </li>
           ))}
         </ul>
