@@ -12,7 +12,7 @@ const SECTION_ICONS = {
   contact: Mail,
 }
 
-export default function Nav({ activeIndex = 0, reachedIndex = 0, onSelectSection }) {
+export default function Nav({ activeIndex = 0, reachedIndex = 0, inCanvas = false, onSelectSection }) {
   const linkRefs = useRef([])
 
   const handleKeyDown = (event, index) => {
@@ -34,7 +34,7 @@ export default function Nav({ activeIndex = 0, reachedIndex = 0, onSelectSection
   }
 
   return (
-    <nav className="stepper-nav" aria-label="Sections">
+    <nav className={`stepper-nav${inCanvas ? ' stepper-nav--in-canvas' : ''}`} aria-label="Sections">
       <div className="stepper-nav__track" aria-hidden="true">
         <span className="stepper-nav__fill" />
       </div>

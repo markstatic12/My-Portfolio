@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'framer-motion'
+import LimeCursorIcon from '../../components/LimeCursor/LimeCursorIcon'
 import PillTag from '../../components/PillTag/PillTag'
 import { profile } from '../../data/profile'
 import './Cover.css'
@@ -306,15 +307,7 @@ export default function Cover({ onEnter }) {
             }}
             aria-hidden="true"
           >
-            <svg width="20" height="20" viewBox="0 0 18 18" fill="none">
-              <path
-                d="M2 2L7.5 16L9.8 9.8L16 7.5L2 2Z"
-                fill="var(--accent)"
-                stroke="var(--accent-ink)"
-                strokeWidth="1.2"
-                strokeLinejoin="round"
-              />
-            </svg>
+            <LimeCursorIcon size={20} />
           </motion.div>
         </>
       )}

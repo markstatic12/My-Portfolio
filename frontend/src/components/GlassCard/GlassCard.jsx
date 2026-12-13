@@ -3,6 +3,7 @@ import './GlassCard.css'
 export default function GlassCard({
   as = 'div',
   label,
+  variant = 'dark',
   interactive = false,
   className = '',
   children,
@@ -11,9 +12,9 @@ export default function GlassCard({
   const Tag = as
   return (
     <Tag
-      className={`glass-card${interactive ? ' glass-card--interactive' : ''}${
-        className ? ` ${className}` : ''
-      }`}
+      className={`glass-card${variant === 'light' ? ' glass-card--light' : ''}${
+        interactive ? ' glass-card--interactive' : ''
+      }${className ? ` ${className}` : ''}`}
       {...rest}
     >
       {interactive && <span className="glass-card__handle" aria-hidden="true" />}

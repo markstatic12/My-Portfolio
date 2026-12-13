@@ -1,11 +1,10 @@
-import { Component, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { useReducedMotion } from 'framer-motion'
 import './App.css'
-import CornerToggles from './components/CornerToggles/CornerToggles'
-import Nav from './components/Nav/Nav'
 import Rail from './components/Rail/Rail'
 import { profile, SECTIONS } from './data/profile'
 import { SectionContext } from './data/SectionContext'
+import { journeyStore, useJourney } from './scene3d/journeyStore'
 import About from './sections/About/About'
 import Contact from './sections/Contact/Contact'
 import Cover from './sections/Cover/Cover'
@@ -13,6 +12,17 @@ import Experience from './sections/Experience/Experience'
 import Home from './sections/Home/Home'
 import Projects from './sections/Projects/Projects'
 import Skills from './sections/Skills/Skills'
+
+const loadLaptopJourney = () => import('./scene3d/LaptopJourney.jsx')
+const LaptopJourney = lazy(loadLaptopJourney)
+
+const JOURNEY_WINDOWS = [
+  { id: 'about', title: 'About', content: <About /> },
+  { id: 'skills', title: 'Skills', content: <Skills /> },
+  { id: 'projects', title: 'Projects', content: <Projects /> },
+  { id: 'experience', title: 'Experience', content: <Experience /> },
+  { id: 'contact', title: 'Contact', content: <Contact /> },
+]
 
 const OPENING_SESSION_KEY = 'portfolio-opening-seen'
 
@@ -36,7 +46,7 @@ function markOpeningSeen() {
 
 function getHashSectionIndex() {
   if (typeof window === 'undefined') return -1
-  const hash = window.location.hash.replace('#', '')
+  const hash = window.location.hash.replace('#', '').split('/')[0]
   return SECTIONS.findIndex((sec) => sec.id === hash)
 }
 
@@ -68,17 +78,20 @@ function App() {
   const [entered, setEntered] = useState(
     () => hasSeenOpeningThisSession() || getHashSectionIndex() >= 0
   )
-  const [activeIndex, setActiveIndex] = useState(() => Math.max(0, getHashSectionIndex()))
-  const [reachedIndex, setReachedIndex] = useState(0)
+  const { activeIndex, mode } = useJourney()
   const prefersReduced = useReducedMotion()
 
-  const mainRef = useRef(null)
-  const sectionTopsRef = useRef([])
-  const activeIndexRef = useRef(activeIndex)
-  const reachedIndexRef = useRef(reachedIndex)
+  useEffect(() => {
+    loadLaptopJourney().catch(() => {})
+  }, [])
 
   const scrollToSection = useCallback(
     (sectionId) => {
+      const idx = SECTIONS.findIndex((sec) => sec.id === sectionId)
+      if (mode === 'journey' && idx >= 0) {
+        journeyStore.goTo(idx)
+        return
+      }
       const el = document.getElementById(sectionId)
       if (!el) return
       el.scrollIntoView({
@@ -86,17 +99,17 @@ function App() {
         block: 'start',
       })
     },
-    [prefersReduced]
+    [mode, prefersReduced]
   )
 
   const stepSection = useCallback(
     (delta) => {
-      const nextIdx = Math.max(0, Math.min(SECTIONS.length - 1, activeIndexRef.current + delta))
-      if (nextIdx !== activeIndexRef.current) {
+      const nextIdx = Math.max(0, Math.min(SECTIONS.length - 1, activeIndex + delta))
+      if (nextIdx !== activeIndex) {
         scrollToSection(SECTIONS[nextIdx].id)
       }
     },
-    [scrollToSection]
+    [activeIndex, scrollToSection]
   )
 
   const enterDashboard = useCallback(() => {
@@ -121,97 +134,6 @@ function App() {
     setEntered(false)
   }, [])
 
-  useEffect(() => {
-    if (!entered) return undefined
-
-    let rafId = 0
-
-    const measureTops = () => {
-      sectionTopsRef.current = SECTIONS.map((sec) => {
-        const el = document.getElementById(sec.id)
-        return el ? el.getBoundingClientRect().top + window.scrollY : 0
-      })
-    }
-
-    const syncFromScroll = () => {
-      rafId = 0
-      const tops = sectionTopsRef.current
-      if (tops.length < SECTIONS.length) return
-
-      const firstTop = tops[0]
-      const lastTop = tops[tops.length - 1]
-      const span = Math.max(1, lastTop - firstTop)
-      const progress = Math.max(0, Math.min(1, (window.scrollY - firstTop) / span))
-
-      document.documentElement.style.setProperty('--scroll-progress', progress.toFixed(4))
-
-      const stepSize = 1 / (SECTIONS.length - 1)
-      const nextReached = Math.min(
-        SECTIONS.length - 1,
-        Math.floor((progress + 0.001) / stepSize)
-      )
-      if (nextReached !== reachedIndexRef.current) {
-        reachedIndexRef.current = nextReached
-        setReachedIndex(nextReached)
-      }
-
-      const probeY = window.scrollY + window.innerHeight * 0.25
-      let nearest = 0
-      let bestDist = Infinity
-      for (let i = 0; i < tops.length; i += 1) {
-        const d = Math.abs(tops[i] - probeY)
-        if (d < bestDist) {
-          bestDist = d
-          nearest = i
-        }
-      }
-
-      if (nearest !== activeIndexRef.current) {
-        activeIndexRef.current = nearest
-        setActiveIndex(nearest)
-        window.history.replaceState(null, '', `#${SECTIONS[nearest].id}`)
-      }
-    }
-
-    const onScroll = () => {
-      if (!rafId) {
-        rafId = requestAnimationFrame(syncFromScroll)
-      }
-    }
-
-    const onResizeOrLoad = () => {
-      measureTops()
-      syncFromScroll()
-    }
-
-    measureTops()
-    syncFromScroll()
-
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(onResizeOrLoad).catch(() => {})
-    }
-
-    const imgs = mainRef.current ? Array.from(mainRef.current.querySelectorAll('img')) : []
-    imgs.forEach((img) => {
-      if (!img.complete) {
-        img.addEventListener('load', onResizeOrLoad, { once: true })
-      }
-    })
-
-    const ro = new ResizeObserver(onResizeOrLoad)
-    if (mainRef.current) ro.observe(mainRef.current)
-
-    window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onResizeOrLoad, { passive: true })
-
-    return () => {
-      if (rafId) cancelAnimationFrame(rafId)
-      ro.disconnect()
-      window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onResizeOrLoad)
-    }
-  }, [entered])
-
   const contextValue = useMemo(
     () => ({
       activeSection: SECTIONS[activeIndex]?.id ?? 'home',
@@ -234,9 +156,6 @@ function App() {
     )
   }
 
-  const prevSection = activeIndex > 0 ? SECTIONS[activeIndex - 1] : null
-  const nextSection = activeIndex < SECTIONS.length - 1 ? SECTIONS[activeIndex + 1] : null
-
   return (
     <SectionContext.Provider value={contextValue}>
       <div className="grain-overlay" aria-hidden="true">
@@ -252,31 +171,24 @@ function App() {
         Skip to content
       </a>
 
-      <Nav
-        activeIndex={activeIndex}
-        reachedIndex={reachedIndex}
-        onSelectSection={scrollToSection}
-      />
-
-      <CornerToggles
-        canPrev={Boolean(prevSection)}
-        canNext={Boolean(nextSection)}
-        prevLabel={prevSection?.label}
-        nextLabel={nextSection?.label}
-      />
-
-      <main ref={mainRef} id="main-content" tabIndex={-1}>
+      <main id="main-content" tabIndex={-1}>
         <SectionErrorBoundary>
-          <Home />
-          <About />
-          <Skills />
-          <Projects />
-          <Experience />
-          <Contact />
+          <Suspense
+            fallback={
+              <div
+                style={{ background: 'var(--bg)', minHeight: '100dvh' }}
+                aria-hidden="true"
+              />
+            }
+          >
+            <LaptopJourney home={<Home />} windows={JOURNEY_WINDOWS} />
+          </Suspense>
         </SectionErrorBoundary>
       </main>
 
-      <Rail label={profile.fullName} year={profile.year} onReplayOpening={replayOpening} />
+      {mode !== 'overview' && mode !== 'focused' && (
+        <Rail label={profile.fullName} year={profile.year} onReplayOpening={replayOpening} />
+      )}
     </SectionContext.Provider>
   )
 }

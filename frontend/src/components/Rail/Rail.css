@@ -37,7 +37,7 @@
   position: absolute;
   inset: 0;
   background: var(--accent);
-  transform: scaleX(var(--scroll-progress, 0));
+  transform: scaleX(var(--journey, 0));
   transform-origin: left center;
 }
 

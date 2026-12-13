@@ -22,7 +22,7 @@ export default function Experience() {
         </h2>
 
         <div className="experience__grid">
-          <GlassCard label="Current track">
+          <GlassCard label="Current track" variant="light">
             <h3 className="experience__item-title">{profile.location}</h3>
             <p className="experience__text">{profile.experienceNote}</p>
           </GlassCard>

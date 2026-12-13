@@ -14,9 +14,29 @@ html {
   line-height: 1.5;
   overflow-x: clip;
   scroll-behavior: smooth;
-  scroll-snap-type: y proximity;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(200, 255, 0, 0.45) var(--bg);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+html::-webkit-scrollbar {
+  width: 6px;
+}
+
+html::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+
+html::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  transition: background-color 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html::-webkit-scrollbar-thumb:hover,
+html::-webkit-scrollbar-thumb:active {
+  background: var(--accent);
 }
 
 body {
@@ -93,10 +113,14 @@ a {
 .section-view {
   display: grid;
   place-items: center;
-  min-height: 100dvh;
-  scroll-snap-align: start;
   padding: calc(72px + env(safe-area-inset-top, 0px)) max(var(--space-section), 116px)
     calc(72px + env(safe-area-inset-bottom, 0px)) var(--space-section);
+}
+
+.jw__body .section-view,
+.dc__board-body .section-view {
+  min-height: 100%;
+  padding: clamp(24px, 4%, 48px);
 }
 
 .section-view--atmosphere {

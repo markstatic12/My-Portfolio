@@ -53,6 +53,15 @@
   font-size: var(--text-label);
 }
 
+.glass-card--light .skills__desc {
+  color: var(--accent-ink);
+}
+
+.glass-card--light .skills__tool {
+  border-color: rgba(10, 10, 10, 0.16);
+  color: var(--accent-ink);
+}
+
 @media (max-width: 768px) {
   .skills__grid {
     grid-template-columns: 1fr;

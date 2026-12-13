@@ -58,9 +58,9 @@ export default function Skills() {
         </div>
 
         <ul className="skills__grid">
-          {profile.capabilityGroups.map((group) => (
+          {profile.capabilityGroups.map((group, index) => (
             <li key={group.id} className="skills__item">
-              <GlassCard label={group.label}>
+              <GlassCard label={group.label} variant={index === 0 ? 'light' : 'dark'}>
                 <p className="skills__desc">{group.description}</p>
                 <ul className="skills__tools" aria-label={`${group.label} tools`}>
                   {group.tools.map((tool) => (

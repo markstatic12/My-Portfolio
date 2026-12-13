@@ -90,29 +90,95 @@ export function poseAt(progress, keyframes) {
 export function createScreenTexture(w = 512, h = 320) {
   const data = new Uint8Array(w * h * 4);
   const set = (x, y, c) => {
-    if (x < 0 || y < 0 || x >= w || y >= h) return;
-    const i = ((h - 1 - y) * w + x) * 4;
+    const ix = Math.round(x);
+    const iy = Math.round(y);
+    if (ix < 0 || iy < 0 || ix >= w || iy >= h) return;
+    const i = ((h - 1 - iy) * w + ix) * 4;
     data[i] = c[0]; data[i + 1] = c[1]; data[i + 2] = c[2]; data[i + 3] = 255;
   };
-  const rect = (x0, y0, x1, y1, c) => { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) set(x, y, c); };
+  const rect = (x0, y0, x1, y1, c) => {
+    const sx = Math.max(0, Math.round(x0));
+    const sy = Math.max(0, Math.round(y0));
+    const ex = Math.min(w, Math.round(x1));
+    const ey = Math.min(h, Math.round(y1));
+    for (let y = sy; y < ey; y++) for (let x = sx; x < ex; x++) set(x, y, c);
+  };
   const lime = [200, 255, 0];
-  rect(0, 0, w, h, [13, 13, 13]);
-  for (let y = 24; y < h; y += 16) for (let x = 100; x < w - 100; x += 16) set(x, y, [40, 40, 40]);
-  rect(0, 0, w, 18, [24, 24, 24]);
-  rect(0, 18, 86, h, [20, 20, 20]);
-  for (let i = 0; i < 8; i++) rect(10, 34 + i * 28, 74 - (i % 3) * 12, 46 + i * 28, [46, 46, 46]);
-  rect(w - 98, 18, w, h, [20, 20, 20]);
-  for (let i = 0; i < 7; i++) rect(w - 88, 34 + i * 30, w - 14 - (i % 2) * 20, 46 + i * 30, [46, 46, 46]);
-  rect(150, 78, 362, 246, [238, 238, 236]);
-  rect(170, 98, 300, 114, [16, 16, 16]);
-  rect(170, 124, 262, 132, [130, 130, 130]);
-  rect(170, 138, 244, 146, [160, 160, 160]);
-  rect(170, 204, 232, 228, lime);
-  const x0 = 142, y0 = 70, x1 = 370, y1 = 254;
-  for (let x = x0; x <= x1; x++) if (((x - x0) >> 3) % 2 === 0) { set(x, y0, lime); set(x, y1, lime); }
-  for (let y = y0; y <= y1; y++) if (((y - y0) >> 3) % 2 === 0) { set(x0, y, lime); set(x1, y, lime); }
-  const mx = (x0 + x1) >> 1, my = (y0 + y1) >> 1;
-  [[x0, y0], [x1, y0], [x0, y1], [x1, y1], [mx, y0], [mx, y1], [x0, my], [x1, my]].forEach(([x, y]) => rect(x - 4, y - 4, x + 5, y + 5, lime));
+  const glass = [22, 22, 24];
+  const line = [46, 46, 50];
+  const muted = [74, 74, 78];
+
+  // Canvas background + dot grid
+  rect(0, 0, w, h, [10, 10, 10]);
+  for (let y = 12; y < h; y += 12) {
+    for (let x = 12; x < w; x += 12) set(x, y, [26, 26, 26]);
+  }
+
+  // Centered top floating island
+  const inset = 8;
+  const topH = 18;
+  const islW = 196;
+  const islX = Math.round((w - islW) / 2);
+  rect(islX, inset, islX + islW, inset + topH, glass);
+  rect(islX + 10, inset + 7, islX + 14, inset + 11, lime);
+  rect(islX + 20, inset + 7, islX + 94, inset + 11, [200, 200, 205]);
+  rect(islX + islW - 34, inset + 4, islX + islW - 8, inset + topH - 4, [38, 38, 42]);
+
+  // Bottom floating Figma-style toolbar (5 tool buttons)
+  const barW = 160;
+  const barH = 22;
+  const barX = Math.round((w - barW) / 2);
+  const barY = h - inset - barH;
+  rect(barX, barY, barX + barW, barY + barH, glass);
+  for (let i = 0; i < 5; i++) {
+    const bx = barX + 10 + i * 29;
+    rect(bx, barY + 4, bx + 18, barY + barH - 4, i === 0 ? [44, 56, 20] : [34, 34, 38]);
+    rect(bx + 6, barY + 8, bx + 12, barY + 14, i === 0 ? lime : muted);
+  }
+  rect(barX + 14, barY + barH - 2, barX + 52, barY + barH - 1, lime);
+
+  // Bottom-left status chip
+  rect(inset, h - inset - 18, inset + 112, h - inset, glass);
+  rect(inset + 8, h - inset - 11, inset + 12, h - inset - 7, lime);
+  rect(inset + 18, h - inset - 11, inset + 98, h - inset - 7, [175, 175, 180]);
+
+  // One centered screen (About layout) in the free area
+  const stageX = 68;
+  const stageW = w - stageX * 2;
+  const contentY = inset + topH + 34;
+
+  // 02 About heading row
+  rect(stageX, contentY, stageX + 18, contentY + 12, [235, 235, 235]);
+  rect(stageX + 24, contentY + 1, stageX + 54, contentY + 11, lime);
+
+  // Left About me card
+  const cardW = Math.round(stageW * 0.52);
+  const cardY = contentY + 24;
+  const cardH = 148;
+  rect(stageX, cardY, stageX + cardW, cardY + cardH, [18, 18, 20]);
+  rect(stageX, cardY, stageX + cardW, cardY + 1, line);
+  rect(stageX, cardY + cardH - 1, stageX + cardW, cardY + cardH, line);
+  rect(stageX, cardY, stageX + 1, cardY + cardH, line);
+  rect(stageX + cardW - 1, cardY, stageX + cardW, cardY + cardH, line);
+  rect(stageX + 14, cardY + 14, stageX + 58, cardY + 18, lime);
+  for (let l = 0; l < 5; l++) {
+    rect(stageX + 14, cardY + 32 + l * 16, stageX + cardW - 18 - (l % 2) * 24, cardY + 38 + l * 16, [84, 84, 90]);
+  }
+
+  // Right Portrait inside lime SelectionFrame
+  const px = stageX + cardW + 28;
+  const pw = Math.min(118, w - px - 24);
+  const ph = 156;
+  const py = contentY + 14;
+  rect(px + 6, py + 6, px + pw - 6, py + ph - 6, [34, 34, 38]);
+  rect(px, py, px + pw, py + 1, lime);
+  rect(px, py + ph - 1, px + pw, py + ph, lime);
+  rect(px, py, px + 1, py + ph, lime);
+  rect(px + pw - 1, py, px + pw, py + ph, lime);
+  [[px, py], [px + pw, py], [px, py + ph], [px + pw, py + ph]].forEach(([hx, hy]) => {
+    rect(hx - 2, hy - 2, hx + 3, hy + 3, lime);
+  });
+
   const tex = new THREE.DataTexture(data, w, h, THREE.RGBAFormat);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.minFilter = THREE.LinearFilter; tex.magFilter = THREE.LinearFilter;

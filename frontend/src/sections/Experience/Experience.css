@@ -21,6 +21,14 @@
   line-height: 1.5;
 }
 
+.glass-card--light .experience__item-title {
+  color: var(--accent-ink);
+}
+
+.glass-card--light .experience__text {
+  color: rgba(10, 10, 10, 0.75);
+}
+
 @media (max-width: 768px) {
   .experience__grid {
     grid-template-columns: 1fr;
