@@ -15,7 +15,7 @@ html {
   overflow-x: clip;
   scroll-behavior: smooth;
   scrollbar-width: thin;
-  scrollbar-color: rgba(200, 255, 0, 0.45) var(--bg);
+  scrollbar-color: rgb(var(--accent-rgb) / 0.45) var(--bg);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -117,8 +117,7 @@ a {
     calc(72px + env(safe-area-inset-bottom, 0px)) var(--space-section);
 }
 
-.jw__body .section-view,
-.dc__board-body .section-view {
+.jw__body .section-view {
   min-height: 100%;
   padding: clamp(24px, 4%, 48px);
 }

@@ -1,0 +1,113 @@
+/* About over the 3D room. The character sits right of centre in the shot,
+   so the text takes the left column over a soft scrim; on phones it sits
+   at the bottom, under him. */
+.room-about {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-items: center;
+  padding: var(--space-section);
+  padding-bottom: calc(var(--space-section) + 56px);
+  background: linear-gradient(
+    90deg,
+    rgb(var(--bg-rgb) / 0.88) 0%,
+    rgb(var(--bg-rgb) / 0.62) 34%,
+    rgb(var(--bg-rgb) / 0) 58%
+  );
+}
+
+.room-about__panel {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space-unit) * 5);
+  max-width: min(520px, 46vw);
+}
+
+.room-about__headline {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-h2);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.room-about__accent {
+  font-family: var(--font-accent);
+  font-weight: 400;
+  font-style: italic;
+}
+
+.room-about__copy {
+  margin: 0;
+  max-width: 52ch;
+  color: var(--text-muted);
+  font-size: var(--text-body);
+  line-height: 1.6;
+}
+
+.room-about__facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(var(--space-unit) * 4) calc(var(--space-unit) * 6);
+  margin: 0;
+  padding-top: calc(var(--space-unit) * 4);
+  border-top: 1px solid var(--line);
+}
+
+.room-about__fact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-unit);
+  min-width: 0;
+}
+
+.room-about__fact dt {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.room-about__fact dd {
+  margin: 0;
+  color: var(--text);
+  font-size: var(--text-body);
+  line-height: 1.4;
+}
+
+@media (max-width: 960px) {
+  .room-about__panel {
+    max-width: min(460px, 56vw);
+  }
+}
+
+@media (max-width: 640px) {
+  .room-about {
+    align-items: end;
+    background: linear-gradient(
+      180deg,
+      rgb(var(--bg-rgb) / 0) 30%,
+      rgb(var(--bg-rgb) / 0.78) 52%,
+      rgb(var(--bg-rgb) / 0.92) 100%
+    );
+  }
+
+  .room-about__panel {
+    max-width: none;
+    gap: calc(var(--space-unit) * 3);
+  }
+
+  .room-about__copy {
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .room-about__facts {
+    gap: calc(var(--space-unit) * 3) calc(var(--space-unit) * 4);
+  }
+}

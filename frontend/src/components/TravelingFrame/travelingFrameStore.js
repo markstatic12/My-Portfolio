@@ -59,8 +59,9 @@ export const travelingFrame = {
     listeners.add(l)
     return () => listeners.delete(l)
   },
-  hide() {
-    if (state.mode === 'hidden' || state.mode === 'script') return
+  hide(force = false) {
+    if (state.mode === 'hidden') return
+    if (state.mode === 'script' && !force) return
     set({ mode: 'hidden', virtualRect: null, domSelector: null, reason: null })
   },
   setVirtual(rect, { reason = 'virtual', label, showCursor, showGuides } = {}) {

@@ -1,6 +1,7 @@
 export const projects = [
   {
     id: 'dasigconnect',
+    category: 'Editorial platform',
     title: 'DASIGConnect',
     summary:
       'Centralized editorial workflow connecting Higher Education Institutions across Central Visayas to coordinate, validate, and auto-publish verified content to the official DASIG Facebook Page.',
@@ -40,6 +41,7 @@ export const projects = [
   },
   {
     id: 'peertayo',
+    category: 'Peer evaluation app',
     title: 'PeerTayo',
     summary:
       'Peer evaluation platform built for classrooms, organizations, and collaborative groups to assess teammates with structured, private, and actionable feedback.',
@@ -79,6 +81,7 @@ export const projects = [
   },
   {
     id: 'xor',
+    category: 'Study platform',
     title: 'XOR',
     summary:
       'Collaborative study platform that turns lecture PDFs or formatted Q&A, Multiple Choice, and Fill-in-the-Blank text into flashcards and quizzes while tracking deadlines and daily streaks.',

@@ -1,7 +1,23 @@
 .cover {
-  position: relative;
+  position: fixed;
+  inset: 0;
+  z-index: 200;
   min-height: 100dvh;
+  background: var(--bg);
   overflow: clip;
+  opacity: 1;
+  transition: opacity 320ms var(--ease-entrance);
+}
+
+.cover--exiting {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cover {
+    transition: none;
+  }
 }
 
 .cover__controls {

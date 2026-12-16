@@ -5,7 +5,7 @@
   left: 0;
   z-index: 30;
   padding: 12px var(--space-section);
-  background: linear-gradient(180deg, transparent 0%, rgba(10, 10, 10, 0.9) 65%);
+  background: linear-gradient(180deg, transparent 0%, rgb(var(--bg-rgb) / 0.9) 65%);
   pointer-events: none;
 }
 
@@ -20,8 +20,7 @@
   color: var(--text-muted);
 }
 
-.rail__label,
-.rail__year {
+.rail__label {
   flex: 0 0 auto;
 }
 

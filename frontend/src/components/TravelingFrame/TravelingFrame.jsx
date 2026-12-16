@@ -13,7 +13,7 @@ import { getScriptFrame, travelingFrame, useTravelingFrame } from './travelingFr
 import './TravelingFrame.css'
 
 const DEFAULT_RECT = { x: -9999, y: -9999, w: 0, h: 0, alpha: 0 }
-const DAMP_RATE = 11 // ~250ms settle
+const DAMP_RATE = 14 // ~200ms settle
 const CURSOR_DAMP = 7 // a bit softer than the frame
 
 function hasFinePointer() {
@@ -125,7 +125,7 @@ export default function TravelingFrame() {
 
       const reduced = reducedRef.current
       const mobile = mobileRef.current
-      const rate = reduced ? 30 : mobile ? 18 : DAMP_RATE
+      const rate = reduced ? 30 : mobile ? 20 : DAMP_RATE
 
       // When the goal is hidden and we've already faded out, snap size to zero
       // to avoid an occasional one-frame visual flash when a new target arrives.
@@ -137,6 +137,20 @@ export default function TravelingFrame() {
         cur.h = goal.h
         cur.alpha = goal.alpha
       } else if (goal.alpha === 0 && cur.alpha < 0.02) {
+        cur.x = goal.x
+        cur.y = goal.y
+        cur.w = goal.w
+        cur.h = goal.h
+      } else if (
+        state.mode === 'dom' &&
+        cur.alpha > 0.92 &&
+        Math.abs(goal.w - cur.w) < 1 &&
+        Math.abs(goal.h - cur.h) < 1 &&
+        Math.abs(goal.x - cur.x) < 12 &&
+        Math.abs(goal.y - cur.y) < 12
+      ) {
+        // Already locked onto the same DOM element: follow scroll directly
+        // without spring lag.
         cur.x = goal.x
         cur.y = goal.y
         cur.w = goal.w
@@ -182,7 +196,7 @@ export default function TravelingFrame() {
     }
     rafRef.current = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(rafRef.current)
-  }, [state.showCursor])
+  }, [state.showCursor, state.mode])
 
   // Snap the current rect to the initial target so the very first frame doesn't
   // tween from (-9999, -9999).

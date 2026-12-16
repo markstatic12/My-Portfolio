@@ -1,55 +1,32 @@
-/* Skills: one-screen centred column with a decorative 3D icon corridor
-   (SkillsCorridor) filling the section behind it. */
+/* Skills: one-screen column. Inside the design canvas the layer stack
+   beside it explodes into the layers these groups describe. */
 
 .skills.section-view {
   position: relative;
   isolation: isolate;
 }
 
-/* Olive glow at the corridor's vanishing point, fading out well before the
-   section edges so it never reads as a box. Decorative, behind the tiles. */
+/* Soft olive glow, fading out well before the section edges so it never
+   reads as a box. Decorative. */
 .skills.section-view::before {
   content: '';
   position: absolute;
-  inset: 0;
+  inset: -48px 0;
   z-index: -1;
   pointer-events: none;
   background:
     radial-gradient(
-      ellipse 46% 42% at 50% 56%,
-      color-mix(in srgb, var(--olive-700) 50%, transparent),
-      transparent 72%
+      ellipse 44% 36% at 50% 50%,
+      color-mix(in srgb, var(--olive-700) 45%, transparent),
+      transparent 70%
     ),
     radial-gradient(
-      ellipse 70% 60% at 50% 70%,
-      color-mix(in srgb, var(--olive-900) 85%, transparent),
-      transparent 74%
+      ellipse 64% 46% at 50% 52%,
+      color-mix(in srgb, var(--olive-900) 75%, transparent),
+      transparent 72%
     );
-}
-
-.dc__section .skills.section-view {
-  min-height: calc(100dvh - 176px);
-}
-
-/* Matches the content box of the stand-alone section so icons stay clear of
-   the fixed rail; inside the design canvas the section has no padding. */
-.skills__stage {
-  position: absolute;
-  inset: 0 max(var(--space-section), 116px) 0 var(--space-section);
-  z-index: 0;
-  pointer-events: none;
-}
-
-/* Inside the design canvas the tile stage bleeds past the 1200px content
-   column into the empty margins, stopping short of the ruler and the
-   scrollbar, so wide screens get bigger tiles without horizontal overflow. */
-.dc__section .skills__stage {
-  --skills-bleed: max(0px, calc((100vw - var(--container-max)) / 2 - 32px));
-  inset: 0 calc(-1 * var(--skills-bleed));
-}
-
-.skills__stage canvas {
-  display: block;
+  mask-image: radial-gradient(ellipse 82% 72% at 50% 50%, #000 30%, transparent 90%);
+  -webkit-mask-image: radial-gradient(ellipse 82% 72% at 50% 50%, #000 30%, transparent 90%);
 }
 
 .skills__inner {
@@ -58,10 +35,6 @@
   display: flex;
   flex-direction: column;
   gap: clamp(20px, 3.4dvh, 36px);
-}
-
-.skills[data-corridor='band'] .skills__inner {
-  padding-top: clamp(170px, 46vw, 230px);
 }
 
 /* Header sits on the left like About: label row, a rule, then a two-line
@@ -108,13 +81,11 @@
   align-self: center;
   width: min(100%, 36.5rem);
   margin: 0;
-  padding: 4px 24px;
+  padding: 4px 0;
   list-style: none;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-  background: color-mix(in srgb, var(--surface) 78%, transparent);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  border: none;
+  border-radius: 0;
+  background: transparent;
 }
 
 .skills__group {
@@ -174,12 +145,21 @@
 }
 
 .skills__tool {
-  padding: 3px 10px;
-  border: 1px solid var(--line);
+  padding: 4px 11px;
+  border: 1px solid var(--text);
   border-radius: var(--radius-pill);
-  color: var(--text-muted);
+  background: var(--text);
+  color: var(--bg);
   font-family: var(--font-mono);
   font-size: var(--text-label);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.skills__tool:nth-child(odd) {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 
 /* Short desktop screens (e.g. 1536 x 674): tighten type and rows so the
@@ -211,15 +191,7 @@
 
 @media (max-width: 560px) {
   .skills__groups {
-    padding: 4px 16px;
-  }
-
-  .skills__stage {
-    inset: 0 56px 0 var(--space-section);
-  }
-
-  .dc__section .skills__stage {
-    inset: 0;
+    padding: 4px 0;
   }
 }
 
