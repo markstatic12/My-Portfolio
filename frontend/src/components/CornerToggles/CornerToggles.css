@@ -1,0 +1,59 @@
+.corner-toggles {
+  pointer-events: none;
+}
+
+.corner-toggles__btn {
+  position: fixed;
+  top: 16px;
+  z-index: 41;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: opacity var(--dur-micro) var(--ease-toggle);
+}
+
+.corner-toggles__btn--left {
+  left: 16px;
+}
+
+.corner-toggles__btn--right {
+  right: 16px;
+}
+
+.corner-toggles__btn:disabled {
+  opacity: 0.28;
+  cursor: default;
+}
+
+.corner-toggles__circle {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line-strong);
+  transition: border-color var(--dur-micro) var(--ease-toggle);
+}
+
+.corner-toggles__circle--left {
+  background: linear-gradient(90deg, var(--text) 50%, transparent 50%);
+}
+
+.corner-toggles__circle--right {
+  background: linear-gradient(90deg, transparent 50%, var(--accent) 50%);
+}
+
+.corner-toggles__btn:not(:disabled):hover .corner-toggles__circle {
+  border-color: var(--accent);
+}
+
+@media (max-width: 960px) {
+  .corner-toggles {
+    display: none;
+  }
+}

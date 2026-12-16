@@ -1,121 +1,198 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
+import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
+import { useReducedMotion } from 'framer-motion'
 import './App.css'
+import Rail from './components/Rail/Rail'
+import TravelingFrame from './components/TravelingFrame/TravelingFrame'
+import { profile, SECTIONS } from './data/profile'
+import { SectionContext } from './data/SectionContext'
+import { journeyStore, useJourney } from './scene3d/journeyStore'
+import About from './sections/About/About'
+import Contact from './sections/Contact/Contact'
+import Cover from './sections/Cover/Cover'
+import Experience from './sections/Experience/Experience'
+import Home from './sections/Home/Home'
+import Projects from './sections/Projects/Projects'
+import Skills from './sections/Skills/Skills'
+
+const loadLaptopJourney = () => import('./scene3d/LaptopJourney.jsx')
+const LaptopJourney = lazy(loadLaptopJourney)
+
+const JOURNEY_WINDOWS = [
+  { id: 'about', title: 'About', content: <About /> },
+  { id: 'skills', title: 'Skills', content: <Skills /> },
+  { id: 'projects', title: 'Projects', content: <Projects /> },
+  { id: 'experience', title: 'Experience', content: <Experience /> },
+  { id: 'contact', title: 'Contact', content: <Contact /> },
+]
+
+const OPENING_SESSION_KEY = 'portfolio-opening-seen'
+
+function hasSeenOpeningThisSession() {
+  if (typeof window === 'undefined') return true
+  try {
+    return window.sessionStorage.getItem(OPENING_SESSION_KEY) === '1'
+  } catch {
+    return true
+  }
+}
+
+function markOpeningSeen() {
+  if (typeof window === 'undefined') return
+  try {
+    window.sessionStorage.setItem(OPENING_SESSION_KEY, '1')
+  } catch {
+    // Ignore storage failures
+  }
+}
+
+function getHashSectionIndex() {
+  if (typeof window === 'undefined') return -1
+  const hash = window.location.hash.replace('#', '').split('/')[0]
+  return SECTIONS.findIndex((sec) => sec.id === hash)
+}
+
+class SectionErrorBoundary extends Component {
+  constructor(props) {
+    super(props)
+    this.state = { hasError: false }
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="section-view">
+          <div className="section-view__inner">
+            <p>Unable to render this section. Please reload the page.</p>
+          </div>
+        </div>
+      )
+    }
+    return this.props.children
+  }
+}
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [entered, setEntered] = useState(
+    () => hasSeenOpeningThisSession() || getHashSectionIndex() >= 0
+  )
+  const { activeIndex, mode } = useJourney()
+  const prefersReduced = useReducedMotion()
+
+  useEffect(() => {
+    loadLaptopJourney().catch(() => {})
+  }, [])
+
+  const scrollToSection = useCallback(
+    (sectionId) => {
+      const idx = SECTIONS.findIndex((sec) => sec.id === sectionId)
+      if (mode === 'journey' && idx >= 0) {
+        journeyStore.goTo(idx)
+        return
+      }
+      const el = document.getElementById(sectionId)
+      if (!el) return
+      el.scrollIntoView({
+        behavior: prefersReduced ? 'auto' : 'smooth',
+        block: 'start',
+      })
+    },
+    [mode, prefersReduced]
+  )
+
+  const stepSection = useCallback(
+    (delta) => {
+      const nextIdx = Math.max(0, Math.min(SECTIONS.length - 1, activeIndex + delta))
+      if (nextIdx !== activeIndex) {
+        scrollToSection(SECTIONS[nextIdx].id)
+      }
+    },
+    [activeIndex, scrollToSection]
+  )
+
+  const enterDashboard = useCallback(() => {
+    markOpeningSeen()
+    setEntered(true)
+    requestAnimationFrame(() => {
+      window.scrollTo({ top: 0, behavior: 'auto' })
+      document.getElementById('home-heading')?.focus({ preventScroll: true })
+    })
+  }, [])
+
+  const replayOpening = useCallback(() => {
+    try {
+      window.sessionStorage.removeItem(OPENING_SESSION_KEY)
+    } catch {
+      // Ignore storage failures
+    }
+    if (typeof window !== 'undefined') {
+      window.history.replaceState(null, '', '/')
+      window.scrollTo({ top: 0, behavior: 'auto' })
+    }
+    setEntered(false)
+  }, [])
+
+  const contextValue = useMemo(
+    () => ({
+      activeSection: SECTIONS[activeIndex]?.id ?? 'home',
+      navigateTo: scrollToSection,
+      stepSection,
+    }),
+    [activeIndex, scrollToSection, stepSection]
+  )
+
+  if (!entered) {
+    return (
+      <>
+        <a className="skip-link" href="#main-content">
+          Skip to content
+        </a>
+        <main id="main-content" tabIndex={-1}>
+          <Cover onEnter={enterDashboard} />
+        </main>
+      </>
+    )
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <SectionContext.Provider value={contextValue}>
+      <div className="grain-overlay" aria-hidden="true">
+        <svg className="grain-overlay__svg" xmlns="http://www.w3.org/2000/svg">
+          <filter id="portfolio-grain">
+            <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch" />
+          </filter>
+          <rect width="100%" height="100%" filter="url(#portfolio-grain)" />
+        </svg>
+      </div>
 
-      <div className="ticks"></div>
+      <a className="skip-link" href="#main-content">
+        Skip to content
+      </a>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+      <main id="main-content" tabIndex={-1}>
+        <SectionErrorBoundary>
+          <Suspense
+            fallback={
+              <div
+                style={{ background: 'var(--bg)', minHeight: '100dvh' }}
+                aria-hidden="true"
+              />
+            }
+          >
+            <LaptopJourney home={<Home />} windows={JOURNEY_WINDOWS} />
+          </Suspense>
+        </SectionErrorBoundary>
+      </main>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+      {mode !== 'overview' && mode !== 'focused' && (
+        <Rail label={profile.fullName} year={profile.year} onReplayOpening={replayOpening} />
+      )}
+
+      <TravelingFrame />
+    </SectionContext.Provider>
   )
 }
 

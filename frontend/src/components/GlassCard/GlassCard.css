@@ -1,0 +1,67 @@
+.glass-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: clamp(20px, 3vw, 28px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.01));
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: border-color var(--dur-micro) var(--ease-entrance);
+}
+
+.glass-card--interactive {
+  text-align: left;
+  cursor: pointer;
+}
+
+.glass-card--interactive:hover,
+.glass-card--interactive:focus-visible {
+  border-color: var(--line-strong);
+}
+
+.glass-card__handle {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-handle);
+  background: var(--accent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-micro) var(--ease-entrance);
+}
+
+.glass-card--interactive:hover .glass-card__handle,
+.glass-card--interactive:focus-visible .glass-card__handle {
+  opacity: 1;
+}
+
+.glass-card--light {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--accent-ink);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.glass-card--light.glass-card--interactive:hover,
+.glass-card--light.glass-card--interactive:focus-visible {
+  border-color: var(--accent);
+}
+
+.glass-card__label {
+  color: var(--accent);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.glass-card--light .glass-card__label {
+  color: var(--olive-700);
+}

@@ -1,0 +1,36 @@
+.experience__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 24px;
+}
+
+.experience__item-title {
+  margin: 0;
+  color: var(--text);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.experience__text,
+.experience__placeholder {
+  margin: 0;
+  max-width: 60ch;
+  color: var(--text-muted);
+  font-size: var(--text-body);
+  line-height: 1.5;
+}
+
+.glass-card--light .experience__item-title {
+  color: var(--accent-ink);
+}
+
+.glass-card--light .experience__text {
+  color: rgba(10, 10, 10, 0.75);
+}
+
+@media (max-width: 768px) {
+  .experience__grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,17 @@
+.projects__inner {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.projects__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.projects__title {
+  margin-top: 6px;
+}

@@ -1,0 +1,52 @@
+:root {
+  color-scheme: dark;
+
+  /* Color Tokens (01-design-system.md) */
+  --bg: #0a0a0a;
+  --surface: #121212;
+  --surface-2: #1a1a1a;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.55);
+  --text: #ffffff;
+  --text-muted: #9a9a9a;
+  --text-dim: #5e5e5e;
+  --accent: #c8ff00;
+  --accent-ink: #0a0a0a;
+  --glow: rgba(255, 255, 255, 0.35);
+
+  /* Atmosphere Layer Tokens */
+  --olive-900: #0f1a05;
+  --olive-700: #2a4707;
+  --glass-fill: linear-gradient(145deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.04));
+  --glass-line: rgba(255, 255, 255, 0.18);
+
+  /* Typography (defined once here; no font-family anywhere else) */
+  --font-display: 'Satoshi', system-ui, sans-serif;
+  --font-body: 'Satoshi', system-ui, sans-serif;
+  --font-accent: 'Instrument Serif', Georgia, serif;
+  --font-mono: 'Geist Mono', ui-monospace, monospace;
+
+  --text-wordmark: clamp(4rem, 14vw, 13rem);
+  --text-h2: clamp(1.75rem, 3vw, 2.5rem);
+  --text-body: clamp(0.875rem, 1vw, 1rem);
+  --text-label: 0.75rem;
+
+  /* Radii */
+  --radius-card: 20px;
+  --radius-tile: 24px;
+  --radius-sheet: 32px;
+  --radius-pill: 999px;
+  --radius-handle: 2px;
+  --radius-label: 3px;
+
+  /* Spacing & Layout */
+  --space-unit: 4px;
+  --space-section: clamp(24px, 5vw, 64px);
+  --container-max: 1200px;
+
+  /* Motion */
+  --dur-micro: 150ms;
+  --dur-transition: 320ms;
+  --ease-entrance: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-toggle: ease-in-out;
+}

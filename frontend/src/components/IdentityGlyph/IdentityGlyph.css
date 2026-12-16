@@ -1,0 +1,15 @@
+.identity-glyph {
+  display: inline-block;
+  width: 0.56em;
+  height: 0.56em;
+  margin-left: 0.015em;
+  border-radius: var(--radius-pill);
+  box-shadow: 0 0 40px rgba(255, 255, 255, 0.55);
+  vertical-align: -0.02em;
+}
+
+.identity-glyph__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
