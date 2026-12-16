@@ -40,8 +40,8 @@ export function fitDistance(w, h, fovDeg, aspect, pad = 1.0) {
 }
 
 export const KEYFRAMES = (hands) => [
-  { at: 0, pose: 'ready' },
-  { at: hands[0], pose: 'ready' },
+  { at: 0, pose: 'typing' },
+  { at: hands[0], pose: 'typing' },
   { at: hands[1], pose: 'handsUp' },
   { at: 1, pose: 'handsUp' },
 ];

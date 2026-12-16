@@ -40,9 +40,8 @@ export const POSES = {
     both: { raise: 0.55, spread: 0.3, wrist: -0.1, curl: 0.3, splay: 0.35, thumb: 0.5 },
     left: { roll: -1.4 }, right: { roll: 1.4 },
   }),
-  handsUp: makePose({                                          // hands up in the air, fingers spread
-    both: { raise: 0.8, spread: 0.38, wrist: -0.15, curl: 0.15, splay: 0.7, thumb: 0.7 },
-    left: { roll: -2.5 }, right: { roll: 2.5 },
+  handsUp: makePose({                                          // hands up in the air, palms down/forward, no sideways tilt
+    both: { raise: 0.8, spread: 0.28, wrist: -0.22, curl: 0.15, splay: 0.55, thumb: 0.6 },
   }),
 };
 
@@ -538,17 +537,19 @@ const TAP = [0.9, 1.15, 1.0, 0.8];
 
 function applyHand(h, p, typing, time) {
   const s = h.side;
-  h.shoulder.rotation.set(p.raise * 0.85, -s * p.spread * 0.55, -s * p.spread * 0.12);
-  h.wristBend.rotation.set(p.wrist, 0, p.roll);
+  const wristBob = typing * Math.sin(time * 5.2 + (s > 0 ? 1.4 : 0)) * 0.025;
+  h.shoulder.rotation.set(p.raise * 0.85, -s * p.spread * 0.45, 0);
+  h.wristBend.rotation.set(p.wrist + wristBob, 0, p.roll);
   h.fingers.forEach((f, i) => {
-    const phase = time * 9 + i * 1.9 + (s > 0 ? 1.1 : 0);
+    const phase = time * 10 + i * 1.9 + (s > 0 ? 1.1 : 0);
     const bump = typing * Math.max(0, Math.sin(phase)) * TAP[i];
     f.root.rotation.y = f.yaw + s * p.splay * SPLAY[i];
     f.pivots.forEach((pv, j) => { pv.rotation.x = f.base[j] * p.curl - bump * (j === 0 ? 0.16 : j === 1 ? 0.24 : 0.1); });
   });
   const t = h.thumb;
+  const thumbBump = typing * Math.max(0, Math.sin(time * 4.5 + (s > 0 ? 0.4 : 2.1))) * 0.14;
   t.root.rotation.y = t.yaw + s * p.thumb * 0.5;
-  t.pivots.forEach((pv, j) => { pv.rotation.x = t.base[j] * (0.4 + 0.6 * p.curl); });
+  t.pivots.forEach((pv, j) => { pv.rotation.x = t.base[j] * (0.4 + 0.6 * p.curl) - (j === 1 ? thumbBump : 0); });
 }
 
 /* =====================================================================

@@ -1,4 +1,4 @@
-// External store for the Laptop -> DesignCanvas experience.
+// External store for the journey and the site on the laptop screen.
 // --journey (0..1) is written to <html> every scroll frame for CSS progress bars.
 import { useSyncExternalStore } from 'react';
 import { FLOW_ORDER } from './canvasLayout.js';
@@ -7,6 +7,7 @@ let state = {
   activeIndex: 0,
   entered: false,
   ready: false,
+  cityReady: false,
   mode: 'pending', // 'pending' | 'journey' | 'overview' | 'focused' | 'fallback'
   selectedId: null,
   focusedId: null,
@@ -35,7 +36,7 @@ export const journeyStore = {
     listeners.add(l);
     return () => listeners.delete(l);
   },
-  // 0 = Home, 1..5 = About..Contact
+  // 0 = Home, 1 = About, 2 = Skills (all in the 3D journey), 3..4 = Projects..Experience (FLOW_ORDER)
   goTo(i) {
     goToImpl?.(i);
   },
@@ -44,8 +45,16 @@ export const journeyStore = {
       focusImpl(id);
       return;
     }
+    if (id === 'about') {
+      goToImpl?.(1);
+      return;
+    }
+    if (id === 'skills') {
+      goToImpl?.(2);
+      return;
+    }
     const idx = FLOW_ORDER.indexOf(id);
-    if (idx >= 0) goToImpl?.(idx + 1);
+    if (idx >= 0) goToImpl?.(idx + 3);
   },
   overview() {
     overviewImpl?.();

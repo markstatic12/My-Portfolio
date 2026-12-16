@@ -7,7 +7,7 @@
   top: 0;
   height: 100dvh;
   overflow: hidden;
-  background: var(--bg, #0a0a0a);
+  background: var(--bg);
 }
 
 .journey__atmos {
@@ -16,10 +16,10 @@
   pointer-events: none;
   background: linear-gradient(
     180deg,
-    var(--bg, #0a0a0a) 0%,
-    var(--bg, #0a0a0a) 45%,
-    var(--olive-900, #0f1a05) 80%,
-    var(--olive-700, #2a4707) 100%
+    var(--bg) 0%,
+    var(--bg) 45%,
+    var(--olive-900) 80%,
+    var(--olive-700) 100%
   );
 }
 
@@ -40,6 +40,61 @@
   pointer-events: none;
 }
 
+/* The city canvas stays hidden until the whole building is drawn, then
+   fades in once (Home text is already up over --bg meanwhile). */
+.journey--city .journey__canvas {
+  opacity: 0;
+  transition: opacity 220ms var(--ease-entrance);
+}
+
+.journey--city .journey__canvas.is-ready {
+  opacity: 1;
+}
+
+/* City scene: a soft edge vignette, plus a scrim behind the Home text that
+   clears within the first tenth of the scroll (--journey is set per frame). */
+.journey__vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(ellipse 110% 90% at 55% 45%, transparent 45%, rgb(var(--bg-rgb) / 0.8) 100%);
+}
+
+/* Static film grain (no animation). */
+.journey__vignette::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.09;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.2 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.journey__vignette::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgb(var(--bg-rgb) / 0.85) 0%,
+    rgb(var(--bg-rgb) / 0.6) 30%,
+    rgb(var(--bg-rgb) / 0) 60%
+  );
+  opacity: clamp(0, calc(1 - var(--journey, 0) * 10), 1);
+}
+
+@media (max-width: 640px) {
+  .journey__vignette::before {
+    background: linear-gradient(
+      180deg,
+      rgb(var(--bg-rgb) / 0.85) 0%,
+      rgb(var(--bg-rgb) / 0.6) 50%,
+      rgb(var(--bg-rgb) / 0) 72%
+    );
+  }
+}
+
 .journey__home {
   position: absolute;
   inset: 0;
@@ -52,37 +107,18 @@
   pointer-events: auto;
 }
 
-.journey__skip {
+/* About and Skills over the room: hidden until CityScene fades them in mid-scroll. */
+.journey__about,
+.journey__skills {
   position: absolute;
-  right: 24px;
-  bottom: 24px;
-  z-index: 4;
-  min-height: 36px;
-  padding: 6px 14px;
-  border-radius: var(--radius-pill, 999px);
-  border: 1px solid var(--line, rgba(255, 255, 255, 0.08));
-  background: rgba(10, 10, 10, 0.72);
-  color: var(--text-muted, #9a9a9a);
-  font-family: var(--font-mono, monospace);
-  font-size: 12px;
-  backdrop-filter: blur(8px);
-  cursor: pointer;
-}
-
-.journey__skip:hover,
-.journey__skip:focus-visible {
-  color: var(--text, #fff);
-  border-color: var(--accent, #c8ff00);
-  outline: 2px solid var(--accent, #c8ff00);
-  outline-offset: 3px;
+  inset: 0;
+  z-index: 3;
+  opacity: 0;
+  visibility: hidden;
+  will-change: opacity, transform;
 }
 
 .journey-fallback > section {
   min-height: 100dvh;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .journey__skip {
-    transition: none;
-  }
-}

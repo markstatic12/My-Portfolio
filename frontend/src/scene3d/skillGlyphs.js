@@ -195,3 +195,126 @@ export function buildGlyphGeometry(id, scale = 0.6) {
 
 // Glyph half-thickness after centring (depth / 2 + bevelThickness).
 export const GLYPH_HALF_DEPTH = 0.03 + 0.014;
+
+function extrudeShapes(shapes, { depth = 0.06, bevelThickness = 0.014, bevelSize = 0.01 } = {}) {
+  return new THREE.ExtrudeGeometry(shapes, {
+    depth,
+    bevelEnabled: true,
+    bevelThickness,
+    bevelSize,
+    bevelSegments: 2,
+    curveSegments: 18,
+  });
+}
+
+function getBrandSpecs(id) {
+  switch (id) {
+    case 'figma': {
+      const colors = [0xf24e1e, 0xff7262, 0xa259ff, 0x1abcfe, 0x0acf83];
+      return GLYPHS.figma().map((shape, idx) => ({
+        shapes: [shape],
+        color: colors[idx],
+      }));
+    }
+    case 'react':
+      return [{ shapes: GLYPHS.react(), color: 0x61dafb }];
+    case 'vite':
+      return [
+        {
+          shapes: [
+            polygon([
+              [-0.44, 0.36],
+              [0, -0.46],
+              [0.44, 0.36],
+              [0, 0.16],
+            ]),
+          ],
+          color: 0x646cff,
+          depth: 0.048,
+          bevelThickness: 0.01,
+          zOffset: -0.008,
+        },
+        {
+          shapes: GLYPHS.vite(),
+          color: 0xffca28,
+          depth: 0.06,
+          zOffset: 0.028,
+        },
+      ];
+    case 'ts':
+      return [
+        {
+          shapes: [roundedRect(-0.56, -0.56, 1.12, 1.12, [0.2, 0.2, 0.2, 0.2])],
+          color: 0x3178c6,
+          depth: 0.036,
+          bevelThickness: 0.01,
+          zOffset: -0.014,
+        },
+        {
+          shapes: GLYPHS.ts(),
+          color: 0xffffff,
+          depth: 0.056,
+          zOffset: 0.024,
+        },
+      ];
+    case 'framer': {
+      const colors = [0xff008c, 0x8e2de2, 0x0088ff];
+      return GLYPHS.framer().map((shape, idx) => ({
+        shapes: [shape],
+        color: colors[idx],
+      }));
+    }
+    case 'spring':
+      return [{ shapes: GLYPHS.spring(), color: 0x6db33f }];
+    case 'java': {
+      const shapes = GLYPHS.java();
+      return [
+        { shapes: shapes.slice(0, 3), color: 0x4e88b4 },
+        { shapes: shapes.slice(3, 5), color: 0xf89820 },
+      ];
+    }
+    case 'mysql': {
+      const shapes = GLYPHS.mysql();
+      return [
+        { shapes: [shapes[0]], color: 0xf29111 },
+        { shapes: shapes.slice(1, 3), color: 0x008bb0 },
+      ];
+    }
+    default:
+      return [{ shapes: GLYPHS[id]?.() ?? [], color: 0xffffff }];
+  }
+}
+
+/**
+ * Extrudes authentic multi-part brand color geometries for a skill glyph,
+ * centered as one unified bounding box in XY so parts keep their alignment.
+ * @returns {Array<{ geometry: THREE.BufferGeometry, color: number }>}
+ */
+export function buildBrandGlyphParts(id, scale = 0.62) {
+  const specs = getBrandSpecs(id);
+  const built = specs.map((spec) => {
+    const geometry = extrudeShapes(spec.shapes, {
+      depth: spec.depth ?? 0.06,
+      bevelThickness: spec.bevelThickness ?? 0.014,
+      bevelSize: spec.bevelSize ?? 0.01,
+    });
+    geometry.computeBoundingBox();
+    return { geometry, spec };
+  });
+
+  const unionBox = new THREE.Box3();
+  for (const { geometry } of built) {
+    if (geometry.boundingBox) unionBox.union(geometry.boundingBox);
+  }
+  const center = new THREE.Vector3();
+  unionBox.getCenter(center);
+
+  return built.map(({ geometry, spec }) => {
+    const partBox = geometry.boundingBox;
+    const partCenterZ = partBox ? (partBox.min.z + partBox.max.z) / 2 : 0;
+    geometry.translate(-center.x, -center.y, -partCenterZ + (spec.zOffset ?? 0));
+    geometry.scale(scale, scale, 1);
+    geometry.computeVertexNormals();
+    return { geometry, color: spec.color };
+  });
+}

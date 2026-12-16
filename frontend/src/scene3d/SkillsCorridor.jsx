@@ -77,11 +77,11 @@ function Environment() {
   return null;
 }
 
-// Entrance: each tile flies out of the screen toward the viewer along its
-// own camera ray, so it grows in place and never crosses the text. Staggered
-// in slot priority order, the lime leads first.
-const ENTER = { from: 28, duration: 1.0, stagger: 0.09, spin: 2.6 };
-const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+// Entrance: each tile starts outside the left/right edges of the screen and
+// glides smoothly into its corridor slot once the user is on the Skills page.
+// Staggered in slot priority order, with the lime tiles leading.
+const ENTER = { offX: 7.5, offY: -0.5, offZ: -2.0, duration: 0.95, stagger: 0.065, spin: 0.85 };
+const easeOut = (t) => 1 - Math.pow(1 - t, 4);
 
 function Tiles({ items, motion, parallax, entered }) {
   const groups = useRef([]);
@@ -143,7 +143,10 @@ function Tiles({ items, motion, parallax, entered }) {
     }
     camera.lookAt(0, 0, -CORRIDOR_CAMERA.lookDist);
 
-    if (motion && entered && enterStart.current === null) enterStart.current = t;
+    if (motion) {
+      if (entered && enterStart.current === null) enterStart.current = t;
+      if (!entered && enterStart.current !== null) enterStart.current = null;
+    }
 
     items.forEach((it, i) => {
       const g = groups.current[i];
@@ -155,19 +158,27 @@ function Tiles({ items, motion, parallax, entered }) {
           return;
         }
         const p = (t - enterStart.current - i * ENTER.stagger) / ENTER.duration;
-        e = easeOut(Math.min(1, Math.max(0, p)));
+        if (p <= 0) {
+          g.visible = false;
+          return;
+        }
+        e = easeOut(Math.min(1, p));
       }
       g.visible = true;
       const ph = i * 1.7;
       const bob = motion ? Math.sin(t * 0.45 + ph) * FLOAT.amp * it.scale : 0;
       const sway = motion ? FLOAT.sway : 0;
-      // Scale the position along the camera ray: same screen point, deeper.
-      const depth = -it.position[2];
-      const k = 1 + (ENTER.from / depth - 1) * (1 - e);
-      g.position.set(it.position[0] * k, (it.position[1] + bob) * k, it.position[2] * k);
-      const spin = (1 - e) * ENTER.spin;
+      const rem = 1 - e;
+      const sideSign = it.side === 'left' ? -1 : 1;
+      g.position.set(
+        it.position[0] + sideSign * ENTER.offX * rem,
+        it.position[1] + bob + ENTER.offY * rem,
+        it.position[2] + ENTER.offZ * rem,
+      );
+      g.scale.setScalar(it.scale * (0.72 + 0.28 * e));
+      const spin = rem * ENTER.spin;
       g.rotation.set(
-        it.rotation[0] + Math.sin(t * 0.33 + ph) * sway * 0.6 + spin * 0.25,
+        it.rotation[0] + Math.sin(t * 0.33 + ph) * sway * 0.6 + spin * 0.2,
         it.rotation[1] + Math.sin(t * 0.27 + ph * 1.3) * sway + (it.side === 'left' ? spin : -spin),
         Math.sin(t * 0.3 + ph * 0.7) * sway * 0.5,
       );
@@ -222,12 +233,8 @@ export default function SkillsCorridor({ protectRef, headRef, onModeChange, redu
   const [inView, setInView] = useState(false);
   const [entered, setEntered] = useState(false);
 
-  const finePointer = useMemo(
-    () => typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: fine)').matches,
-    [],
-  );
   const motion = !reducedMotion;
-  const parallax = motion && finePointer;
+  const parallax = false;
 
   useLayoutEffect(() => {
     const stage = stageRef.current;
@@ -277,19 +284,21 @@ export default function SkillsCorridor({ protectRef, headRef, onModeChange, redu
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return undefined;
-    const io = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), {
-      rootMargin: '80px 0px',
-    });
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        setInView(entry.isIntersecting);
+        if (!entry.isIntersecting) setEntered(false);
+      },
+      { rootMargin: '100px 0px' },
+    );
     io.observe(stage);
-    // Start the fly-out once a good part of the section is on screen.
+    // Keep icons off-screen while scrolling down, then glide them in smoothly
+    // once the Skills section is well into view.
     const enterIo = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
-          setEntered(true);
-          enterIo.disconnect();
-        }
+        if (entry.isIntersecting) setEntered(true);
       },
-      { threshold: 0.3 },
+      { threshold: 0.45 },
     );
     enterIo.observe(stage);
     return () => {
