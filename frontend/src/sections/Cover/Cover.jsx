@@ -3,6 +3,7 @@ import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 
 import LimeCursorIcon from '../../components/LimeCursor/LimeCursorIcon'
 import PillTag from '../../components/PillTag/PillTag'
 import { profile } from '../../data/profile'
+import { journeyStore } from '../../scene3d/journeyStore'
 import './Cover.css'
 
 function OpeningScene({ contentRef = null, ariaHidden = false, onPillAction = null }) {
@@ -38,7 +39,7 @@ function OpeningScene({ contentRef = null, ariaHidden = false, onPillAction = nu
   )
 }
 
-export default function Cover({ onEnter }) {
+export default function Cover({ onEnter, exiting = false, onExited }) {
   const prefersReduced = useReducedMotion()
   const completedRef = useRef(false)
 
@@ -84,9 +85,18 @@ export default function Cover({ onEnter }) {
     onEnter?.()
   }, [onEnter])
 
+  // Trigger unmount once the exit opacity transition finishes.
+  useEffect(() => {
+    if (!exiting) return undefined
+    const timer = setTimeout(() => {
+      onExited?.()
+    }, prefersReduced ? 0 : 340)
+    return () => clearTimeout(timer)
+  }, [exiting, onExited, prefersReduced])
+
   // Skip on Escape, Enter, any key press (except Tab), or any real pointer click
   useEffect(() => {
-    if (prefersReduced) return undefined
+    if (prefersReduced || exiting) return undefined
 
     const handleKeyDown = (event) => {
       if (event.key === 'Tab') return
@@ -106,7 +116,7 @@ export default function Cover({ onEnter }) {
       window.removeEventListener('keydown', handleKeyDown)
       window.removeEventListener('pointerdown', handlePointerDown)
     }
-  }, [finishOpening, prefersReduced])
+  }, [exiting, finishOpening, prefersReduced])
 
   // Scripted ~4s timeline using framer-motion motion values (measured once after fonts ready)
   useEffect(() => {
@@ -212,11 +222,32 @@ export default function Cover({ onEnter }) {
       await Promise.all([moveX.finished, moveY.finished])
       if (cancelled) return
 
-      // 5. Click pulse, then crossfade to dashboard
+      // 5. Click pulse, then wait briefly if the 3D scene behind Cover is still compiling (700ms cap)
       const click = animate(cursorScale, [1, 0.8, 1], { duration: 0.26 })
       controls.push(click)
       await click.finished
       if (cancelled) return
+
+      if (!journeyStore.getState().cityReady) {
+        await new Promise((resolve) => {
+          let settled = false
+          let unsubscribe = () => {}
+          let capTimer = 0
+          const done = () => {
+            if (settled) return
+            settled = true
+            unsubscribe()
+            clearTimeout(capTimer)
+            resolve()
+          }
+          unsubscribe = journeyStore.subscribe(() => {
+            if (journeyStore.getState().cityReady) done()
+          })
+          capTimer = setTimeout(done, 700)
+          if (journeyStore.getState().cityReady) done()
+        })
+        if (cancelled) return
+      }
 
       finishOpening()
     }
@@ -241,7 +272,12 @@ export default function Cover({ onEnter }) {
   ])
 
   return (
-    <section className="cover" id="cover" aria-labelledby="cover-heading">
+    <section
+      className={`cover${exiting ? ' cover--exiting' : ''}`}
+      id="cover"
+      aria-labelledby="cover-heading"
+      aria-hidden={exiting || undefined}
+    >
       <div className="cover__controls">
         <button
           type="button"

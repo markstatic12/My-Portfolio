@@ -23,9 +23,8 @@ export default function About() {
   useEffect(() => {
     const el = sectionRef.current
     if (!el || initialReveal.current !== 'wire') return undefined
-    // The DesignCanvas owns the scroll container, so use an intersection
-    // observer against that root; fall back to the viewport if it's absent.
-    const root = document.querySelector('.dc__scroll') ?? null
+    // About renders as a page section (fallback), so observe the viewport.
+    const root = null
     const io = new IntersectionObserver(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) {
@@ -60,7 +59,8 @@ export default function About() {
 
     setScripted(true)
     el.style.setProperty('--portrait-reveal', '0')
-    // Let the frame land on the portrait before the cursor takes it over.
+    // Start immediately on the next frame so there is no flicker before the
+    // scripted marquee begins.
     const delay = window.setTimeout(() => {
       introCancel.current = playAboutIntro({
         portrait,
@@ -73,7 +73,7 @@ export default function About() {
         },
         onDone: () => setScripted(false),
       })
-    }, 300)
+    }, 60)
     return () => window.clearTimeout(delay)
     // Runs once when the reveal starts; the sequence owns itself after that.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -89,17 +89,27 @@ export default function About() {
     const el = sectionRef.current
     if (!el) return undefined
     const update = () => {
+      const grid = el.querySelector('.about__grid')
       const phrase = el.querySelector('.about__phrase')
       const portrait = el.querySelector('.about__portrait-frame')
       const copy = el.querySelector('.about__copy')
-      if (!phrase || !portrait || !copy) return
+      if (!grid || !phrase || !portrait || !copy) return
+      const gr = grid.getBoundingClientRect()
       const pr = phrase.getBoundingClientRect()
       const po = portrait.getBoundingClientRect()
       const cp = copy.getBoundingClientRect()
       const gapX = Math.max(0, Math.round(po.left - pr.right))
       const gapY = Math.max(0, Math.round(cp.top - pr.bottom))
+      const guideXLeft = (pr.right + po.left) / 2 - gr.left
+      const guideXTop = (pr.top + pr.bottom) / 2 - gr.top
+      const guideYLeft = (pr.left + pr.right) / 2 - gr.left
+      const guideYTop = (pr.bottom + cp.top) / 2 - gr.top
       el.style.setProperty('--about-gap-x', `${gapX}px`)
       el.style.setProperty('--about-gap-y', `${gapY}px`)
+      el.style.setProperty('--about-guide-x-left', `${Math.round(guideXLeft)}px`)
+      el.style.setProperty('--about-guide-x-top', `${Math.round(guideXTop)}px`)
+      el.style.setProperty('--about-guide-y-left', `${Math.round(guideYLeft)}px`)
+      el.style.setProperty('--about-guide-y-top', `${Math.round(guideYTop)}px`)
       const gx = el.querySelector('.about__guide-value--x')
       const gy = el.querySelector('.about__guide-value--y')
       if (gx) gx.textContent = `${gapX}`

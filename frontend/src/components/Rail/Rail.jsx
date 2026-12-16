@@ -1,6 +1,6 @@
 import './Rail.css'
 
-export default function Rail({ label, year, onReplayOpening }) {
+export default function Rail({ label, onReplayOpening }) {
   return (
     <footer className="rail" aria-label="Portfolio progress">
       <div className="rail__inner">
@@ -13,7 +13,6 @@ export default function Rail({ label, year, onReplayOpening }) {
             Replay opening
           </button>
         )}
-        <span className="rail__year">{year}</span>
       </div>
     </footer>
   )

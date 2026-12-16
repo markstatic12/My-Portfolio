@@ -21,6 +21,10 @@ export function aboutIntroPlayed() {
   return played
 }
 
+export function resetAboutIntro() {
+  played = false
+}
+
 function pulse(t) {
   // 1 -> 0.82 -> 1, like the Cover press
   return 1 - 0.18 * Math.sin(Math.PI * clamp01(t))

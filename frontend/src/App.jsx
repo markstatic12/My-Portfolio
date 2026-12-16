@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
+import { Component, lazy, Suspense, useCallback, useMemo, useState } from 'react'
 import { useReducedMotion } from 'framer-motion'
 import './App.css'
 import Rail from './components/Rail/Rail'
@@ -6,23 +6,32 @@ import TravelingFrame from './components/TravelingFrame/TravelingFrame'
 import { profile, SECTIONS } from './data/profile'
 import { SectionContext } from './data/SectionContext'
 import { journeyStore, useJourney } from './scene3d/journeyStore'
+import { preloadCity } from './scene3d/cityJourney.js'
 import About from './sections/About/About'
+import RoomAbout from './sections/About/RoomAbout'
 import Contact from './sections/Contact/Contact'
+import RoomContact from './sections/Contact/RoomContact'
 import Cover from './sections/Cover/Cover'
 import Experience from './sections/Experience/Experience'
 import Home from './sections/Home/Home'
 import Projects from './sections/Projects/Projects'
+import RoomSkills from './sections/Skills/RoomSkills'
 import Skills from './sections/Skills/Skills'
 
 const loadLaptopJourney = () => import('./scene3d/LaptopJourney.jsx')
 const LaptopJourney = lazy(loadLaptopJourney)
 
+if (typeof window !== 'undefined') {
+  preloadCity()
+  loadLaptopJourney().catch(() => {})
+}
+
+// Only Projects and Experience live inside the laptop (LaptopSite). About and
+// Skills live in the 3D room on the way in; Contact is the room again on the
+// way out. This list is used by the stacked fallback.
 const JOURNEY_WINDOWS = [
-  { id: 'about', title: 'About', content: <About /> },
-  { id: 'skills', title: 'Skills', content: <Skills /> },
   { id: 'projects', title: 'Projects', content: <Projects /> },
   { id: 'experience', title: 'Experience', content: <Experience /> },
-  { id: 'contact', title: 'Contact', content: <Contact /> },
 ]
 
 const OPENING_SESSION_KEY = 'portfolio-opening-seen'
@@ -49,6 +58,25 @@ function getHashSectionIndex() {
   if (typeof window === 'undefined') return -1
   const hash = window.location.hash.replace('#', '').split('/')[0]
   return SECTIONS.findIndex((sec) => sec.id === hash)
+}
+
+// The journey shows RoomAbout / RoomSkills over the 3D room; the stacked
+// fallback (no WebGL or reduced motion) shows the full About and Skills sections.
+function JourneyAbout() {
+  const { mode } = useJourney()
+  return mode === 'fallback' ? <About /> : <RoomAbout />
+}
+
+// Contact sits in the room after the laptop; the fallback shows it as
+// fallbackTail instead.
+function JourneyContact() {
+  const { mode } = useJourney()
+  return mode === 'fallback' ? null : <RoomContact />
+}
+
+function JourneySkills() {
+  const { mode } = useJourney()
+  return mode === 'fallback' ? <Skills /> : <RoomSkills />
 }
 
 class SectionErrorBoundary extends Component {
@@ -79,12 +107,9 @@ function App() {
   const [entered, setEntered] = useState(
     () => hasSeenOpeningThisSession() || getHashSectionIndex() >= 0
   )
+  const [coverMounted, setCoverMounted] = useState(() => !entered)
   const { activeIndex, mode } = useJourney()
   const prefersReduced = useReducedMotion()
-
-  useEffect(() => {
-    loadLaptopJourney().catch(() => {})
-  }, [])
 
   const scrollToSection = useCallback(
     (sectionId) => {
@@ -132,6 +157,7 @@ function App() {
       window.history.replaceState(null, '', '/')
       window.scrollTo({ top: 0, behavior: 'auto' })
     }
+    setCoverMounted(true)
     setEntered(false)
   }, [])
 
@@ -143,19 +169,6 @@ function App() {
     }),
     [activeIndex, scrollToSection, stepSection]
   )
-
-  if (!entered) {
-    return (
-      <>
-        <a className="skip-link" href="#main-content">
-          Skip to content
-        </a>
-        <main id="main-content" tabIndex={-1}>
-          <Cover onEnter={enterDashboard} />
-        </main>
-      </>
-    )
-  }
 
   return (
     <SectionContext.Provider value={contextValue}>
@@ -172,7 +185,12 @@ function App() {
         Skip to content
       </a>
 
-      <main id="main-content" tabIndex={-1}>
+      <main
+        id="main-content"
+        tabIndex={-1}
+        inert={!entered || undefined}
+        aria-hidden={!entered || undefined}
+      >
         <SectionErrorBoundary>
           <Suspense
             fallback={
@@ -182,16 +200,32 @@ function App() {
               />
             }
           >
-            <LaptopJourney home={<Home />} windows={JOURNEY_WINDOWS} />
+            <LaptopJourney
+              home={<Home revealed={entered} />}
+              about={<JourneyAbout />}
+              skills={<JourneySkills />}
+              contact={<JourneyContact />}
+              windows={JOURNEY_WINDOWS}
+              fallbackTail={<Contact />}
+              coverActive={!entered}
+            />
           </Suspense>
         </SectionErrorBoundary>
       </main>
 
-      {mode !== 'overview' && mode !== 'focused' && (
-        <Rail label={profile.fullName} year={profile.year} onReplayOpening={replayOpening} />
+      {entered && mode !== 'overview' && mode !== 'focused' && (
+        <Rail label={profile.fullName} onReplayOpening={replayOpening} />
       )}
 
       <TravelingFrame />
+
+      {coverMounted && (
+        <Cover
+          exiting={entered}
+          onEnter={enterDashboard}
+          onExited={() => setCoverMounted(false)}
+        />
+      )}
     </SectionContext.Provider>
   )
 }

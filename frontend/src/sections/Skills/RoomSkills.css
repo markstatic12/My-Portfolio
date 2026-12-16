@@ -1,0 +1,197 @@
+/* Skills over the 3D over-the-shoulder desk shot.
+   Soft left scrim keeps the text legible without darkening the room. */
+.room-skills {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-items: center;
+  padding: var(--space-section);
+  padding-bottom: calc(var(--space-section) + 56px);
+  pointer-events: none;
+}
+
+.room-skills::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: var(--skills-ui, 0);
+  background: linear-gradient(
+    90deg,
+    rgb(var(--bg-rgb) / 0.82) 0%,
+    rgb(var(--bg-rgb) / 0.52) 24%,
+    rgb(var(--bg-rgb) / 0) 40%
+  );
+}
+
+.room-skills__panel {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space-unit) * 3);
+  max-width: min(390px, 31vw);
+  opacity: var(--skills-ui, 0);
+  transform: translate3d(0, calc((1 - var(--skills-ui, 0)) * 18px), 0);
+  will-change: opacity, transform;
+  pointer-events: auto;
+}
+
+.room-skills__panel .section-heading-row {
+  margin-bottom: 0;
+}
+
+.room-skills__headline {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.375rem, 2.2vw, 2.125rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.room-skills__accent {
+  font-family: var(--font-accent);
+  font-weight: 400;
+  font-style: italic;
+}
+
+.room-skills__groups {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: calc(var(--space-unit) * 2) 0 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.room-skills__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-unit);
+  padding: calc(var(--space-unit) * 2.25) 0;
+}
+
+.room-skills__group + .room-skills__group {
+  border-top: 1px solid var(--line);
+}
+
+.room-skills__group-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-unit) calc(var(--space-unit) * 2);
+}
+
+.room-skills__group-label {
+  display: inline-flex;
+  align-items: baseline;
+  gap: calc(var(--space-unit) * 2);
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(0.875rem, 1vw, 0.95rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.room-skills__group-index {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.room-skills__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-unit);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.room-skills__tool {
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: rgb(var(--surface-rgb) / 0.84);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  line-height: 1.4;
+}
+
+.room-skills__desc {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: clamp(0.78rem, 0.88vw, 0.875rem);
+  line-height: 1.45;
+}
+
+@media (max-width: 960px) {
+  .room-skills__panel {
+    max-width: min(290px, 31vw);
+    gap: calc(var(--space-unit) * 2.5);
+  }
+
+  .room-skills__desc {
+    display: none;
+  }
+}
+
+@media (max-width: 640px), (max-width: 960px) and (max-aspect-ratio: 1 / 1) {
+  .room-skills {
+    align-items: end;
+    padding: calc(var(--space-unit) * 4);
+    padding-bottom: calc(var(--space-unit) * 4 + 56px);
+    background: none;
+  }
+
+  .room-skills::before {
+    background: linear-gradient(
+      180deg,
+      rgb(var(--bg-rgb) / 0) 44%,
+      rgb(var(--bg-rgb) / 0.72) 62%,
+      rgb(var(--bg-rgb) / 0.9) 100%
+    );
+  }
+
+  .room-skills__panel {
+    max-width: none;
+    width: 100%;
+    gap: calc(var(--space-unit) * 2.5);
+  }
+
+  .room-skills__headline {
+    font-size: clamp(1.25rem, 5.4vw, 1.5rem);
+  }
+
+  .room-skills__groups {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: calc(var(--space-unit) * 2) calc(var(--space-unit) * 3);
+    padding-top: calc(var(--space-unit) * 2.5);
+  }
+
+  .room-skills__group {
+    padding: 0;
+  }
+
+  .room-skills__group + .room-skills__group {
+    border-top: none;
+  }
+
+  .room-skills__group-top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-unit);
+  }
+
+  .room-skills__desc {
+    display: none;
+  }
+}
