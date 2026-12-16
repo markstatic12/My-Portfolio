@@ -27,7 +27,8 @@ App.jsx
  └── LaptopJourney (lazy-loaded, 3D scroll experience)
       ├── EntryScene (R3F canvas: laptop + hands, scroll-driven camera zoom)
       ├── journey__home overlay (Home section HTML, fades out as you scroll)
-      └── DesignCanvas (Figma-style canvas, shown when camera reaches the screen)
+      ├── room overlays (RoomAbout, RoomSkills on the way in; RoomContact on the way out)
+      └── LaptopSite (the site on the laptop screen: Projects and Experience)
 ```
 
 1. **Cover** (`src/sections/Cover/`) plays once per session. A scripted fake-cursor sequence (blur → drag marquee → click → enter). Skippable. Session-flagged via `sessionStorage`.
@@ -36,9 +37,10 @@ App.jsx
    - p 0.00–0.30: Home text fades out
    - p 0.08–0.42: Hands lift from keys
    - p 0.25–1.00: Camera dollies from `CAMERA.position` into the laptop screen
-   - p ≥ 0.985: `entered = true` → `DesignCanvas` mounts
+   - p ≥ 0.985: `entered = true` → `LaptopSite` mounts
+   - Past the laptop, an exit stretch (`EXIT_SCREENS`) plays the camera back out to Contact in the room
 
-3. **DesignCanvas** (`src/scene3d/DesignCanvas.jsx`) is the "inside the laptop" interface: a Figma-style canvas with rulers, a bottom glass toolbar (the in-canvas nav), scroll-revealed sections, and a one-time cursor-handoff animation.
+3. **LaptopSite** (`src/sections/LaptopSite/`) is the "inside the laptop" interface: a lime hero ("Selected *work*") with a Blender render of the boy (`blender/render_boy.py`), a rounded dark sheet holding the projects slideshow (one card in front, two behind), a crossing ribbon of the projects' tools, Certificates cards, Experience rows, and a "Continue to contact" row. The front project card opens `ProjectDialog` (native `<dialog>`: video pitch, details, links, screens). It is its own scroll container; scrolling past its top returns to the room's Skills beat, past its bottom to Contact. The 3D laptop screen in the room (`scene3d/roomSkills3D.js`) draws the top of this page at 1440 x 900; update both together. Data: `projectsContent.js`, `projectMedia.js`, `certificatesContent.js`, `experienceContent.js`; regenerate placeholder images with `python frontend/scripts/make_placeholders.py`.
 
 4. **journeyStore** (`src/scene3d/journeyStore.js`) is the global state machine (plain `useSyncExternalStore`). Modes: `pending → journey → overview → focused → fallback`. The fallback path renders normal stacked `<section>` elements (no WebGL, or prefers-reduced-motion).
 
@@ -46,12 +48,12 @@ App.jsx
 
 - `src/styles/` — `tokens.css` (all design tokens) and `base.css`. Components consume tokens only; no hardcoded hex, radii, or font stacks anywhere else.
 - `src/components/` — shared UI pieces. One folder per component: `Component.jsx` + `Component.css`.
-- `src/sections/` — one folder per section (Cover, Home, About, Skills, Projects, Experience, Contact). Sections are rendered either as `DesignCanvas` windows or as fallback `<section>` elements.
-- `src/scene3d/` — 3D scene files. `buildRig.js` (pure Three.js, no React), `LaptopJourney.jsx` (R3F canvas + scroll logic), `journeyPath.js` (pure math: camera path), `DesignCanvas.jsx` (HTML canvas interface), `canvasLayout.js` (artboard coordinates and flow connectors).
+- `src/sections/` — one folder per section (Cover, Home, About, Skills, Projects, Experience, Contact). Sections are rendered inside the journey (room overlays or `LaptopSite`) or as fallback `<section>` elements.
+- `src/scene3d/` — 3D scene files. `buildRig.js` (pure Three.js, no React), `LaptopJourney.jsx` (R3F canvas + scroll logic), `journeyPath.js` (pure math: camera path), `cityJourney.js` (scroll beats and frame mapping for the Blender shot), `CityScene.jsx` (the shot), `canvasLayout.js` (FLOW_ORDER).
 - `src/data/` — `projectsContent.js`, `profile.js`, `SectionContext.js`. Content never lives in JSX.
 
 ### Legacy / unused files
-`HomeScene.jsx` and `RobotLaptopScene.jsx` exist but are **not imported anywhere in the main app**. `Nav.jsx` exists but is not rendered; `DesignCanvas` has its own bottom toolbar instead.
+`HomeScene.jsx` and `RobotLaptopScene.jsx` exist but are **not imported anywhere in the main app**. `Nav.jsx` exists but is not rendered. `DesignCanvas.jsx` (the old Figma-style interior) is no longer imported.
 
 ## Rules (from `.agents/`)
 

@@ -98,3 +98,7 @@ Tokens added (use only in the places named below):
 
 ## Distinctiveness warning
 Near-black with a single acid-green accent is a common default. This palette is the owner's explicit choice, so keep it, but earn the distinction through the canvas-and-selection-frame idea, the identity glyph, real project content, and tight restraint. Never add the other generic tells: identical card grids with soft grey shadows, gradient washes beyond the single approved atmosphere glow, a tracked-out eyebrow above every heading, "WORD — fragment" labels, or arrows appended to every link.
+
+## Owner exception: the laptop hero (2026-12)
+
+The top of the page inside the laptop (`LaptopSite`) is a lime-to-olive hero with ink text and a rendered figure of the boy (`blender/render_boy.py`, output `frontend/public/images/hero-boy.webp`). This is the one place lime is used as a large fill. Everything below it follows the normal rules. Headings there use sentence case with the second word in `--font-accent` italic; no all-caps text anywhere.

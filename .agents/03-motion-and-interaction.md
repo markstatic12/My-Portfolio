@@ -45,6 +45,16 @@ Rules for this sequence:
 - Theme or section toggle: a 200ms state change with an immediate visual confirmation.
 - Rail progress line fills with scroll position (cheap, transform-based).
 
+## Inside the laptop (owner request, 2026-12)
+
+The owner asked for the laptop page to feel alive rather than plain. These are the only looping motions besides the cover opening, and they live only in `LaptopSite`:
+- The dot-grid background drifts one cell every 30s (transform only, faint, masked away from the edges).
+- The ribbon between Projects and Certificates scrolls the projects' tools sideways (48s loop, two bands in opposite directions, `aria-hidden`).
+- A soft light follows a fine pointer across the background (no loop; off for touch).
+- Cards rise in once on mount, staggered by 70ms (not scroll-triggered).
+- The projects slideshow moves cards between front and behind in 450ms (transform and opacity), only on an arrow, dot, swipe, key, or click. It never advances on its own.
+Under `prefers-reduced-motion` all of these are off and the page is static.
+
 ## Forbidden
 - Scroll hijacking, parallax stacks, scroll-triggered fade-and-slide on every section, magnetic or custom cursors replacing the native one, auto-playing audio, loading screens, mini-games, looping background animation behind text. The scripted opening above is the only auto-playing sequence on the site; do not add another.
 
