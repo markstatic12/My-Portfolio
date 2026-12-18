@@ -1,5 +1,7 @@
+import { ArrowUpRight } from 'lucide-react'
 import GlassCard from '../../components/GlassCard/GlassCard'
 import HighlighterLabel from '../../components/HighlighterLabel/HighlighterLabel'
+import { certificates } from '../../data/certificatesContent'
 import { profile } from '../../data/profile'
 import './Experience.css'
 
@@ -27,11 +29,32 @@ export default function Experience() {
             <p className="experience__text">{profile.experienceNote}</p>
           </GlassCard>
 
-          <GlassCard label="Roles &amp; certifications">
-            <h3 className="experience__item-title">Verified roles</h3>
-            <p className="experience__placeholder">
-              Content needed: real internships, freelance roles, or certifications with dates.
-            </p>
+          <GlassCard label="Certifications">
+            <h3 className="experience__item-title">Verified AWS Academy badges</h3>
+            <ul className="experience__certs">
+              {certificates.map((cert) => (
+                <li key={cert.id} className="experience__cert-item">
+                  <div className="experience__cert-info">
+                    <span className="experience__cert-title">{cert.title}</span>
+                    <span className="experience__cert-meta">
+                      {cert.issuer} · {cert.year}
+                    </span>
+                  </div>
+                  {cert.link && (
+                    <a
+                      className="experience__cert-link"
+                      href={cert.link}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={`View ${cert.title} credential on Credly`}
+                    >
+                      Credly
+                      <ArrowUpRight size={14} aria-hidden="true" />
+                    </a>
+                  )}
+                </li>
+              ))}
+            </ul>
           </GlassCard>
         </div>
       </div>

@@ -1,25 +1,25 @@
-import { ArrowLeft, ArrowRight, ArrowUpRight, Calendar, CornerUpLeft, Globe, Layers } from 'lucide-react'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, CornerUpLeft, MousePointer2 } from 'lucide-react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { certificates } from '../../data/certificatesContent'
 import { experience } from '../../data/experienceContent'
 import HighlighterLabel from '../../components/HighlighterLabel/HighlighterLabel'
+import WebThreads from '../../components/WebThreads/WebThreads'
 import { projectMedia } from '../../data/projectMedia'
 import { projects } from '../../data/projectsContent'
 import { journeyStore } from '../../scene3d/journeyStore'
 import ProjectDialog from './ProjectDialog'
 import './LaptopSite.css'
 
-// What is on the laptop screen once the camera is inside: a lime hero with
-// the boy, then a rounded dark sheet holding the projects slideshow (the
-// front card opens the project's details and video pitch), a ribbon of the
-// tools behind them, Certificates, Experience, and the way on to Contact.
+// What is on the laptop screen once the camera is inside: a clean dark
+// header, a linear curved 3D panorama carousel of projects (the centered
+// card opens its details and video pitch), a ribbon of the tools behind
+// them, Certificates, Experience, and the way on to Contact.
 // It is its own scroll container; scrolling on past its top returns to the
 // room's Skills beat, past its bottom to Contact. The 3D laptop screen in
 // the room draws the top of this page (scene3d/roomSkills3D.js): keep the
 // two in step.
 const PROJECTS_INDEX = 3
 const EXPERIENCE_INDEX = 4
-const SWIPE_PX = 40
 const EDGE_HOLD_MS = 280
 // The gesture that brought the camera in can still be scrolling; it must
 // not carry straight back out.
@@ -75,122 +75,457 @@ function Ribbon() {
   )
 }
 
-function ProjectCard({ project, front, onOpen, onSelect }) {
-  const second = project.links.live
-    ? { Icon: Globe, label: 'Live site' }
-    : { Icon: Calendar, label: project.timeframe }
-  const feats = [{ Icon: Layers, label: project.stack[0] }, second]
+function BentoMediaVisual({ domain, project, imgPos = 'top center' }) {
+  return (
+    <span className="ls__bento-media" aria-hidden="true">
+      <span className="ls__mock-pedestal">
+        <span className="ls__mock-term-bar">
+          <span className="ls__mock-dot" />
+          <span className="ls__mock-dot" />
+          <span className="ls__mock-dot" />
+          <span className="ls__mock-term-url">{domain}</span>
+        </span>
+        <span className="ls__mock-shot">
+          {project?.preview?.src ? (
+            <img
+              src={project.preview.src}
+              alt=""
+              style={{ objectPosition: imgPos }}
+              loading="lazy"
+              decoding="async"
+            />
+          ) : (
+            <span className="ls__mock-code">
+              <span className="ls__mock-term-lines">
+                <span className="ls__mock-line ls__mock-line--accent" />
+                <span className="ls__mock-line ls__mock-line--mid" />
+                <span className="ls__mock-line ls__mock-line--short" />
+                <span className="ls__mock-line ls__mock-line--accent ls__mock-line--half" />
+              </span>
+            </span>
+          )}
+        </span>
+      </span>
+    </span>
+  )
+}
+
+function ProjectPanoramaCard({ item, index, isActive, onOpen, onFocus, suppressClickRef }) {
+  const { project, href, accent, pill, domain, imgPos, titleLines, blurb, tags = [] } = item
+  const className = `ls__pano-card${accent ? ' is-accent' : ''}${isActive ? ' is-active' : ''}`
+  const style = { '--enter-i': index }
+
+  const inner = (
+    <>
+      <span className="ls__pano-left">
+        <span className="ls__pano-top">
+          <span className="ls__bento-plus" aria-hidden="true">
+            <MousePointer2 size={14} strokeWidth={2} />
+          </span>
+          {pill && <span className="ls__mock-pill">{pill}</span>}
+        </span>
+
+        <span className="ls__bento-copy">
+          <span className="ls__bento-title">
+            {titleLines[0]}
+            <br />
+            {titleLines[1]}
+          </span>
+          {blurb && <span className="ls__bento-sub">{blurb}</span>}
+        </span>
+
+        {tags.length > 0 && (
+          <span className="ls__pano-tags" aria-hidden="true">
+            {tags.map((tag) => (
+              <span key={tag} className="ls__pano-tag">
+                {tag}
+              </span>
+            ))}
+          </span>
+        )}
+      </span>
+
+      <BentoMediaVisual domain={domain} project={project} imgPos={imgPos} />
+    </>
+  )
+
+  const handleClick = (e) => {
+    if (suppressClickRef.current) {
+      e.preventDefault()
+      return
+    }
+    if (!isActive) {
+      e.preventDefault()
+      onFocus()
+      return
+    }
+    if (project) {
+      onOpen(project.id)
+    }
+  }
+
+  if (href && isActive) {
+    return (
+      <a
+        className={className}
+        style={style}
+        href={href}
+        target="_blank"
+        rel="noreferrer"
+        onClick={handleClick}
+      >
+        {inner}
+      </a>
+    )
+  }
+
   return (
     <button
       type="button"
-      className="ls__card ls__card--project"
-      onClick={front ? onOpen : onSelect}
-      aria-haspopup={front ? 'dialog' : undefined}
-      aria-hidden={front ? undefined : true}
-      tabIndex={front ? undefined : -1}
+      className={className}
+      style={style}
+      onClick={handleClick}
+      aria-haspopup={isActive && project ? 'dialog' : undefined}
+      aria-label={isActive ? `${titleLines[0]} ${titleLines[1]}` : `Focus ${titleLines[0]}`}
     >
-      <span className="ls__thumb">
-        <img src={project.preview.src} alt="" loading="lazy" decoding="async" />
-        <span className="ls__tag">{project.category}</span>
-      </span>
-      <span className="ls__card-body">
-        <span className="ls__card-title">{project.title}</span>
-        <span className="ls__card-sub">{project.role}</span>
-        <span className="ls__feats">
-          {feats.map(({ Icon, label }) => (
-            <span key={label} className="ls__feat">
-              <span className="ls__feat-icon" aria-hidden="true">
-                <Icon size={14} />
-              </span>
-              {label}
-            </span>
-          ))}
-        </span>
-        <span className="ls__card-text">{project.summary}</span>
-        <span className="ls__card-foot">
-          View project
-          <span className="ls__card-go" aria-hidden="true">
-            <ArrowUpRight size={16} />
-          </span>
-        </span>
-      </span>
+      {inner}
     </button>
   )
 }
 
-// Projects as a slideshow: one card in front, its neighbours behind on
-// either side. Arrows, dots, a swipe, the arrow keys, or a click on a card
-// behind brings it forward; the front card opens the project's details.
-function ProjectDeck({ onOpen }) {
+function ProjectPanorama({ onOpen }) {
+  const items = useMemo(() => {
+    const byId = (id, fallbackIdx) =>
+      projects.find((p) => p.id === id) ?? projects[fallbackIdx] ?? projects[0]
+
+    const first = byId('dasigconnect', 0)
+    const second = byId('peertayo', 1)
+    const third = byId('xor', 2)
+    const fourth = projects[3]
+
+    const list = [
+      {
+        key: first.id,
+        project: first,
+        accent: true,
+        pill: 'Capstone \u2022 DOST Region 7',
+        domain: 'dasigconnect.com',
+        imgPos: 'left top',
+        titleLines: [first.title, 'Editorial platform'],
+        blurb: 'Capstone multi-HEI editorial pipeline and Meta auto-publishing for DOST Region 7.',
+        tags: ['Editorial Pipeline', 'Meta Graph API'],
+      },
+      {
+        key: second.id,
+        project: second,
+        accent: false,
+        pill: 'Web App \u2022 Live',
+        domain: 'peertayo-web.onrender.com',
+        imgPos: 'top center',
+        titleLines: [second.title, 'Peer evaluation'],
+        blurb: 'Structured, private teammate assessments for classrooms and project groups.',
+        tags: ['Peer Evaluation', 'Render'],
+      },
+      {
+        key: third.id,
+        project: third,
+        accent: false,
+        pill: 'Study App \u2022 Live',
+        domain: 'xor-six.vercel.app',
+        imgPos: 'left top',
+        titleLines: ['XOR Study', 'Flashcards & streaks'],
+        blurb: 'Turns lecture PDFs and notes into interactive quizzes with daily streak tracking.',
+        tags: ['Smart Import', 'Flashcards'],
+      },
+    ]
+
+    if (fourth) {
+      list.push({
+        key: fourth.id,
+        project: fourth,
+        accent: false,
+        pill: fourth.timeframe,
+        domain: fourth.links?.live?.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '') || fourth.id,
+        imgPos: 'top center',
+        titleLines: [fourth.title, fourth.category],
+        blurb: fourth.summary,
+        tags: fourth.stack?.slice(0, 2) ?? [],
+      })
+    } else {
+      list.push({
+        key: 'github-archive',
+        href: 'https://github.com/markstatic12',
+        accent: false,
+        pill: 'GitHub \u2022 Archive',
+        domain: 'github.com/markstatic12',
+        titleLines: ['Open-source', '& repositories'],
+        blurb: 'Source code, full-stack coursework, and UI experiments on GitHub.',
+        tags: ['React', 'Spring Boot', 'UI/UX'],
+      })
+    }
+
+    return list
+  }, [])
+
+  const count = items.length
   const [active, setActive] = useState(0)
-  const n = projects.length
-  const touchX = useRef(null)
-  const go = (i) => setActive(((i % n) + n) % n)
-  const rel = (i) => {
-    let d = i - active
-    if (d > n / 2) d -= n
-    if (d < -n / 2) d += n
-    return d
+  const [dragOffset, setDragOffset] = useState(0)
+  const [isDragging, setIsDragging] = useState(false)
+  const [stageW, setStageW] = useState(1200)
+  const [reducedMotion, setReducedMotion] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  )
+
+  const stageRef = useRef(null)
+  const suppressClickRef = useRef(false)
+  const suppressTimerRef = useRef(null)
+  const dragRef = useRef({
+    down: false,
+    moved: false,
+    captured: false,
+    pointerId: null,
+    startX: 0,
+    rawDelta: 0,
+  })
+
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const onChange = (e) => setReducedMotion(e.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+
+  useLayoutEffect(() => {
+    const el = stageRef.current
+    if (!el) return undefined
+
+    const measure = () => {
+      const rect = el.getBoundingClientRect()
+      if (rect.width > 0) {
+        setStageW((prev) => (Math.abs(prev - rect.width) < 1 ? prev : rect.width))
+      }
+    }
+
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+
+  useEffect(
+    () => () => {
+      if (suppressTimerRef.current) window.clearTimeout(suppressTimerRef.current)
+    },
+    [],
+  )
+
+  const go = (i) => setActive(Math.max(0, Math.min(count - 1, i)))
+
+  const isCompact = stageW < 640
+  const cardW = isCompact
+    ? Math.round(stageW * 0.86)
+    : Math.min(580, Math.max(340, Math.round(stageW * 0.48)))
+  const gap = isCompact ? 16 : 24
+  const stepDeg = isCompact ? 12 : 16
+  const stepRad = (stepDeg * Math.PI) / 180
+  const radius = (cardW + gap) / stepRad
+
+  const onPointerDown = (e) => {
+    if (e.button !== 0) return
+    dragRef.current = {
+      down: true,
+      moved: false,
+      captured: false,
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      rawDelta: 0,
+    }
   }
-  const current = projects[active]
+
+  const onPointerMove = (e) => {
+    const d = dragRef.current
+    if (!d.down || d.pointerId !== e.pointerId) return
+    const dx = e.clientX - d.startX
+    if (!d.moved && Math.abs(dx) > 6) {
+      d.moved = true
+      setIsDragging(true)
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId)
+        d.captured = true
+      } catch {
+        // Ignore if pointer capture is unavailable
+      }
+    }
+    if (!d.moved) return
+
+    let delta = -dx / (cardW + gap)
+    const target = active + delta
+    if (target < 0) {
+      delta = -active + (target - 0) * 0.3
+    } else if (target > count - 1) {
+      delta = count - 1 - active + (target - (count - 1)) * 0.3
+    }
+    d.rawDelta = delta
+    setDragOffset(delta)
+  }
+
+  const finishDrag = (e) => {
+    const d = dragRef.current
+    if (!d.down || d.pointerId !== e.pointerId) return
+    if (d.captured) {
+      try {
+        e.currentTarget.releasePointerCapture(e.pointerId)
+      } catch {
+        // Ignore if already released
+      }
+    }
+    const wasMoved = d.moved
+    const finalDelta = d.rawDelta
+    dragRef.current = {
+      down: false,
+      moved: false,
+      captured: false,
+      pointerId: null,
+      startX: 0,
+      rawDelta: 0,
+    }
+    setIsDragging(false)
+    setDragOffset(0)
+
+    if (wasMoved) {
+      suppressClickRef.current = true
+      if (suppressTimerRef.current) window.clearTimeout(suppressTimerRef.current)
+      suppressTimerRef.current = window.setTimeout(() => {
+        suppressClickRef.current = false
+      }, 60)
+
+      if (Math.abs(finalDelta) > 0.16) {
+        go(active + Math.sign(finalDelta))
+      }
+    }
+  }
+
+  const onKeyDown = (e) => {
+    if (e.key === 'ArrowRight') {
+      e.preventDefault()
+      go(active + 1)
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault()
+      go(active - 1)
+    } else if (e.key === 'Home') {
+      e.preventDefault()
+      go(0)
+    } else if (e.key === 'End') {
+      e.preventDefault()
+      go(count - 1)
+    }
+  }
+
   return (
     <div
-      className="ls__deck"
-      role="group"
+      className={`ls__pano${isDragging ? ' is-dragging' : ''}`}
+      role="region"
       aria-roledescription="carousel"
-      aria-label="Projects"
-      onKeyDown={(e) => {
-        if (e.key === 'ArrowRight') go(active + 1)
-        if (e.key === 'ArrowLeft') go(active - 1)
-      }}
-      onTouchStart={(e) => {
-        touchX.current = e.touches[0]?.clientX ?? null
-      }}
-      onTouchEnd={(e) => {
-        if (touchX.current == null) return
-        const dx = (e.changedTouches[0]?.clientX ?? touchX.current) - touchX.current
-        if (Math.abs(dx) > SWIPE_PX) go(active + (dx < 0 ? 1 : -1))
-        touchX.current = null
-      }}
+      aria-label="Featured projects"
+      onKeyDown={onKeyDown}
     >
-      <div className="ls__deck-stage">
-        {projects.map((p, i) => {
-          const d = rel(i)
-          return (
-            <div
-              key={p.id}
-              className="ls__deck-slide"
-              style={{ '--d': d, '--ad': Math.abs(d) }}
-              data-front={d === 0 || undefined}
-              data-far={Math.abs(d) > 1 || undefined}
-            >
-              <ProjectCard project={p} front={d === 0} onOpen={() => onOpen(p.id)} onSelect={() => go(i)} />
-            </div>
-          )
-        })}
+      <div
+        ref={stageRef}
+        className="ls__pano-mask"
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={finishDrag}
+        onPointerCancel={finishDrag}
+      >
+        <div className="ls__pano-stage">
+          {items.map((item, i) => {
+            const d = i - (active + dragOffset)
+            const clampedD = Math.max(-2.6, Math.min(2.6, d))
+            const absD = Math.abs(d)
+
+            let transform
+            if (reducedMotion) {
+              const tx = clampedD * (cardW + gap)
+              transform = `translate3d(${tx.toFixed(1)}px, 0, 0)`
+            } else {
+              const angle = clampedD * stepRad
+              const tx = radius * Math.sin(angle)
+              const tz = radius * (1 - Math.cos(angle))
+              const rotY = -clampedD * stepDeg
+              transform = `translate3d(${tx.toFixed(1)}px, 0, ${tz.toFixed(1)}px) rotateY(${rotY.toFixed(2)}deg)`
+            }
+
+            const opacity = absD > 2.2 ? 0 : Math.max(0.28, 1 - absD * 0.28)
+            const zIndex = 10 - Math.round(absD * 2)
+            const isActive = i === active
+
+            return (
+              <div
+                key={item.key}
+                className="ls__pano-slide"
+                style={{
+                  width: `${cardW}px`,
+                  transform,
+                  opacity,
+                  zIndex,
+                  pointerEvents: absD > 2.2 ? 'none' : undefined,
+                }}
+                data-active={isActive || undefined}
+              >
+                <ProjectPanoramaCard
+                  item={item}
+                  index={i}
+                  isActive={isActive}
+                  onOpen={onOpen}
+                  onFocus={() => go(i)}
+                  suppressClickRef={suppressClickRef}
+                />
+              </div>
+            )
+          })}
+        </div>
       </div>
-      <div className="ls__deck-controls">
-        <button type="button" className="ls__arrow" onClick={() => go(active - 1)} aria-label="Previous project">
-          <ArrowLeft size={18} aria-hidden="true" />
+
+      <div className="ls__pano-controls">
+        <button
+          type="button"
+          className="ls__pano-arrow"
+          onClick={() => go(active - 1)}
+          disabled={active === 0}
+          aria-label="Previous project"
+        >
+          <ArrowLeft size={16} aria-hidden="true" />
         </button>
-        <div className="ls__pips">
-          {projects.map((p, i) => (
+
+        <div className="ls__pano-pips">
+          {items.map((item, i) => (
             <button
-              key={p.id}
+              key={item.key}
               type="button"
-              className="ls__pip"
-              aria-label={`Show ${p.title}`}
+              className="ls__pano-pip"
+              aria-label={`Show ${item.titleLines[0]}`}
               aria-current={i === active || undefined}
               onClick={() => go(i)}
             />
           ))}
         </div>
-        <button type="button" className="ls__arrow" onClick={() => go(active + 1)} aria-label="Next project">
-          <ArrowRight size={18} aria-hidden="true" />
+
+        <span className="ls__pano-counter" aria-hidden="true">
+          {`${String(active + 1).padStart(2, '0')} / ${String(count).padStart(2, '0')}`}
+        </span>
+
+        <button
+          type="button"
+          className="ls__pano-arrow"
+          onClick={() => go(active + 1)}
+          disabled={active === count - 1}
+          aria-label="Next project"
+        >
+          <ArrowRight size={16} aria-hidden="true" />
         </button>
       </div>
+
       <p className="ls__sr" aria-live="polite">
-        {`Project ${active + 1} of ${n}: ${current.title}`}
+        {`Project ${active + 1} of ${count}: ${items[active].titleLines[0]}`}
       </p>
     </div>
   )
@@ -199,7 +534,7 @@ function ProjectDeck({ onOpen }) {
 function CertificateCard({ cert, index }) {
   const body = (
     <>
-      <span className="ls__thumb">
+      <span className="ls__thumb ls__thumb--cert">
         <img src={cert.image} alt="" loading="lazy" decoding="async" />
         {cert.placeholder && <span className="ls__tag">Placeholder</span>}
       </span>
@@ -234,9 +569,36 @@ export default function LaptopSite({ startAt = 'top', onExitTop, onExitBottom })
   const rootRef = useRef(null)
   const spotRef = useRef(null)
   const scrollRef = useRef(null)
+  const certsRef = useRef(null)
   const experienceRef = useRef(null)
+  const [certsVisible, setCertsVisible] = useState(false)
   const [openId, setOpenId] = useState(null)
   const open = projects.find((p) => p.id === openId)
+
+  useEffect(() => {
+    const root = scrollRef.current
+    const target = certsRef.current
+    if (!root || !target) return undefined
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry) return
+        if (entry.isIntersecting) {
+          setCertsVisible(true)
+        } else if (entry.rootBounds && entry.boundingClientRect.top >= entry.rootBounds.bottom) {
+          setCertsVisible(false)
+        }
+      },
+      {
+        root,
+        threshold: 0.18,
+        rootMargin: '0px 0px -6% 0px',
+      },
+    )
+
+    observer.observe(target)
+    return () => observer.disconnect()
+  }, [])
 
   useLayoutEffect(() => {
     const el = scrollRef.current
@@ -378,7 +740,7 @@ export default function LaptopSite({ startAt = 'top', onExitTop, onExitBottom })
   }, [onExitTop, onExitBottom])
 
   return (
-    <div ref={rootRef} className="ls">
+    <div ref={rootRef} className={`ls ${startAt === 'end' ? 'ls--enter-end' : 'ls--enter'}`}>
       <div className="ls__bg" aria-hidden="true">
         <div className="ls__dots" />
         <div ref={spotRef} className="ls__spot" />
@@ -397,40 +759,79 @@ export default function LaptopSite({ startAt = 'top', onExitTop, onExitBottom })
           </button>
         </nav>
 
-        <div className="ls__lime">
-        <header className="ls__hero">
-          <div className="ls__hero-text">
-            <div className="section-heading-row">
-              <span className="section-heading-num" aria-hidden="true">
-                04
-              </span>
-              <HighlighterLabel>Projects</HighlighterLabel>
-            </div>
-            <h2 className="ls__display">
-              Selected <em>work</em>
-            </h2>
-            <p className="ls__lede">
-              Things I designed, built and shipped. Open a project for its video pitch, the
-              decisions behind it, and the links.
-            </p>
+        <div className="ls__projects-field">
+          <div className="ls__projects-threads" aria-hidden="true">
+            <WebThreads
+              colors={['#5ca800', '#c8ff00', '#ecff9e']}
+              coreColor="#FFFFFF"
+              threadCount={6}
+              spread={0.18}
+              lightMode={false}
+              speed={0.2}
+              frequency={5}
+              taper={1}
+              position={0.5}
+              pinch={0.5}
+              nodes={1}
+              angle={0}
+              glow={0.02}
+              falloff={0.6}
+              thickness={1.1}
+              brightness={0.6}
+              opacity={1}
+              depth={0}
+              pulses={0}
+              mirror
+              shimmer={false}
+              fade={0}
+              grain={0.05}
+              intro
+              introDelay={0.12}
+              mouseInteraction
+              mouseStrength={0.5}
+              pulseOnClick
+              paused={false}
+            />
           </div>
-          <img className="ls__boy" src="/images/hero-boy.webp" alt="" width="1000" height="1200" decoding="async" />
-        </header>
 
-        <section className="ls__sheet" id="laptop-projects" aria-labelledby="ls-projects">
-          <SectionHead id="ls-projects" title="Featured" accent="projects" count={projects.length} />
-          <ProjectDeck onOpen={setOpenId} />
-        </section>
+          <header className="ls__hero">
+            <div className="ls__hero-text">
+              <div className="section-heading-row">
+                <span className="section-heading-num" aria-hidden="true">
+                  04
+                </span>
+                <HighlighterLabel>Projects</HighlighterLabel>
+              </div>
+              <h2 className="ls__display">
+                Selected <em>work</em>
+              </h2>
+              <p className="ls__lede">
+                Things I designed, built and shipped. Open a project for its video pitch, the
+                decisions behind it, and the links.
+              </p>
+            </div>
+          </header>
+
+          <div className="ls__page ls__page--projects">
+            <section className="ls__section" id="laptop-projects" aria-labelledby="ls-projects">
+              <SectionHead id="ls-projects" title="Featured" accent="projects" count={projects.length} />
+              <ProjectPanorama onOpen={setOpenId} />
+            </section>
+          </div>
         </div>
 
         <Ribbon />
 
         <div className="ls__page">
-          <section className="ls__section" aria-labelledby="ls-certificates">
+          <section
+            ref={certsRef}
+            className={`ls__section ls__section--certs${certsVisible ? ' is-visible' : ''}`}
+            aria-labelledby="ls-certificates"
+          >
             <SectionHead id="ls-certificates" title="Earned" accent="certificates" count={certificates.length} />
             <ul className="ls__grid">
               {certificates.map((c, i) => (
-                <li key={c.id}>
+                <li key={c.id} className="ls__cert-item" style={{ '--k': i }}>
                   <CertificateCard cert={c} index={i} />
                 </li>
               ))}

@@ -9,10 +9,11 @@ import './RoomContact.css'
 // leaving the laptop. CityScene sets the wrapper's opacity from the scroll.
 // It reuses the About panel layout so both room beats read the same way.
 export default function RoomContact() {
-  const { email, github, linkedin, availability } = profile.contact
+  const { email, github, facebook, linkedin, availability } = profile.contact
   const links = [
     email && { label: email, href: `mailto:${email}` },
     github && { label: 'GitHub', href: github, external: true },
+    facebook && { label: 'Facebook', href: facebook, external: true },
     linkedin && { label: 'LinkedIn', href: linkedin, external: true },
   ].filter(Boolean)
 
