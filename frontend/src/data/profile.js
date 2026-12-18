@@ -65,8 +65,9 @@ export const profile = {
   experienceNote:
     'Coursework spans Java foundations, Kotlin mobile UI exploration, and full-stack web applications with React, Vite, and Spring Boot.',
   contact: {
-    email: null,
-    github: null,
+    email: 'markantoncamoro@gmail.com',
+    github: 'https://github.com/markstatic12',
+    facebook: 'https://www.facebook.com/markiveee',
     linkedin: null,
     availability: 'Open for frontend and UI/UX internship roles.',
   },

@@ -5,8 +5,8 @@ import './Contact.css'
 
 export default function Contact() {
   const { navigateTo } = useSectionNav()
-  const { email, github, linkedin, availability } = profile.contact
-  const hasAnyLink = Boolean(email || github || linkedin)
+  const { email, github, facebook, linkedin, availability } = profile.contact
+  const hasAnyLink = Boolean(email || github || facebook || linkedin)
 
   return (
     <section
@@ -42,6 +42,13 @@ export default function Contact() {
                   <li>
                     <a className="contact__link" href={github} target="_blank" rel="noreferrer">
                       GitHub
+                    </a>
+                  </li>
+                )}
+                {facebook && (
+                  <li>
+                    <a className="contact__link" href={facebook} target="_blank" rel="noreferrer">
+                      Facebook
                     </a>
                   </li>
                 )}

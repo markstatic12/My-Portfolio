@@ -14,7 +14,7 @@ export default function ProjectDialog({ project, media, onClose }) {
   }, [])
 
   const close = () => ref.current?.close()
-  const { pitch, wall } = media
+  const { pitch } = media
 
   return (
     <dialog
@@ -76,15 +76,6 @@ export default function ProjectDialog({ project, media, onClose }) {
               <li key={d.title}>
                 <span className="pd__decision-title">{d.title}</span>
                 <span className="pd__text">{d.reason}</span>
-              </li>
-            ))}
-          </ul>
-
-          <h3 className="pd__label">Screens</h3>
-          <ul className="pd__screens">
-            {wall.slice(0, 6).map((tile) => (
-              <li key={tile.src}>
-                <img src={tile.src} alt={tile.alt} loading="lazy" decoding="async" />
               </li>
             ))}
           </ul>
