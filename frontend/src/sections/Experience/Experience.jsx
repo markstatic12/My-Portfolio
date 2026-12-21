@@ -32,7 +32,9 @@ export default function Experience() {
           <GlassCard label="Certifications">
             <h3 className="experience__item-title">Verified AWS Academy badges</h3>
             <ul className="experience__certs">
-              {certificates.map((cert) => (
+              {certificates
+                .filter((cert) => !cert.placeholder)
+                .map((cert) => (
                 <li key={cert.id} className="experience__cert-item">
                   <div className="experience__cert-info">
                     <span className="experience__cert-title">{cert.title}</span>

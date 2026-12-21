@@ -146,10 +146,51 @@
   line-height: 1.6;
 }
 
-.pd__cols {
+.pd__title:focus {
+  outline: none;
+}
+
+.pd__title:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.pd__count {
+  align-self: center;
+  margin-right: 4px;
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+/* The case, in a fixed order: numbered steps down a hairline. */
+.pd__steps {
+  display: flex;
+  flex-direction: column;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pd__step {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 8px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+
+.pd__step-num {
+  padding-top: 1px;
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.pd__step .pd__label {
+  margin-top: 0;
 }
 
 .pd__label {
@@ -208,9 +249,20 @@
   border-radius: var(--radius-pill);
   background: var(--text);
   color: var(--bg);
+  font: inherit;
   font-size: 0.875rem;
   font-weight: 600;
   text-decoration: none;
+  cursor: pointer;
+}
+
+.pd__link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.pd__next {
+  margin-left: auto;
 }
 
 .pd__link--ghost {
@@ -220,9 +272,12 @@
 }
 
 @media (max-width: 640px) {
-  .pd__cols,
   .pd__decisions {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pd__next {
+    margin-left: 0;
   }
 }
 

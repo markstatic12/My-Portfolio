@@ -1,6 +1,24 @@
+// Every project lives here. The layout never changes when one is added:
+// only its tier does.
+//   tier      'featured' (the slideshow, at most FEATURED_LIMIT), 'index'
+//             (the All work list) or 'archive' (listed last, collapsed)
+//   kind      short filter label for the All work list
+//   status    'Live', 'Shipped' or 'In progress'
+//   line      the one sentence on the card: an outcome or a constraint
+//   tools     two names shown on the card's proof line
+// Optional case fields, shown in the dialog only when present:
+//   constraint  what made it hard
+//   reflection  what you would change now
 export const projects = [
   {
     id: 'dasigconnect',
+    tier: 'featured',
+    kind: 'Capstone',
+    status: 'Live',
+    line: 'One Facebook page for every partner institution in Central Visayas.',
+    tools: ['Editorial pipeline', 'Meta Graph API'],
+    domain: 'dasigconnect.com',
+    imgPos: 'left top',
     category: 'Editorial platform',
     title: 'DASIGConnect',
     summary:
@@ -41,6 +59,13 @@ export const projects = [
   },
   {
     id: 'peertayo',
+    tier: 'featured',
+    kind: 'Web app',
+    status: 'Live',
+    line: 'Structured, private teammate reviews for classrooms and project groups.',
+    tools: ['Peer evaluation', 'Render'],
+    domain: 'peertayo-web.onrender.com',
+    imgPos: 'top center',
     category: 'Peer evaluation app',
     title: 'PeerTayo',
     summary:
@@ -81,6 +106,13 @@ export const projects = [
   },
   {
     id: 'xor',
+    tier: 'featured',
+    kind: 'Study app',
+    status: 'Live',
+    line: 'Turns lecture PDFs and notes into quizzes, with daily streaks.',
+    tools: ['Smart Import', 'Flashcards'],
+    domain: 'xor-six.vercel.app',
+    imgPos: 'left top',
     category: 'Study platform',
     title: 'XOR',
     summary:
@@ -120,3 +152,21 @@ export const projects = [
     ],
   },
 ]
+
+export const FEATURED_LIMIT = 3
+
+export const featuredProjects = projects
+  .filter((p) => p.tier === 'featured')
+  .slice(0, FEATURED_LIMIT)
+
+// Featured first, then the index, then the archive: the order the All work
+// list and the dialog's Next button follow.
+const TIER_ORDER = { featured: 0, index: 1, archive: 2 }
+export const allWork = [...projects].sort(
+  (a, b) => (TIER_ORDER[a.tier] ?? 1) - (TIER_ORDER[b.tier] ?? 1),
+)
+
+export const moreWorkLink = {
+  label: 'More on GitHub',
+  href: 'https://github.com/markstatic12',
+}
