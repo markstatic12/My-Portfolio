@@ -28,4 +28,13 @@ export const certificates = [
     link: 'https://www.credly.com/badges/b191895d-7302-48c6-a25a-c05fe19221aa/public_url',
     placeholder: false,
   },
+  {
+    id: 'cert-placeholder',
+    title: 'Upcoming Certification',
+    issuer: 'In progress',
+    year: '2026',
+    image: '/images/placeholders/certificates/certificate-3.webp',
+    link: null,
+    placeholder: true,
+  },
 ]

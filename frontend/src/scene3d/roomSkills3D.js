@@ -5,7 +5,7 @@
 // content files and colour tokens as the page; keep the two in step when
 // either is redesigned (LaptopSite.css).
 import * as THREE from 'three';
-import { projects } from '../data/projectsContent.js';
+import { allWork, featuredProjects } from '../data/projectsContent.js';
 
 const W = 1024;
 const H = 640;
@@ -15,7 +15,6 @@ const SCALE = W / VIEW_W;
 
 // Layout of LaptopSite.css at 1440 x 900.
 const X0 = 80;
-const CONTENT_W = 1280;
 const HERO_H = 236;
 const GRID_Y = HERO_H + 20;
 
@@ -66,31 +65,6 @@ function coverImage(ctx, img, x, y, w, h, leftAlign = false) {
   const sh = h / s;
   const sx = leftAlign ? 0 : (img.width - sw) / 2;
   ctx.drawImage(img, sx, 0, sw, sh, x, y, w, h);
-}
-
-// The corner-bracket mark beside headings (18 px, as .ls__brackets).
-function brackets(ctx, t, x, y, color = t.accent) {
-  const k = 18 / 20;
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(k, k);
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 1.75 / k;
-  ctx.beginPath();
-  ctx.moveTo(1, 6);
-  ctx.lineTo(1, 1);
-  ctx.lineTo(6, 1);
-  ctx.moveTo(14, 1);
-  ctx.lineTo(19, 1);
-  ctx.lineTo(19, 6);
-  ctx.moveTo(19, 14);
-  ctx.lineTo(19, 19);
-  ctx.lineTo(14, 19);
-  ctx.moveTo(6, 19);
-  ctx.lineTo(1, 19);
-  ctx.lineTo(1, 14);
-  ctx.stroke();
-  ctx.restore();
 }
 
 function hero(ctx, t) {
@@ -160,32 +134,24 @@ function topBar(ctx, t) {
   ctx.fillText(cta, bx + bw - cw + 18, 38);
 }
 
-function sectionHead(ctx, t, y, title, accent, count) {
+// Featured / All work toggle, centred above the stage.
+function viewToggle(ctx, t, y) {
   ctx.textBaseline = 'middle';
-  ctx.font = `700 24px ${t.display}`;
-  const tw = ctx.measureText(`${title} `).width;
-  ctx.font = `italic 400 26px ${t.accentFont}`;
-  const aw = ctx.measureText(accent).width;
-  ctx.font = `400 12px ${t.mono}`;
-  const label = String(count).padStart(2, '0');
-  const cw = ctx.measureText(label).width;
-  const total = 18 + 14 + tw + aw + 14 + cw + 14 + 18;
+  ctx.font = `400 14px ${t.display}`;
+  const labels = [`Featured (${featuredProjects.length})`, `All work (${allWork.length})`];
+  const widths = labels.map((l) => ctx.measureText(l).width + 32);
+  const total = widths[0] + 6 + widths[1];
   let x = VIEW_W / 2 - total / 2;
-  const cy = y + 22;
-  brackets(ctx, t, x, cy - 9);
-  x += 32;
-  ctx.fillStyle = t.text;
-  ctx.font = `700 24px ${t.display}`;
-  ctx.fillText(title, x, cy);
-  x += tw;
-  ctx.font = `italic 400 26px ${t.accentFont}`;
-  ctx.fillText(accent, x, cy + 1);
-  x += aw + 14;
-  ctx.fillStyle = t.muted;
-  ctx.font = `400 12px ${t.mono}`;
-  ctx.fillText(label, x, cy + 1);
-  x += cw + 14;
-  brackets(ctx, t, x, cy - 9);
+  labels.forEach((label, i) => {
+    const pressed = i === 0;
+    pill(ctx, t, x, y, widths[i], 44, {
+      fill: pressed ? t.text : null,
+      stroke: pressed ? null : t.line,
+    });
+    ctx.fillStyle = pressed ? t.bg : t.muted;
+    ctx.fillText(label, x + 16, y + 22.5);
+    x += widths[i] + 6;
+  });
 }
 
 function wrap(ctx, text, width) {
@@ -204,171 +170,205 @@ function wrap(ctx, text, width) {
   return lines;
 }
 
-function panoramaCard(
-  ctx,
-  t,
-  { x, y, w, h, accent = false, pill: pillText, domain, leftAlign = false, titleLines, blurb, tags = [], img, alpha = 1 },
-) {
+// The screenshot as a bare browser window (.ls__stage-shell).
+function stageShot(ctx, t, { x, y, w, h, project, img }) {
+  const barH = 32;
   ctx.save();
-  ctx.globalAlpha = alpha;
-  ctx.translate(x, y);
-
-  ctx.save();
-  rounded(ctx, 0, 0, w, h, 20);
-  if (accent) {
-    const grad = ctx.createLinearGradient(0, 0, w, h);
-    grad.addColorStop(0, t.accent);
-    grad.addColorStop(1, '#aae800');
-    ctx.fillStyle = grad;
-  } else {
-    ctx.fillStyle = '#ffffff';
-  }
+  rounded(ctx, x, y, w, h, 20);
+  ctx.fillStyle = t.surface2;
   ctx.fill();
   ctx.clip();
-
-  if (accent) {
-    const glow = ctx.createRadialGradient(w * 0.75, h * 0.24, 0, w * 0.75, h * 0.24, w * 0.45);
-    glow.addColorStop(0, 'rgba(255,255,255,0.42)');
-    glow.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, w, h);
-  }
-
-  // Full-height right-side mini-window pedestal
-  const px = Math.round(w * 0.525);
-  const py = 14;
-  const pw = w - px;
-  const ph = h - py;
-  const barH = 22;
-  rounded(ctx, px, py, pw, ph, 12);
-  ctx.fillStyle = accent ? '#ffffff' : '#101115';
-  ctx.fill();
-  ctx.save();
-  ctx.clip();
-
-  // Mini chrome top bar
-  ctx.fillStyle = accent ? '#f2f4f7' : '#14161b';
-  ctx.fillRect(px, py, pw, barH);
-  ctx.fillStyle = accent ? 'rgba(10,10,10,0.1)' : 'rgba(255,255,255,0.08)';
-  ctx.fillRect(px, py + barH, pw, 1);
-
   for (let i = 0; i < 3; i += 1) {
     ctx.beginPath();
-    ctx.arc(px + 12 + i * 10, py + barH / 2, 3, 0, Math.PI * 2);
-    ctx.fillStyle =
-      i === 0
-        ? accent
-          ? '#0a0a0a'
-          : t.accent
-        : accent
-          ? 'rgba(10,10,10,0.22)'
-          : 'rgba(255,255,255,0.22)';
+    ctx.arc(x + 18 + i * 14, y + barH / 2, 4, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.3)';
     ctx.fill();
   }
-  if (domain) {
-    ctx.fillStyle = accent ? 'rgba(10,10,10,0.62)' : t.muted;
-    ctx.font = `400 9.5px ${t.mono}`;
-    ctx.textBaseline = 'middle';
-    ctx.fillText(domain, px + 44, py + barH / 2 + 0.5);
-  }
-
-  if (img) {
-    coverImage(ctx, img, px, py + barH, pw, ph - barH, leftAlign);
-  } else {
-    const codeGrad = ctx.createLinearGradient(px, py + barH, px + pw, py + ph);
-    codeGrad.addColorStop(0, '#21232b');
-    codeGrad.addColorStop(1, '#111216');
-    ctx.fillStyle = codeGrad;
-    ctx.fillRect(px, py + barH, pw, ph - barH);
-  }
+  ctx.fillStyle = t.muted;
+  ctx.font = `400 11px ${t.mono}`;
+  ctx.textBaseline = 'middle';
+  ctx.fillText(project.domain ?? '', x + 66, y + barH / 2 + 0.5);
+  ctx.fillStyle = t.line;
+  ctx.fillRect(x, y + barH, w, 1);
+  if (img) coverImage(ctx, img, x, y + barH + 1, w, h - barH - 1, project.imgPos === 'left top');
   ctx.restore();
-  rounded(ctx, px, py, pw, ph, 12);
-  ctx.strokeStyle = accent ? 'rgba(10,10,10,0.22)' : 'rgba(10,10,10,0.16)';
+  rounded(ctx, x, y, w, h, 20);
+  ctx.strokeStyle = t.line;
   ctx.lineWidth = 1;
   ctx.stroke();
+}
 
-  ctx.restore();
-
-  rounded(ctx, 0, 0, w, h, 20);
-  ctx.strokeStyle = accent ? 'rgba(10,10,10,0.2)' : 'rgba(10,10,10,0.12)';
-  ctx.lineWidth = 1.25;
-  ctx.stroke();
-
-  // Top-left outlined cursor badge + inline status pill
-  const bx = 20;
-  const by = 18;
-  rounded(ctx, bx, by, 30, 30, 8);
-  ctx.strokeStyle = accent ? 'rgba(10,10,10,0.3)' : 'rgba(10,10,10,0.22)';
-  ctx.lineWidth = 1;
-  ctx.stroke();
-
-  // Crisp cursor pointer inside the badge
-  ctx.save();
-  ctx.translate(bx + 9, by + 8);
-  ctx.strokeStyle = t.accentInk;
+function pillButton(ctx, t, x, y, label, { solid = false, icon = 'right' } = {}) {
+  ctx.font = `600 15px ${t.display}`;
+  const w = ctx.measureText(label).width + 44 + 16;
+  pill(ctx, t, x, y, w, 48, solid ? { fill: t.text, stroke: null } : { stroke: t.lineStrong });
+  ctx.fillStyle = solid ? t.bg : t.text;
+  ctx.textBaseline = 'middle';
+  ctx.fillText(label, x + 22, y + 24.5);
+  const ax = x + w - 32;
+  ctx.strokeStyle = solid ? t.bg : t.text;
   ctx.lineWidth = 1.6;
-  ctx.lineJoin = 'round';
   ctx.beginPath();
-  ctx.moveTo(1, 1);
-  ctx.lineTo(5, 13);
-  ctx.lineTo(7.2, 8.2);
-  ctx.lineTo(12, 6);
-  ctx.closePath();
+  if (icon === 'right') {
+    ctx.moveTo(ax, y + 24);
+    ctx.lineTo(ax + 12, y + 24);
+    ctx.moveTo(ax + 7, y + 19);
+    ctx.lineTo(ax + 12, y + 24);
+    ctx.lineTo(ax + 7, y + 29);
+  } else {
+    ctx.moveTo(ax + 1, y + 30);
+    ctx.lineTo(ax + 11, y + 20);
+    ctx.moveTo(ax + 4, y + 20);
+    ctx.lineTo(ax + 11, y + 20);
+    ctx.lineTo(ax + 11, y + 27);
+  }
   ctx.stroke();
-  ctx.restore();
+  return w;
+}
 
-  if (pillText) {
-    ctx.font = `600 9.5px ${t.mono}`;
-    ctx.textBaseline = 'middle';
-    const pwBadge = ctx.measureText(pillText.toUpperCase()).width + 18;
-    const pxBadge = bx + 40;
-    const pyBadge = by + 4;
-    rounded(ctx, pxBadge, pyBadge, pwBadge, 22, 11);
-    ctx.fillStyle = accent ? t.accentInk : 'rgba(10,10,10,0.05)';
-    ctx.fill();
-    if (!accent) {
-      ctx.strokeStyle = 'rgba(10,10,10,0.14)';
-      ctx.lineWidth = 1;
-      ctx.stroke();
-    }
-    ctx.fillStyle = accent ? t.accent : 'rgba(10,10,10,0.72)';
-    ctx.fillText(pillText.toUpperCase(), pxBadge + 9, pyBadge + 11.5);
-  }
-
-  // Middle 2-line title + 2-line blurb
+// The words of a project, straight on the canvas (.ls__stage-words): the
+// serif number at the top, the rest stacked against the bottom.
+function stageWords(ctx, t, { x, y, w, h, project, index }) {
   ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = t.accentInk;
-  ctx.font = `700 20px ${t.display}`;
-  ctx.fillText(titleLines[0], bx, by + 84);
-  ctx.fillText(titleLines[1], bx, by + 107);
+  ctx.fillStyle = t.muted;
+  ctx.font = `italic 400 100px ${t.accentFont}`;
+  ctx.fillText(String(index + 1).padStart(2, '0'), x, y + 86);
 
-  if (blurb) {
-    ctx.fillStyle = accent ? 'rgba(10,10,10,0.78)' : 'rgba(10,10,10,0.66)';
-    ctx.font = `400 12px ${t.display}`;
-    const lines = wrap(ctx, blurb, px - bx - 18);
-    lines.slice(0, 2).forEach((l, i) => ctx.fillText(l, bx, by + 132 + i * 16));
+  const bottom = y + h;
+  // Buttons
+  const bw = pillButton(ctx, t, x, bottom - 48, 'Open case', { solid: true });
+  if (project.links?.live) pillButton(ctx, t, x + bw + 10, bottom - 48, 'Visit site', { icon: 'out' });
+
+  // Role and tools
+  ctx.fillStyle = t.muted;
+  ctx.font = `400 12px ${t.mono}`;
+  const proofY = bottom - 48 - 14 - 12 - 4;
+  ctx.fillText([project.role, ...(project.tools ?? [])].join(' \u00b7 '), x, proofY);
+
+  // One-liner
+  ctx.font = `400 18px ${t.display}`;
+  const lines = wrap(ctx, project.line ?? '', Math.min(w, 290)).slice(0, 3);
+  const subBottom = proofY - 16 - 12;
+  lines.forEach((l, i) => ctx.fillText(l, x, subBottom - (lines.length - 1 - i) * 26));
+
+  // Title
+  const titleY = subBottom - (lines.length - 1) * 26 - 26 - 14;
+  ctx.fillStyle = t.text;
+  ctx.font = `700 66px ${t.display}`;
+  ctx.fillText(project.title, x, titleY);
+
+  // Kind, year and status
+  ctx.font = `400 12px ${t.mono}`;
+  const metaY = titleY - 66 - 12;
+  ctx.fillStyle = t.muted;
+  const meta = `${project.kind} \u00b7 ${project.timeframe}`.toUpperCase();
+  ctx.fillText(meta, x, metaY);
+  if (project.status) {
+    const mx = x + ctx.measureText(meta).width + 14;
+    ctx.fillStyle = t.lineStrong;
+    ctx.fillRect(mx, metaY - 11, 1, 14);
+    ctx.fillStyle = project.status === 'Live' ? t.accent : t.muted;
+    ctx.fillText(project.status.toUpperCase(), mx + 14, metaY);
   }
+}
 
-  // Bottom-left stack chips
-  if (tags.length > 0) {
-    let tx = bx;
-    const ty = h - 38;
-    ctx.font = `500 10px ${t.mono}`;
-    ctx.textBaseline = 'middle';
-    tags.forEach((tag) => {
-      const tw = ctx.measureText(tag).width + 16;
-      rounded(ctx, tx, ty, tw, 20, 10);
-      ctx.fillStyle = accent ? 'rgba(10,10,10,0.09)' : 'rgba(10,10,10,0.04)';
+// The selection frame around the screenshot (.ls__frame): a lime line 8 px
+// out, eight handles on it, and the domain label above.
+function selectionFrame(ctx, t, x, y, w, h, label) {
+  const o = 8;
+  const fx = x - o;
+  const fy = y - o;
+  const fw = w + o * 2;
+  const fh = h + o * 2;
+  ctx.save();
+  rounded(ctx, fx, fy, fw, fh, 20);
+  ctx.strokeStyle = t.accent;
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  const xs = [fx - 5, fx + fw / 2 - 4.5, fx + fw - 4];
+  const ys = [fy - 5, fy + fh / 2 - 4.5, fy + fh - 4];
+  ys.forEach((hy, r) =>
+    xs.forEach((hx, c) => {
+      if (r === 1 && c === 1) return;
+      rounded(ctx, hx, hy, 9, 9, 2);
+      ctx.fillStyle = t.bg;
       ctx.fill();
-      ctx.strokeStyle = accent ? 'rgba(10,10,10,0.16)' : 'rgba(10,10,10,0.14)';
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = t.accent;
+      ctx.lineWidth = 1.5;
       ctx.stroke();
-      ctx.fillStyle = accent ? t.accentInk : 'rgba(10,10,10,0.72)';
-      ctx.fillText(tag, tx + 8, ty + 10.5);
-      tx += tw + 6;
-    });
-  }
+    }),
+  );
 
+  ctx.font = `400 12px ${t.mono}`;
+  const lw = ctx.measureText(label).width + 14;
+  const ly = fy - 8 - 20;
+  rounded(ctx, fx - 1, ly, lw, 20, 3);
+  ctx.fillStyle = t.accent;
+  ctx.fill();
+  ctx.fillStyle = t.accentInk;
+  ctx.textBaseline = 'middle';
+  ctx.fillText(label, fx + 6, ly + 10.5);
+  ctx.restore();
+}
+
+// Progress (count, segments, total) on the left; back and Next on the right
+// (.ls__stage-controls).
+function stageControls(ctx, t, { x, y, w, count, next }) {
+  const cy = y + 28;
+  ctx.textBaseline = 'middle';
+  ctx.font = `400 13px ${t.mono}`;
+  ctx.fillStyle = t.text;
+  ctx.fillText('01', x, cy);
+  let px = x + ctx.measureText('01').width + 14;
+  for (let i = 0; i < count; i += 1) {
+    ctx.fillStyle = i === 0 ? t.text : t.line;
+    ctx.fillRect(px, cy - 1, 36, 2);
+    px += 42;
+  }
+  ctx.fillStyle = t.muted;
+  ctx.fillText(String(count).padStart(2, '0'), px + 8, cy);
+
+  // Next: label, next project's name, and a filled round arrow.
+  ctx.font = `700 16px ${t.display}`;
+  const nameW = ctx.measureText(next).width;
+  const nw = 22 + Math.max(nameW, 36) + 16 + 44 + 6;
+  const nx = x + w - nw;
+  pill(ctx, t, nx, y, nw, 56, { stroke: t.lineStrong });
+  ctx.fillStyle = t.muted;
+  ctx.font = `400 11px ${t.mono}`;
+  ctx.fillText('NEXT', nx + 22, cy - 9);
+  ctx.fillStyle = t.text;
+  ctx.font = `700 16px ${t.display}`;
+  ctx.fillText(next, nx + 22, cy + 9);
+  const ix = nx + nw - 6 - 22;
+  ctx.beginPath();
+  ctx.arc(ix, cy, 22, 0, Math.PI * 2);
+  ctx.fillStyle = t.text;
+  ctx.fill();
+  ctx.strokeStyle = t.bg;
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(ix - 6, cy);
+  ctx.lineTo(ix + 6, cy);
+  ctx.moveTo(ix + 1, cy - 5);
+  ctx.lineTo(ix + 6, cy);
+  ctx.lineTo(ix + 1, cy + 5);
+  ctx.stroke();
+
+  // Back, disabled on the first project.
+  const bx = nx - 12 - 48;
+  ctx.save();
+  ctx.globalAlpha = 0.3;
+  pill(ctx, t, bx, y + 4, 48, 48, { stroke: t.lineStrong });
+  ctx.strokeStyle = t.text;
+  ctx.beginPath();
+  ctx.moveTo(bx + 30, y + 28);
+  ctx.lineTo(bx + 18, y + 28);
+  ctx.moveTo(bx + 23, y + 23);
+  ctx.lineTo(bx + 18, y + 28);
+  ctx.lineTo(bx + 23, y + 33);
+  ctx.stroke();
   ctx.restore();
 }
 
@@ -378,103 +378,40 @@ function paint(canvas, images) {
   ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
   hero(ctx, t);
   topBar(ctx, t);
-  sectionHead(ctx, t, GRID_Y, 'Featured', 'projects', projects.length);
+  viewToggle(ctx, t, GRID_Y);
 
-  const byId = (id, fallbackIdx) =>
-    projects.find((p) => p.id === id) ?? projects[fallbackIdx] ?? projects[0];
-  const first = byId('dasigconnect', 0);
-  const second = byId('peertayo', 1);
+  const [first, second] = featuredProjects;
+  if (!first) return;
 
-  const cardW = 580;
-  const cardH = 272;
-  const centerX = (VIEW_W - cardW) / 2;
-  const rowY = GRID_Y + 72;
+  // Toggle (44) + section gap (32) + grid margin (32): the stage grid on a
+  // 1440 x 900 page. Columns 0.85fr : 1.3fr with a 72 px gap, 440 px tall.
+  const gridX = X0;
+  const gridW = 1280;
+  const gap = 72;
+  const textW = ((gridW - gap) * 0.85) / 2.15;
+  const mediaX = gridX + textW + gap;
+  const mediaW = gridW - textW - gap;
+  const gridY = GRID_Y + 108;
+  const stageH = 440;
 
-  // Clip stage to content region with soft horizontal padding
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(X0, rowY - 16, CONTENT_W, cardH + 36);
-  ctx.clip();
-
-  // Neighbour peeking in on the right along the concave panoramic arc
-  const peekW = cardW;
-  const peekH = cardH + 14;
-  panoramaCard(ctx, t, {
-    x: centerX + cardW + 28,
-    y: rowY - 7,
-    w: peekW,
-    h: peekH,
-    alpha: 0.72,
-    pill: 'Web App \u2022 Live',
-    domain: 'peertayo-web.onrender.com',
-    titleLines: [second.title, 'Peer evaluation'],
-    blurb: 'Structured, private teammate assessments for classrooms and project groups.',
-    tags: ['Peer Evaluation', 'Render'],
-    img: images.get(second.preview.src),
+  stageWords(ctx, t, { x: gridX, y: gridY, w: textW, h: stageH, project: first, index: 0 });
+  stageShot(ctx, t, {
+    x: mediaX,
+    y: gridY,
+    w: mediaW,
+    h: stageH,
+    project: first,
+    img: images.get(first.preview?.src),
   });
+  selectionFrame(ctx, t, mediaX, gridY, mediaW, stageH, first.domain ?? first.title);
 
-  // Centered #1 Capstone card
-  panoramaCard(ctx, t, {
-    x: centerX,
-    y: rowY,
-    w: cardW,
-    h: cardH,
-    accent: true,
-    pill: 'Capstone \u2022 DOST Region 7',
-    domain: 'dasigconnect.com',
-    leftAlign: true,
-    titleLines: [first.title, 'Editorial platform'],
-    blurb: 'Capstone multi-HEI editorial pipeline and Meta auto-publishing for DOST Region 7.',
-    tags: ['Editorial Pipeline', 'Meta Graph API'],
-    img: images.get(first.preview.src),
+  stageControls(ctx, t, {
+    x: gridX,
+    y: gridY + stageH + 28,
+    w: gridW,
+    count: featuredProjects.length,
+    next: (second ?? first).title,
   });
-
-  ctx.restore();
-
-  // Linear panorama controls below the stage
-  const cy = rowY + cardH + 38;
-  const prevX = VIEW_W / 2 - 110;
-  const nextX = VIEW_W / 2 + 110;
-
-  // Left arrow (disabled at index 0)
-  ctx.save();
-  ctx.globalAlpha = 0.3;
-  pill(ctx, t, prevX - 20, cy - 20, 40, 40, { fill: t.surface, stroke: t.line });
-  ctx.strokeStyle = t.text;
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.moveTo(prevX + 4, cy - 5);
-  ctx.lineTo(prevX - 3, cy);
-  ctx.lineTo(prevX + 4, cy + 5);
-  ctx.stroke();
-  ctx.restore();
-
-  // Pips (4 slots, first active)
-  const pipStart = VIEW_W / 2 - 58;
-  for (let i = 0; i < 4; i += 1) {
-    const isCurrent = i === 0;
-    const pw = isCurrent ? 22 : 7;
-    const px = pipStart + i * 20 + (i > 0 ? 12 : 0);
-    rounded(ctx, px, cy - 3.5, pw, 7, 3.5);
-    ctx.fillStyle = isCurrent ? t.accent : t.lineStrong;
-    ctx.fill();
-  }
-
-  // Counter
-  ctx.fillStyle = t.muted;
-  ctx.font = `400 12px ${t.mono}`;
-  ctx.textBaseline = 'middle';
-  ctx.fillText('01 / 04', VIEW_W / 2 + 42, cy + 1);
-
-  // Right arrow
-  pill(ctx, t, nextX - 20, cy - 20, 40, 40, { fill: t.surface, stroke: t.line });
-  ctx.strokeStyle = t.text;
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.moveTo(nextX - 4, cy - 5);
-  ctx.lineTo(nextX + 3, cy);
-  ctx.lineTo(nextX - 4, cy + 5);
-  ctx.stroke();
 }
 
 function loadImage(src) {
@@ -519,7 +456,7 @@ export function applyLaptopProjectsScreen(scene) {
   screenMesh.material = nextMaterial;
 
   let alive = true;
-  const sources = projects.map((p) => p.preview.src);
+  const sources = featuredProjects.map((p) => p.preview?.src).filter(Boolean);
   const t = tokens();
   const fonts = document.fonts
     ? Promise.all([
