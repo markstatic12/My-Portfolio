@@ -292,6 +292,7 @@
 .ls__stage-grid {
   display: grid;
   grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.3fr);
+  grid-template-rows: minmax(0, 1fr);
   gap: clamp(32px, 5vw, 72px);
   height: var(--stage-h);
   margin-top: 32px;
@@ -447,6 +448,7 @@
 .ls__stage-media {
   position: relative;
   min-width: 0;
+  min-height: 0;
   height: 100%;
 }
 
