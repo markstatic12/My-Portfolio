@@ -58,9 +58,9 @@ export const projectMedia = {
       ph('xor', 'badges', 'mobile screen', 'Badges'),
     ],
     pitch: {
-      poster: '/images/placeholders/xor/pitch-poster.webp',
-      video: null,
-      placeholder: true,
+      poster: '/images/project-xor-pitch.webp',
+      video: '/videos/xor-pitch.mp4',
+      placeholder: false,
     },
   },
   academeet: {
