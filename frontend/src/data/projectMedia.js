@@ -33,14 +33,11 @@ export const projectMedia = {
   peertayo: {
     wall: [
       { src: '/images/project-peertayo.jpg', alt: 'PeerTayo landing page', kind: 'desktop screen', label: 'Landing page', placeholder: false },
-      ph('peertayo', 'evaluation-form', 'desktop screen', 'Evaluation form'),
-      ph('peertayo', 'rubric-builder', 'interface detail', 'Rubric builder'),
-      ph('peertayo', 'team-results', 'desktop screen', 'Team results'),
-      ph('peertayo', 'mobile-evaluation', 'mobile screen', 'Mobile evaluation'),
-      ph('peertayo', 'classroom-session', 'photo', 'Classroom session'),
-      ph('peertayo', 'walkthrough', 'video clip', 'Walkthrough'),
-      ph('peertayo', 'feedback-summary', 'interface detail', 'Feedback summary'),
-      ph('peertayo', 'group-setup', 'mobile screen', 'Group setup'),
+      { src: '/images/project-peertayo-rating.jpg', alt: 'PeerTayo rating sheet', kind: 'desktop screen', label: 'Rating sheet', placeholder: false },
+      { src: '/images/project-peertayo-results.jpg', alt: 'PeerTayo group results', kind: 'desktop screen', label: 'Group results', placeholder: false },
+      { src: '/images/project-peertayo-dashboard.jpg', alt: 'PeerTayo dashboard', kind: 'desktop screen', label: 'Dashboard', placeholder: false },
+      { src: '/images/project-peertayo-login.jpg', alt: 'PeerTayo sign-in page', kind: 'desktop screen', label: 'Sign in', placeholder: false },
+      { src: '/images/project-peertayo-phone.jpg', alt: 'PeerTayo dashboard on a phone', kind: 'mobile screen', label: 'Mobile dashboard', placeholder: false },
     ],
     pitch: {
       poster: '/images/placeholders/peertayo/pitch-poster.webp',

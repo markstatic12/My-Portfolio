@@ -62,45 +62,67 @@ export const projects = [
     tier: 'featured',
     kind: 'Web app',
     status: 'Live',
-    line: 'Structured, private teammate reviews for classrooms and project groups.',
-    tools: ['Peer evaluation', 'Render'],
+    line: 'Groupmates rate each other on the same ten criteria.',
+    tools: ['React', 'Android'],
     domain: 'peertayo-web.onrender.com',
     imgPos: 'top center',
     category: 'Peer evaluation app',
     title: 'PeerTayo',
     summary:
-      'Peer evaluation platform built for classrooms, organizations, and collaborative groups to assess teammates with structured, private, and actionable feedback.',
+      'Peer evaluation for group work. Everyone rates their groupmates on the same ten criteria, teachers see how the work was shared, and students see how their group rated them.',
     role: 'Developer (IT342 Group 4)',
     timeframe: '2026',
-    stack: ['Web App', 'Peer Evaluation', 'Render', 'GitHub'],
+    stack: ['React', 'Vite', 'Spring Boot', 'PostgreSQL', 'Kotlin', 'Render'],
     problem:
-      'Classrooms and collaborative groups needed a structured, private way to collect and review actionable peer evaluations.',
+      'Teachers and group leaders needed a fair way to see who did the work, without printing, collecting, and adding up rating sheets.',
     decisions: [
       {
-        title: 'Structured peer evaluation workflow',
+        title: 'One set of criteria',
         reason:
-          'Designed clear, private assessment flows tailored for classrooms, organizations, and project teams.',
+          'Every form uses the same ten criteria and 1 to 5 scale, so ratings can be compared across the whole group.',
       },
       {
-        title: 'Live cloud deployment',
+        title: 'Results wait for a release',
         reason:
-          'Hosted on Render (peertayo-web.onrender.com) alongside the IT342_PeerTayo_G4_Camoro GitHub repository.',
+          'Only the person who made the form sees the results at first, and the group sees them once they are released.',
+      },
+      {
+        title: 'Names shown or hidden',
+        reason:
+          'Whoever sends the form chooses if names show, and everyone sees that choice before they answer.',
+      },
+      {
+        title: 'One table for the group',
+        reason:
+          'Shows every average side by side with marks below 3 in red, opens to the comments, and downloads as a CSV.',
       },
     ],
     outcome:
-      'Live web deployment accessible on Render with public repository documentation.',
+      'Live on Render with a light redesign, a guide for first-time users, and an Android app connected to the live site.',
     links: {
       live: 'https://peertayo-web.onrender.com/',
       repo: 'https://github.com/markstatic12/IT342_PeerTayo_G4_Camoro',
     },
     preview: {
       src: '/images/project-peertayo.jpg',
-      alt: 'PeerTayo landing page showing Peer Evaluation Reimagined for Real Teams',
+      alt: 'PeerTayo landing page showing Ask the group who did the work and a student holding a phone',
     },
     images: [
       {
         src: '/images/project-peertayo.jpg',
-        alt: 'PeerTayo landing page showing Peer Evaluation Reimagined for Real Teams',
+        alt: 'PeerTayo landing page showing Ask the group who did the work and a student holding a phone',
+      },
+      {
+        src: '/images/project-peertayo-rating.jpg',
+        alt: 'PeerTayo rating sheet with criteria scored from 1 to 5 for an example groupmate',
+      },
+      {
+        src: '/images/project-peertayo-results.jpg',
+        alt: 'PeerTayo results table with averages for an example group of four, low marks in red',
+      },
+      {
+        src: '/images/project-peertayo-dashboard.jpg',
+        alt: 'PeerTayo dashboard with ratings left to give, an average, and a chart of example scores',
       },
     ],
   },
