@@ -40,9 +40,9 @@ export const projectMedia = {
       { src: '/images/project-peertayo-phone.jpg', alt: 'PeerTayo dashboard on a phone', kind: 'mobile screen', label: 'Mobile dashboard', placeholder: false },
     ],
     pitch: {
-      poster: '/images/placeholders/peertayo/pitch-poster.webp',
-      video: null,
-      placeholder: true,
+      poster: '/images/project-peertayo-pitch.webp',
+      video: '/videos/peertayo-pitch.mp4',
+      placeholder: false,
     },
   },
   xor: {
