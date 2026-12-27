@@ -151,9 +151,78 @@ export const projects = [
       },
     ],
   },
+  {
+    id: 'academeet',
+    tier: 'featured',
+    kind: 'Web app',
+    status: 'Live',
+    line: 'Where college students find, host, and join study sessions.',
+    tools: ['React', 'Spring Boot'],
+    domain: 'academeet-omega.vercel.app',
+    imgPos: 'top center',
+    category: 'Study session platform',
+    title: 'AcadeMeet',
+    summary:
+      'Website where college students find, host, and join study sessions. Fully redesigned with a light, student-friendly look and a reading cat as the logo.',
+    role: 'Frontend developer (team of three)',
+    timeframe: '2025–2026',
+    stack: ['React', 'Vite', 'Tailwind CSS', 'Spring Boot', 'PostgreSQL', 'Vercel'],
+    problem:
+      'College students needed one place to see what classmates are studying, when, and where, and to host a session of their own without setting up a group chat.',
+    decisions: [
+      {
+        title: 'Light design with a reading cat',
+        reason:
+          'Replaced the dark interface with a light one, and used the cat from the logo on the main screens to keep studying friendly.',
+      },
+      {
+        title: 'Dashboard that follows the day',
+        reason:
+          'The banner changes with the time of day and names the next session, with session counts and a calendar beside it.',
+      },
+      {
+        title: 'Four-step hosting form',
+        reason:
+          'Splits hosting into topic, time, people, and a final check, with a live preview of what classmates will see.',
+      },
+      {
+        title: 'Settings in tabs',
+        reason:
+          'Separates profile details, photos, and account, and previews the profile live as other students see it.',
+      },
+    ],
+    outcome:
+      'Live on Vercel with a new index page, login and signup with animated transitions, and layouts for laptop, tablet, and phone.',
+    links: {
+      live: 'https://academeet-omega.vercel.app',
+      repo: 'https://github.com/markstatic12/AcadeMeet',
+    },
+    preview: {
+      src: '/images/project-academeet.jpg',
+      alt: 'AcadeMeet landing page showing Find people to study with and a cat looking over a laptop',
+    },
+    images: [
+      {
+        src: '/images/project-academeet.jpg',
+        alt: 'AcadeMeet landing page showing Find people to study with and a cat looking over a laptop',
+      },
+      {
+        src: '/images/project-academeet-dashboard.jpg',
+        alt: 'AcadeMeet dashboard with a morning banner, session counts, a calendar, and example sessions',
+      },
+      {
+        src: '/images/project-academeet-host.jpg',
+        alt: 'AcadeMeet form for hosting a session, on step one of four, with a live preview beside it',
+      },
+      {
+        src: '/images/project-academeet-settings.jpg',
+        alt: 'AcadeMeet settings in three tabs, with a live preview of an example profile',
+      },
+    ],
+  },
 ]
 
-export const FEATURED_LIMIT = 3
+export const FEATURED_LIMIT = 4
 
 export const featuredProjects = projects
   .filter((p) => p.tier === 'featured')

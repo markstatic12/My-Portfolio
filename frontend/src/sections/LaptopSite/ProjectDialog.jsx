@@ -65,19 +65,28 @@ export default function ProjectDialog({ project, media, position, total, next, o
 
         <figure className="pd__pitch">
           {pitch.video ? (
-            <video className="pd__media" src={pitch.video} poster={pitch.poster} controls preload="none" />
+            <video
+              className="pd__media"
+              src={pitch.video}
+              poster={pitch.poster}
+              controls
+              playsInline
+              preload="none"
+              aria-label={`${project.title} video pitch`}
+            />
           ) : (
             <>
               <img className="pd__media" src={pitch.poster} alt="" decoding="async" />
               <span className="pd__play" aria-hidden="true">
                 <Play size={22} strokeWidth={2} />
               </span>
+              {/* Placeholders only: over a real video it would cover the controls. */}
+              <figcaption className="pd__caption">
+                <span className="ls__tag">Video pitch placeholder</span>
+                <span>Coming soon</span>
+              </figcaption>
             </>
           )}
-          <figcaption className="pd__caption">
-            <span className="ls__tag">{pitch.video ? 'Video pitch' : 'Video pitch placeholder'}</span>
-            <span>{pitch.video ? project.title : 'Coming soon'}</span>
-          </figcaption>
         </figure>
 
         <div className="pd__body">

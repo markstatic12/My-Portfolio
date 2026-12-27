@@ -66,4 +66,19 @@ export const projectMedia = {
       placeholder: true,
     },
   },
+  academeet: {
+    wall: [
+      { src: '/images/project-academeet.jpg', alt: 'AcadeMeet landing page', kind: 'desktop screen', label: 'Landing page', placeholder: false },
+      { src: '/images/project-academeet-dashboard.jpg', alt: 'AcadeMeet dashboard', kind: 'desktop screen', label: 'Dashboard', placeholder: false },
+      { src: '/images/project-academeet-host.jpg', alt: 'AcadeMeet form for hosting a session', kind: 'desktop screen', label: 'Host a session', placeholder: false },
+      { src: '/images/project-academeet-settings.jpg', alt: 'AcadeMeet settings', kind: 'desktop screen', label: 'Settings', placeholder: false },
+      { src: '/images/project-academeet-login.jpg', alt: 'AcadeMeet login page', kind: 'desktop screen', label: 'Login', placeholder: false },
+      { src: '/images/project-academeet-phone.jpg', alt: 'AcadeMeet dashboard on a phone', kind: 'mobile screen', label: 'Mobile dashboard', placeholder: false },
+    ],
+    pitch: {
+      poster: '/images/project-academeet-pitch.webp',
+      video: '/videos/academeet-pitch.mp4',
+      placeholder: false,
+    },
+  },
 }
