@@ -48,14 +48,13 @@ export const projectMedia = {
   xor: {
     wall: [
       { src: '/images/project-xor.jpg', alt: 'XOR landing page', kind: 'desktop screen', label: 'Landing page', placeholder: false },
-      ph('xor', 'smart-import', 'desktop screen', 'Smart Import'),
-      ph('xor', 'flashcards', 'mobile screen', 'Flashcards'),
-      ph('xor', 'quiz-mode', 'desktop screen', 'Quiz mode'),
-      ph('xor', 'streak-calendar', 'interface detail', 'Streak calendar'),
-      ph('xor', 'study-group', 'photo', 'Study group'),
-      ph('xor', 'demo-clip', 'video clip', 'Demo clip'),
-      ph('xor', 'pdf-to-quiz', 'interface detail', 'PDF to quiz'),
-      ph('xor', 'badges', 'mobile screen', 'Badges'),
+      { src: '/images/project-xor-dashboard.jpg', alt: 'XOR home page', kind: 'desktop screen', label: 'Home', placeholder: false },
+      { src: '/images/project-xor-quiz.jpg', alt: 'XOR quiz with checked answers', kind: 'desktop screen', label: 'Quiz', placeholder: false },
+      { src: '/images/project-xor-ranking.jpg', alt: 'XOR group ranking', kind: 'desktop screen', label: 'Group ranking', placeholder: false },
+      { src: '/images/project-xor-flashcards.jpg', alt: 'XOR flashcard', kind: 'desktop screen', label: 'Flashcards', placeholder: false },
+      { src: '/images/project-xor-subjects.jpg', alt: 'XOR subjects page', kind: 'desktop screen', label: 'Subjects', placeholder: false },
+      { src: '/images/project-xor-login.jpg', alt: 'XOR login page', kind: 'desktop screen', label: 'Login', placeholder: false },
+      { src: '/images/project-xor-phone.jpg', alt: 'XOR landing page on a phone', kind: 'mobile screen', label: 'Mobile landing page', placeholder: false },
     ],
     pitch: {
       poster: '/images/project-xor-pitch.webp',

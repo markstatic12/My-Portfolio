@@ -131,45 +131,67 @@ export const projects = [
     tier: 'featured',
     kind: 'Study app',
     status: 'Live',
-    line: 'Turns lecture PDFs and notes into quizzes, with daily streaks.',
-    tools: ['Smart Import', 'Flashcards'],
+    line: 'Turns class files into flashcards and quizzes for the whole group.',
+    tools: ['Next.js', 'Supabase'],
     domain: 'xor-six.vercel.app',
-    imgPos: 'left top',
+    imgPos: 'top center',
     category: 'Study platform',
     title: 'XOR',
     summary:
-      'Collaborative study platform that turns lecture PDFs or formatted Q&A, Multiple Choice, and Fill-in-the-Blank text into flashcards and quizzes while tracking deadlines and daily streaks.',
+      'Study app for classmates. One person uploads a PDF, AI turns it into flashcards and quizzes, and the whole group studies from it and sees who scored highest.',
     role: 'Developer',
     timeframe: '2026',
-    stack: ['Smart Import', 'Flashcards & Quizzes', 'Vercel', 'GitHub'],
+    stack: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Supabase', 'Google Gemini', 'Vercel'],
     problem:
-      'Students needed a faster way to turn lecture PDFs and study notes into interactive flashcards and quizzes while keeping track of deadlines and daily study streaks.',
+      'Class notes end up scattered across PDFs, slides, and group chats, and reading them again does not tell students what they still get wrong.',
     decisions: [
       {
-        title: 'Smart Import & multi-format quiz generation',
+        title: 'Answers checked on tap',
         reason:
-          'Supports lecture PDFs plus Q&A, Multiple Choice, and Fill-in-the-Blank inputs to generate study sets quickly.',
+          'Each choice shows right or wrong with the reason straight away, and missed questions come back in rounds until they are right.',
       },
       {
-        title: 'Calendar & streak tracking',
+        title: 'First try counts',
         reason:
-          'Pairs deadline tracking with daily streaks and badges, deployed on Vercel (xor-six.vercel.app).',
+          'The group ranking uses only the first attempt at each quiz, so retakes are practice and never change the scores.',
+      },
+      {
+        title: 'One key for the group',
+        reason:
+          'Classmates join a subject with a key and get every file, deck, and quiz. The owner can replace the key or pause joining.',
+      },
+      {
+        title: 'Files or pasted text',
+        reason:
+          'Quizzes and flashcards can come from PDFs up to 50 MB or from pasted text, with a ready prompt to copy into any AI.',
       },
     ],
     outcome:
-      'Live deployment on Vercel linked directly to the GitHub repository.',
+      'Live on Vercel with a light violet and yellow redesign, eight kinds of questions, daily streaks, and a calendar for deadlines.',
     links: {
       live: 'https://xor-six.vercel.app/',
       repo: 'https://github.com/dadoyyy/xor',
     },
     preview: {
       src: '/images/project-xor.jpg',
-      alt: 'XOR landing page showing Study together, Stay on streak every day',
+      alt: 'XOR landing page showing Class files in, Flashcards and quizzes out, beside a stack of study cards',
     },
     images: [
       {
         src: '/images/project-xor.jpg',
-        alt: 'XOR landing page showing Study together, Stay on streak every day',
+        alt: 'XOR landing page showing Class files in, Flashcards and quizzes out, beside a stack of study cards',
+      },
+      {
+        src: '/images/project-xor-dashboard.jpg',
+        alt: 'XOR home page with a waving corgi, an example study streak, top scores, and upcoming deadlines',
+      },
+      {
+        src: '/images/project-xor-quiz.jpg',
+        alt: 'XOR quiz showing a wrong answer in red, the right answer in green, and the reason below',
+      },
+      {
+        src: '/images/project-xor-ranking.jpg',
+        alt: 'XOR group ranking for an example subject, with the top three classmates on a podium',
       },
     ],
   },
