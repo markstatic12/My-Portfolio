@@ -78,4 +78,20 @@ export const projectMedia = {
       placeholder: false,
     },
   },
+  gradenest: {
+    wall: [
+      { src: '/images/project-gradenest.jpg', alt: 'GradeNest landing page', kind: 'desktop screen', label: 'Landing page', placeholder: false },
+      { src: '/images/project-gradenest-dashboard.jpg', alt: 'GradeNest dashboard', kind: 'desktop screen', label: 'Dashboard', placeholder: false },
+      { src: '/images/project-gradenest-score.jpg', alt: 'GradeNest form for adding a score', kind: 'desktop screen', label: 'Add a score', placeholder: false },
+      { src: '/images/project-gradenest-subject.jpg', alt: 'GradeNest subject page', kind: 'desktop screen', label: 'Subject', placeholder: false },
+      { src: '/images/project-gradenest-report.jpg', alt: 'GradeNest report card', kind: 'desktop screen', label: 'Report card', placeholder: false },
+      { src: '/images/project-gradenest-login.jpg', alt: 'GradeNest login page', kind: 'desktop screen', label: 'Login', placeholder: false },
+      { src: '/images/project-gradenest-phone.jpg', alt: 'GradeNest dashboard on a phone', kind: 'mobile screen', label: 'Mobile dashboard', placeholder: false },
+    ],
+    pitch: {
+      poster: '/images/project-gradenest-pitch.webp',
+      video: '/videos/gradenest-pitch.mp4',
+      placeholder: false,
+    },
+  },
 }

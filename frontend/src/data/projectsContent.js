@@ -242,9 +242,77 @@ export const projects = [
       },
     ],
   },
+  {
+    id: 'gradenest',
+    tier: 'featured',
+    kind: 'Web app',
+    status: 'Live',
+    line: 'Students see their grade before report card day.',
+    tools: ['Django', 'PostgreSQL'],
+    domain: 'gradenest-lime.vercel.app',
+    imgPos: 'top center',
+    category: 'Grade tracker',
+    title: 'GradeNest',
+    summary:
+      'Grade tracker for junior and senior high school students in the Philippines. They enter their scores, and it works out their grade with the DepEd formula and shows what they still need.',
+    role: 'Product owner and frontend developer (team of seven)',
+    timeframe: '2025–2026',
+    stack: ['Django', 'Python', 'HTML', 'CSS', 'JavaScript', 'PostgreSQL', 'Vercel'],
+    problem:
+      'Quizzes, projects, and exams each count for a different share of the grade, so students often found out where they stood only when the report card came out.',
+    decisions: [
+      {
+        title: 'DepEd rules built in',
+        reason:
+          'Applies the shares for each subject and grade level and the report card conversion for this school year, so students never do the math.',
+      },
+      {
+        title: 'Grade moves as you type',
+        reason:
+          'Adding a score shows the new grade before it is saved, so students see how much one quiz or exam changes it.',
+      },
+      {
+        title: 'What you still need',
+        reason:
+          'Each subject lists the percentage needed on the remaining work to reach 75, 80, or 90, and says when a grade is out of reach.',
+      },
+      {
+        title: 'A bird that points things out',
+        reason:
+          'The bird in the side panel flags subjects below passing or slipping, and the same bird greets students on the landing and login pages.',
+      },
+    ],
+    outcome:
+      'Live on Vercel after a full redesign, covering Grades 7 to 12. It started as a class project at CIT-U.',
+    links: {
+      live: 'https://gradenest-lime.vercel.app/',
+    },
+    preview: {
+      src: '/images/project-gradenest.jpg',
+      alt: 'GradeNest landing page showing See your grade before report card day and a bird in a nest',
+    },
+    images: [
+      {
+        src: '/images/project-gradenest.jpg',
+        alt: 'GradeNest landing page showing See your grade before report card day and a bird in a nest',
+      },
+      {
+        src: '/images/project-gradenest-dashboard.jpg',
+        alt: 'GradeNest dashboard with an example general average, a chart by term, and a goals calendar',
+      },
+      {
+        src: '/images/project-gradenest-score.jpg',
+        alt: 'GradeNest form for adding a score, previewing an example Mathematics grade going from 80 to 81',
+      },
+      {
+        src: '/images/project-gradenest-subject.jpg',
+        alt: 'GradeNest subject page with example scores by type and what is still needed for each level',
+      },
+    ],
+  },
 ]
 
-export const FEATURED_LIMIT = 4
+export const FEATURED_LIMIT = 5
 
 export const featuredProjects = projects
   .filter((p) => p.tier === 'featured')
