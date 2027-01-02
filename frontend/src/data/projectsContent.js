@@ -332,9 +332,77 @@ export const projects = [
       },
     ],
   },
+  {
+    id: 'kotori',
+    tier: 'featured',
+    kind: 'Study app',
+    status: 'Live',
+    line: 'Takes you from zero Japanese to your first JLPT test.',
+    tools: ['React', 'TypeScript'],
+    domain: 'kotori-jlpt.vercel.app',
+    imgPos: 'top center',
+    category: 'Language learning app',
+    title: 'Kotori',
+    summary:
+      'Study app for people starting Japanese from zero. It teaches the letters, words, and sentences of the JLPT N5, the first level of the Japanese test, and brings each one back before it is forgotten.',
+    role: 'Designer and developer',
+    timeframe: '2026–2027',
+    stack: ['React', 'TypeScript', 'Vite', 'CSS', 'Supabase', 'PWA', 'Vercel'],
+    problem:
+      'Beginners often have their lessons in one app and their flashcards in another, with nothing to say what comes next, so what they learn on Monday is gone by Friday.',
+    decisions: [
+      {
+        title: 'One button for what is next',
+        reason:
+          'Home opens the next unfinished part with one button, and puts reviews first when more than ten are waiting.',
+      },
+      {
+        title: 'Writing checked line by line',
+        reason:
+          'Each stroke is checked as the pen lifts. A wrong one turns red and says why, such as the direction it should go.',
+      },
+      {
+        title: 'Sentences that move into place',
+        reason:
+          'A bird takes an English sentence apart, moves the parts into Japanese order, and turns each one into Japanese out loud.',
+      },
+      {
+        title: 'Reviews on a schedule',
+        reason:
+          'Whatever you learn comes back after longer and longer waits, and a missed answer starts again from a short one.',
+      },
+    ],
+    outcome:
+      'Live on Vercel and free, with both alphabets, 104 kanji, 25 lessons, and a practice test. It installs on a phone and works without internet.',
+    links: {
+      live: 'https://kotori-jlpt.vercel.app/',
+    },
+    preview: {
+      src: '/images/project-kotori.jpg',
+      alt: 'Kotori opening page showing Learn Japanese from zero and a bird on a small island with Mount Fuji',
+    },
+    images: [
+      {
+        src: '/images/project-kotori.jpg',
+        alt: 'Kotori opening page showing Learn Japanese from zero and a bird on a small island with Mount Fuji',
+      },
+      {
+        src: '/images/project-kotori-home.jpg',
+        alt: 'Kotori home page with example progress, a button to continue, four kinds of practice, and a calendar',
+      },
+      {
+        src: '/images/project-kotori-sentence.jpg',
+        alt: 'Kotori sentence lesson with I am a student in Japanese, split into colored parts and read out by a bird',
+      },
+      {
+        src: '/images/project-kotori-writing.jpg',
+        alt: 'Kotori writing practice with a wrong stroke in red and the reason below it',
+      },
+    ],
+  },
 ]
 
-export const FEATURED_LIMIT = 5
+export const FEATURED_LIMIT = 6
 
 export const featuredProjects = projects
   .filter((p) => p.tier === 'featured')

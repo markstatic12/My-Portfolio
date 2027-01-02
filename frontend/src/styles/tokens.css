@@ -1,58 +1,31 @@
 :root {
   color-scheme: dark;
 
-  /* Color Tokens (01-design-system.md) */
-  --bg: #0a0a0a;
-  --surface: #121212;
-  --surface-2: #1a1a1a;
-  --line: rgba(255, 255, 255, 0.08);
-  --line-strong: rgba(255, 255, 255, 0.55);
-  --text: #ffffff;
-  --text-muted: #9a9a9a;
-  --text-dim: #5e5e5e;
-  --accent: #c8ff00;
-  --accent-ink: #0a0a0a;
-  --glow: rgba(255, 255, 255, 0.35);
+  /* A dark studio, one warm light */
+  --night: #050506;
+  --night-2: #0e0e11;
+  --raised: #222227;
+  --line: rgb(255 255 255 / 0.18);
+  --text: #f3f1ee;
+  --soft: #b3afab;
+  --ember: #ff5a22;
+  --ink: #0c0908;
 
-  /* Channel triplets for translucent tints: rgb(var(--accent-rgb) / 0.2) */
-  --bg-rgb: 10 10 10;
-  --surface-rgb: 18 18 20;
-  --accent-rgb: 200 255 0;
-  --atmos-rgb: 42 71 7;
+  /* The case, read on paper white */
+  --page: #f6f5f3;
+  --page-soft: #55504c;
+  --page-line: rgb(12 9 8 / 0.16);
 
-  /* Atmosphere Layer Tokens */
-  --olive-900: #0f1a05;
-  --olive-700: #2a4707;
-  --glass-fill: linear-gradient(145deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.04));
-  --glass-line: rgba(255, 255, 255, 0.18);
+  /* Archivo, wide for display and normal for text */
+  --font: 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif;
+  --text-lead: clamp(1.125rem, 1.4vw, 1.25rem);
+  --text-body: 1.0625rem;
+  --text-small: 0.9375rem;
 
-  /* Typography (defined once here; no font-family anywhere else) */
-  --font-display: 'Satoshi', system-ui, sans-serif;
-  --font-body: 'Satoshi', system-ui, sans-serif;
-  --font-accent: 'Instrument Serif', Georgia, serif;
-  --font-mono: 'Geist Mono', ui-monospace, monospace;
+  --gutter: clamp(20px, 3.4vw, 52px);
 
-  --text-wordmark: clamp(4rem, 14vw, 13rem);
-  --text-h2: clamp(1.75rem, 3vw, 2.5rem);
-  --text-body: clamp(0.875rem, 1vw, 1rem);
-  --text-label: 0.75rem;
+  /* The corner of a keycap */
+  --radius: 10px;
 
-  /* Radii */
-  --radius-card: 20px;
-  --radius-tile: 24px;
-  --radius-sheet: 32px;
-  --radius-pill: 999px;
-  --radius-handle: 2px;
-  --radius-label: 3px;
-
-  /* Spacing & Layout */
-  --space-unit: 4px;
-  --space-section: clamp(24px, 5vw, 64px);
-  --container-max: 1200px;
-
-  /* Motion */
-  --dur-micro: 150ms;
-  --dur-transition: 320ms;
-  --ease-entrance: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --ease-toggle: ease-in-out;
+  --ease-out: cubic-bezier(0.16, 0.84, 0.24, 1);
 }

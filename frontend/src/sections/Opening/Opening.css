@@ -1,0 +1,132 @@
+.opening {
+  height: 170vh;
+}
+
+.opening__view {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100vh;
+  height: 100svh;
+  padding: 84px var(--gutter) 30px;
+}
+
+/* The stage draws the name in 3D, so the heading itself is only read out. */
+.opening__name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.opening__top,
+.opening__foot {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px 48px;
+  opacity: 0;
+  transition:
+    opacity 700ms linear,
+    transform 900ms var(--ease-out);
+}
+
+.opening__top {
+  transform: translateY(-24px);
+  transition-delay: 2.6s;
+}
+
+.opening__foot {
+  align-items: center;
+  transform: translateY(28px);
+  transition-delay: 2.8s;
+}
+
+.is-in .opening__top,
+.is-in .opening__foot {
+  opacity: 1;
+  transform: none;
+}
+
+.opening__top {
+  text-shadow: 0 0 22px rgb(5 5 6 / 0.9), 0 0 6px rgb(5 5 6 / 0.7);
+}
+
+.opening__line {
+  max-width: 17em;
+  margin: 0;
+  font-size: clamp(1.5rem, 2.5vw, 2.5rem);
+  font-stretch: 118%;
+  font-weight: 480;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.opening__note {
+  max-width: 22em;
+  margin: 4px 0 0;
+  color: var(--text);
+}
+
+.opening__hint,
+.opening__count {
+  margin: 0;
+  color: var(--soft);
+  text-shadow: 0 0 14px var(--night);
+}
+
+.opening__tap {
+  display: none;
+}
+
+@media (hover: none) {
+  .opening__type {
+    display: none;
+  }
+
+  .opening__tap {
+    display: inline;
+  }
+}
+
+@media (max-width: 800px) {
+  .opening__top {
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .opening__foot {
+    flex-wrap: wrap;
+    gap: 14px 20px;
+  }
+
+  .opening__count {
+    display: none;
+  }
+}
+
+.page--flat .opening__hint {
+  display: none;
+}
+
+.page--flat .opening {
+  height: auto;
+}
+
+.page--flat .opening__view {
+  position: relative;
+  min-height: 100svh;
+  height: auto;
+  gap: 48px;
+  background: url('/stage/still-wide.webp') center / cover;
+}
+
+@media (max-aspect-ratio: 1 / 1) {
+  .page--flat .opening__view {
+    background-image: url('/stage/still-tall.webp');
+  }
+}

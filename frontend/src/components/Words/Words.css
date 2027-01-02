@@ -1,0 +1,77 @@
+/* One letter at a time, with a block cursor in the colour of the light. */
+.typed__word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.typed__letter {
+  position: relative;
+  visibility: hidden;
+}
+
+.typed__letter.is-typed,
+.typed.is-flat .typed__letter {
+  visibility: visible;
+}
+
+.typed__letter.has-caret::after {
+  content: '';
+  position: absolute;
+  left: calc(100% + 0.06em);
+  bottom: 0.14em;
+  width: 0.42em;
+  height: 0.76em;
+  border-radius: 0.06em;
+  background: var(--light, var(--ember));
+  box-shadow: 0 0 0.5em var(--light, var(--ember));
+}
+
+.typed.is-resting .has-caret::after {
+  animation: blink 1s steps(1) infinite;
+}
+
+.typed.is-done .has-caret::after {
+  display: none;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Anything else in the block follows the words in. */
+.follow {
+  opacity: 0;
+  transform: perspective(700px) translateY(28px) rotateX(-28deg);
+  transform-origin: 50% 0;
+  transition:
+    transform 700ms var(--ease-out),
+    opacity 420ms linear;
+  transition-delay: calc(180ms + var(--n, 0) * 70ms);
+}
+
+.is-on .follow {
+  opacity: 1;
+  transform: none;
+}
+
+.is-past .follow {
+  transform: perspective(700px) translateY(-18px) rotateX(20deg);
+  transition-duration: 300ms, 200ms;
+  transition-delay: 0ms;
+}
+
+/* Keyboard focus never waits for the entrance. Only while its block is on:
+   a button that keeps the focus must not stay behind when the block leaves. */
+.is-on .follow:focus-within,
+.is-on .follow:focus-visible {
+  transition-duration: 160ms;
+  transition-delay: 0s;
+}
+
+.page--flat .follow {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}

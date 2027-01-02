@@ -1,0 +1,116 @@
+.papers {
+  height: 270vh;
+}
+
+.papers__view {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100vh;
+  height: 100svh;
+  padding: clamp(84px, 12vh, 112px) var(--gutter) 34px;
+}
+
+.papers__heading {
+  font-size: clamp(1.75rem, 3.3vw, 3.25rem);
+  font-stretch: 120%;
+  font-weight: 560;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  opacity: 0;
+  transform: perspective(700px) translateY(20px) rotateX(-40deg);
+  transition:
+    opacity 360ms linear,
+    transform 700ms var(--ease-out);
+}
+
+.is-near .papers__heading,
+.page--flat .papers__heading {
+  opacity: 1;
+  transform: none;
+}
+
+.papers ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.papers a {
+  display: block;
+  padding: 10px 0;
+  text-decoration: none;
+  text-shadow: 0 0 16px var(--night);
+}
+
+.papers__name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: clamp(1.125rem, 1.6vw, 1.5rem);
+  font-weight: 600;
+}
+
+.papers a:hover .papers__name {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+.papers__meta {
+  color: var(--soft);
+}
+
+@media (max-width: 800px) {
+  .papers {
+    height: 360vh;
+  }
+
+  .papers ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .papers li {
+    grid-area: 1 / 1;
+  }
+
+  .papers li:not(.is-on) {
+    pointer-events: none;
+  }
+
+  /* One caption leaves before the next arrives. */
+  .papers li:not(.is-on) .follow:not(:focus-visible) {
+    transition-duration: 140ms;
+    transition-delay: 0s;
+  }
+}
+
+.page--flat .papers,
+.page--flat .papers__view {
+  position: static;
+  height: auto;
+}
+
+.page--flat .papers__view {
+  gap: 32px;
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+.page--flat .papers ul {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+}
+
+.page--flat .papers li {
+  grid-area: auto;
+}
+
+.papers img {
+  height: auto;
+  margin-bottom: 14px;
+  border-radius: 8px;
+}

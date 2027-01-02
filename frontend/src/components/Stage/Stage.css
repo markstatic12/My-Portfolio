@@ -1,0 +1,75 @@
+.stage {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  max-width: none;
+}
+
+/* Two halves of the dark, with a line of light where they meet. */
+.shutters {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.shutters::before,
+.shutters::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50.1%;
+  background: var(--night);
+  transition: transform 420ms cubic-bezier(0.7, 0, 0.2, 1);
+}
+
+.shutters::before {
+  top: 0;
+  border-bottom: 2px solid var(--ember);
+  box-shadow: 0 0 50px 2px color-mix(in srgb, var(--ember) 70%, transparent);
+}
+
+.shutters::after {
+  bottom: 0;
+  border-top: 2px solid var(--ember);
+  box-shadow: 0 0 50px 2px color-mix(in srgb, var(--ember) 70%, transparent);
+}
+
+.shutters.is-open::before,
+.shutters.is-open::after {
+  transition-duration: 950ms;
+}
+
+.shutters.is-open::before {
+  transform: translateY(calc(-100% - 60px));
+}
+
+.shutters.is-open::after {
+  transform: translateY(calc(100% + 60px));
+}
+
+/* While loading, the line draws itself out from the middle. */
+.shutters.is-wait {
+  background: var(--night);
+}
+
+.shutters.is-wait::before,
+.shutters.is-wait::after {
+  animation: draw 1.5s var(--ease-out) both;
+}
+
+@keyframes draw {
+  from {
+    clip-path: inset(0 50% -60px 50%);
+  }
+
+  to {
+    clip-path: inset(0 0 -60px 0);
+  }
+}

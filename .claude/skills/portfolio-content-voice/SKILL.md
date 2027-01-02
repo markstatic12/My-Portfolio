@@ -10,36 +10,33 @@ Before writing any string that will appear in the browser. Also use to review wh
 
 ## Identity
 - **Full name:** Mark Anton Ledesma Camoro (use in formal contexts)
-- **Short name:** Avzeroo (use in informal, brand, and cover contexts)
+- **Name on the page:** "Mark Anton" in the hero, "Mark Anton Camoro" in the header
 - **Role:** 4th-year IT student, Cebu Institute of Technology - University, Cebu City
 - **Focus:** frontend development and UI/UX design
-- **Current headline:** "Frontend systems and UI/UX built from wireframe to Spring Boot API."
-- **CTA:** "View projects"
+- **Hero line:** "I take interfaces from wireframe to live site"
+- **Hero button:** counts the projects: "See six live projects"
 
 ## Voice rules
 - Plain, specific, confident, first person where natural.
-- Sentence case everywhere (except the small card labels defined in the design system: uppercase, 11px, bold).
+- Sentence case everywhere, with no uppercase labels.
 - Active verbs. State what was built and what it did.
 - No adjectives about the author ("passionate", "results-driven", "creative").
 - No unexplained jargon.
 - No emojis, ever.
-- No all-caps outside the small card labels.
 
 ## Section content rules
 
-**Cover (before entering):** Wordmark "Avzeroo", lockup "Frontend developer", year pill "2026". Nothing else.
+**Hero:** The name, one line about the work, role and availability, one button, and the hint that the keyboard works.
 
-**Home (section 01):** Full name as display heading, small lockup, the headline, one CTA. No paragraph of introduction here. The portrait and tool stack are visual only.
+**Work:** One stop per project: name, one line under about 12 words (`line` in `light.js`), role and year, "Play with sound" or "Read the case", and the live link. Everything else belongs in the case dialog.
 
-**About (section 02):** Two short paragraphs from `profile.aboutParagraphs`. Facts column uses only facts already stated in profile data: school, city, year, focus, stack, availability. Do not repeat the portrait here.
+**Case dialog:** Pitch or screenshot, the problem, key decisions with reasons, outcome (real number only if it exists), tools, screens with alt text.
 
-**Skills (section 03):** Grouped by what they let the visitor accomplish (interface craft, flow design, component systems, API backbone), not a logo wall. Tool icons live in GlassTiles.
+**Skills:** Each tool names the projects that used it. A tool without a project names none; never add one to fill the gap.
 
-**Projects (section 04):** 3–5 real projects. Each needs: title, one-line summary, role, timeframe, the problem, 2–4 key decisions with reasons, stack, outcome (real number only if it exists), links, 3–6 images with meaningful alt text.
+**Certificates:** Real ones only, each linked to its proof, with its real date.
 
-**Experience (section 05):** Real roles, internships, certifications only, with real dates.
-
-**Contact (section 06):** Email, GitHub, LinkedIn, one primary button ("Send email" / "View GitHub" / "Connect on LinkedIn"). No contact form unless it actually sends.
+**About and contact:** First person, two short paragraphs, real roles and dates, then email, GitHub and other profiles that exist. No contact form unless it actually sends.
 
 ## Project case study template
 ```
@@ -56,15 +53,14 @@ Images: 3–6 real screenshots, meaningful alt text describing what the screen s
 ```
 
 ## Real content rule
-If content is missing, render a visible placeholder component: `<ContentNeeded label="Projects: title, role, stack, outcome" />`. Never invent projects, metrics, quotes, or dates. List every placeholder in the progress report.
+Never invent projects, metrics, quotes, or dates. If content is missing, mark the entry `placeholder` in `src/data/` so the page leaves it out, and name it in your report to the user.
 
-## Current known gaps (as of audit)
-- `profile.contact.email`, `profile.contact.github`, `profile.contact.linkedin` are all `null`.
-- Portrait (`/images/me-in-black.jpg`) needs to exist in `frontend/public/images/` and be free of watermarks.
-- Projects data in `projectsContent.js` should have real case studies.
+## Current known gaps
+- No LinkedIn link (`profile.contact.linkedin` is `null`).
+- DASIGConnect has no pitch video, so its button reads "Read the case".
 
 ## Microcopy
-- Buttons say what happens: "View project", "Send email", "Download resume".
+- Buttons say what happens: "Play with sound", "Read the case", "Pause motion".
 - Same action = same label everywhere.
 - Errors say what went wrong and how to fix it.
 - Empty states say what to do next.
@@ -73,12 +69,12 @@ If content is missing, render a visible placeholder component: `<ContentNeeded l
 - Every icon-only button has an `aria-label` that names the action.
 - Images have meaningful alt text describing what the screen shows.
 - Decorative images use `alt=""`.
-- The IdentityGlyph is `aria-hidden`; the full word "Avzeroo" is exposed via `aria-label` on the parent.
+- The big name is drawn in 3D, so the hidden `h1` carries the full name. `<Typed>` also gives screen readers the whole sentence.
 
 ## Checklist before finishing any content change
 - [ ] No invented content (projects, metrics, testimonials, dates)
 - [ ] No emojis
-- [ ] Sentence case (except small card labels)
+- [ ] Sentence case
 - [ ] Active voice, specific verbs
-- [ ] All placeholders labeled and listed in the progress report
+- [ ] Missing content is marked `placeholder`, hidden, and reported
 - [ ] Alt text written for every non-decorative image
