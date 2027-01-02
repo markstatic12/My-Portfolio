@@ -1,5 +1,6 @@
 import { ArrowRight, X } from 'lucide-react'
 import { useEffect, useRef } from 'react'
+import Screens from './Screens'
 import './CaseDialog.css'
 
 // One project in full: the pitch with sound, then the problem, the decisions
@@ -111,18 +112,7 @@ export default function CaseDialog({ project, next, onNext, onClose }) {
           </section>
         </div>
 
-        {screens.length > 1 && (
-          <ul className="case__screens" aria-label={`${project.title} screens`}>
-            {screens.map((s) => (
-              <li key={s.src} className={s.kind === 'mobile screen' ? 'is-phone' : undefined}>
-                <figure>
-                  <img src={s.src} alt={s.alt} loading="lazy" decoding="async" />
-                  <figcaption>{s.label}</figcaption>
-                </figure>
-              </li>
-            ))}
-          </ul>
-        )}
+        {screens.length > 1 && <Screens title={project.title} screens={screens} />}
 
         <button type="button" className="case__next" style={{ '--own': next.light }} onClick={onNext}>
           <span className="sr-only">Next project: </span>

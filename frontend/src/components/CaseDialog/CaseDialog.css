@@ -138,6 +138,42 @@
   color: var(--page-soft);
 }
 
+.case__bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  margin-bottom: 24px;
+  padding: 0 clamp(20px, 5vw, 72px);
+}
+
+.case__bar h3 {
+  margin-right: auto;
+  font-size: var(--text-lead);
+  font-weight: 700;
+}
+
+.case__bar p {
+  margin: 0 8px 0 0;
+  color: var(--page-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.case__arrow {
+  width: 56px;
+  padding: 0;
+}
+
+.case__arrow.is-down {
+  transform: translateY(6px);
+  box-shadow: 0 0 0 0 color-mix(in oklab, var(--text) 52%, black);
+}
+
+.case__arrow[aria-disabled='true'] {
+  opacity: 0.35;
+  cursor: default;
+}
+
 .case__screens {
   display: flex;
   gap: 20px;
@@ -162,7 +198,14 @@
   width: auto;
   height: clamp(200px, 30vw, 360px);
   max-width: none;
+  /* Holds its place while the picture loads, so the row never shifts. */
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
   border-radius: 8px;
+}
+
+.case__screens .is-phone img {
+  aspect-ratio: 390 / 844;
 }
 
 .case__screens figcaption {
