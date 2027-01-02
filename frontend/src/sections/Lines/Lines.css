@@ -1,0 +1,30 @@
+.lines {
+  height: 250vh;
+}
+
+.lines__view {
+  position: sticky;
+  top: 0;
+  display: grid;
+  align-items: start;
+  height: 100vh;
+  height: 100svh;
+  padding: clamp(96px, 15vh, 150px) var(--gutter);
+}
+
+.lines__text {
+  max-width: 13.5em;
+  margin: 0;
+  font-size: clamp(2.5rem, 6.6vw, 7rem);
+  font-stretch: 122%;
+  font-weight: 560;
+  letter-spacing: -0.045em;
+  line-height: 1.02;
+  text-shadow: 0 0 40px rgb(0 0 0 / 0.55);
+}
+
+.page--flat .lines,
+.page--flat .lines__view {
+  position: static;
+  height: auto;
+}

@@ -18,12 +18,6 @@ export const profile = {
   year: '2026',
   headline: 'Frontend systems and UI/UX built from wireframe to Spring Boot API.',
   ctaLabel: 'View projects',
-  portrait: {
-    src: '/images/me-in-black.jpg',
-    alt: 'Monochrome portrait of Mark Anton Ledesma Camoro looking forward in dark clothing',
-    width: 1538,
-    height: 2047,
-  },
   aboutParagraphs: [
     'I am a 4th-year IT student at Cebu Institute of Technology - University focused on frontend development and UI/UX design. My work started with Java game logic and Kotlin mobile flows before moving into React, Vite, and Spring Boot web applications.',
     'I design and build interfaces where every element has a clear job, and I am looking for a frontend or UI/UX internship where I can ship accessible product work from Figma to production.',

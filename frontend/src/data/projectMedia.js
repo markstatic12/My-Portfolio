@@ -93,4 +93,21 @@ export const projectMedia = {
       placeholder: false,
     },
   },
+  kotori: {
+    wall: [
+      { src: '/images/project-kotori.jpg', alt: 'Kotori opening page', kind: 'desktop screen', label: 'Opening page', placeholder: false },
+      { src: '/images/project-kotori-home.jpg', alt: 'Kotori home page', kind: 'desktop screen', label: 'Home', placeholder: false },
+      { src: '/images/project-kotori-sentence.jpg', alt: 'Kotori sentence lesson', kind: 'desktop screen', label: 'Sentence lesson', placeholder: false },
+      { src: '/images/project-kotori-writing.jpg', alt: 'Kotori writing practice', kind: 'desktop screen', label: 'Writing', placeholder: false },
+      { src: '/images/project-kotori-progress.jpg', alt: 'Kotori progress page', kind: 'desktop screen', label: 'Progress', placeholder: false },
+      { src: '/images/project-kotori-rewards.jpg', alt: 'Kotori badges and growing bird', kind: 'desktop screen', label: 'Rewards', placeholder: false },
+      { src: '/images/project-kotori-login.jpg', alt: 'Kotori login page', kind: 'desktop screen', label: 'Login', placeholder: false },
+      { src: '/images/project-kotori-phone.jpg', alt: 'Kotori home page on a phone', kind: 'mobile screen', label: 'Mobile home', placeholder: false },
+    ],
+    pitch: {
+      poster: '/images/project-kotori-pitch.webp',
+      video: '/videos/kotori-pitch.mp4',
+      placeholder: false,
+    },
+  },
 }

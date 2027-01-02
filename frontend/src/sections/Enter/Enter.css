@@ -1,0 +1,72 @@
+.enter {
+  display: grid;
+  align-items: end;
+  height: 180vh;
+}
+
+.enter__view {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100vh;
+  height: 100svh;
+  padding: 96px var(--gutter);
+}
+
+.enter__heading {
+  max-width: 6em;
+  font-size: clamp(3.5rem, 9vw, 9.5rem);
+  font-stretch: 125%;
+  font-weight: 620;
+  letter-spacing: -0.06em;
+  line-height: 0.9;
+}
+
+.enter__line {
+  margin: 28px 0 24px;
+  font-size: clamp(1.25rem, 1.65vw, 1.625rem);
+}
+
+.enter__action {
+  margin: 0;
+}
+
+.enter ul {
+  display: flex;
+  gap: 24px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 801px) {
+  .enter__view {
+    background: linear-gradient(to right, rgb(5 5 6 / 0.82) 12%, transparent 46%);
+    mask-image: linear-gradient(transparent, #000 16%);
+  }
+}
+
+@media (max-width: 800px) {
+  .enter__view {
+    justify-content: flex-start;
+    background: linear-gradient(transparent, rgb(5 5 6 / 0.9) 12%, rgb(5 5 6 / 0.82) 44%, transparent 60%);
+    padding-top: 92px;
+  }
+
+  .enter__line {
+    margin: 16px 0;
+  }
+}
+
+.page--flat .enter,
+.page--flat .enter__view {
+  height: auto;
+}
+
+.page--flat .enter__view {
+  background: none;
+  mask-image: none;
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+}
